@@ -1,8 +1,9 @@
 === WPSyncSheets Lite For Contact Form 7 ===
+
 Contributors: creativewerkdesigns, arpitgshah
 Tags:	contact form 7 google spreadsheet, google spreadsheet, google sheets, contact form, contact form 7, contact form 7 addon, extension, form, forms, google spreadsheets, save data contact form 7, sheet, spreadsheet
 Requires at least: 5.3
-Tested up to: 5.5
+Tested up to: 5.8
 Requires PHP: 5.6
 Stable tag: 5.2.2
 License: GPLv2 or later
@@ -42,18 +43,20 @@ Spreadsheet.
 == Frequently Asked Questions ==
 
 = Why form data isn't sent to Google Spreadshet or just spinning? =
+
 Sometimes it will take some time to add data into the google spreadsheet but if data never show up then, there are following ways to resolved this error:
 
 1. Revoke token at WPSyncSheets Lite For Contact Form 7 Settings Page.
 2. Check the Google Sheets & Google Drive API must be Enable.
 
 = Can I reorder/add/edit the sheets header columns in Google Spreadsheets? =
+
 These features are include in [Pro Version](https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/)
 
 == Installation ==
 
 1. Upload the entire `contactsheets-lite` folder to the `/wp-content/plugins/` directory.
-1. Activate the plugin through the **Plugins** screen (**Plugins > Installed Plugins**).
+2. Activate the plugin through the **Plugins** screen (**Plugins > Installed Plugins**).
 
 You will find **WPSyncSheets For Contact Form 7** menu in your WordPress admin screen.
 
@@ -67,6 +70,12 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 4. Google Spreadsheet View
 
 == Changelog ==
+
+= 1.1 =
+
+* Optimized code
+* Download Spreadsheet Button
+* Load Library
 
 = 1.0 =
 

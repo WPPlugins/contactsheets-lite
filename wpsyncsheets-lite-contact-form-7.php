@@ -3,7 +3,7 @@
   Plugin Name: WPSyncSheets Lite For Contact Form 7
   Plugin URI: https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/
   Description: Send your Contact Form 7 data to your Google Sheets spreadsheet.
-  Version: 1.0
+  Version: 1.1
   Author: Creative Werk Designs 
   Author URI: http://www.creativewerkdesigns.com/
  */
@@ -11,7 +11,7 @@ if ( ! defined('ABSPATH') ) {
    exit; // Exit if accessed directly
 }  
 // Declare some global constants
-define( 'WPSYNCSHEETS_LITE_VERSION', '1.0' );
+define( 'WPSYNCSHEETS_LITE_VERSION', '1.1' );
 define( 'WPSYNCSHEETS_LITE_DB_VERSION', '1.0' ); 
 define( 'WPSYNCSHEETS_LITE_ROOT', dirname(__FILE__) );
 define( 'WPSYNCSHEETS_LITE_URL', plugins_url('/', __FILE__) );
@@ -22,7 +22,6 @@ define( 'WPSSLCF_PRO_VERSION_URL', 'https://www.wpsyncsheets.com/wpsyncsheets-fo
 define( 'WPSSLCF_DOCUMENTATION_URL', 'https://docs.wpsyncsheets.com/wpssc-introduction/' );
 define( 'WPSSLCF_DOC_SHEET_SETTING_URL', 'https://docs.wpsyncsheets.com/wpssc-google-sheets-api-settings/');
 define( 'WPSSLCF_SUPPORT_URL', 'https://support.wpsyncsheets.com/index.php/signup?plugin=wpssc' );
-
 /*
  * include utility classes
  */  
@@ -33,8 +32,6 @@ if( !get_option( 'active_contactsheets' ) ){
 	if ( ! class_exists( 'Wpsscf_lite_Service' ) ) {
 	   include( WPSYNCSHEETS_LITE_ROOT . '/includes/wpsscf-lite-service.php' );
 	}
-	if( !function_exists( 'composerRequired7e59b00b8fddc8385312f117ab4f39c' ) )
-	  require_once WPSYNCSHEETS_LITE_ROOT . '/includes/lib/vendor/autoload.php';
 }
 /*
  * Main WPSyncSheets Lite connector class 
@@ -76,15 +73,10 @@ class Wpsscf_lite_Init {
    public function contact_form_7_missing_notice() {
      
 	  echo '<div class="notice error wpsslw-error">
-
 				<div class="wpsscf-message-icon" style="padding: 10px 0px 23px 0px;">
-
 				<img src="'.plugin_dir_url(__FILE__ ).'/assets/images/notice-logo.png" style="float:left;margin-right: 10px;">
-
 					<p style="padding-left: 64px;padding-top: 11px;">WPSyncSheets Lite For Contact Form 7 plugin requires <a href='.esc_url("https://wordpress.org/plugins/contact-form-7/").'>Contact Form 7</a> plugin to be active!</p>
-
 					</div>
-
 			</div>';
 	  
    }

@@ -55,6 +55,11 @@ class Wpsscf_lite_Service {
         }
         return (array) $wpsscf_links;
     }
+	
+	public static function wpsscf_load_library(){
+		if( !function_exists( 'composerRequired7e59b00b8fddc8385312f117ab4f39c' ) )
+	  		require_once WPSYNCSHEETS_LITE_ROOT . '/includes/lib/vendor/autoload.php';	
+	}
    /**
     * Set Google sheet settings with contact form
     * @since 1.0
@@ -235,7 +240,7 @@ class Wpsscf_lite_Service {
         </div>
         
          <div class="card wpsscf-googlesheet-box" id="googlesheet">
-            <h2 class="title"><?php echo esc_html(__('Google Sheets API Settings', 'wpsscf')); ?> </h2>
+            <h3 class="title google_sheet_setting"><?php echo esc_html(__('Google Sheets API Settings', 'wpsscf')); ?> </h3>
             <p><?php echo esc_html__( "Create new google APIs with Client ID and Client Secret keys to get an access for the google drive and google sheets. Please follow the documentation, login to your Gmail Account and start with", "wpsscf" ); ?> <a href="<?php echo WPSSLCF_DOC_SHEET_SETTING_URL; ?>" target="_blank"><?php echo esc_html__( "here", "wpsscf" ); ?>.</a></p>
             
             <br class="clear">
@@ -263,7 +268,7 @@ class Wpsscf_lite_Service {
                     ?>
                     <p id="authbtn">
                         <label><?php echo esc_html(__('Client Token', 'wpsscf')); ?></label>
-                        <a href="<?php echo $auth_url[0]; ?>" id="authlink" class="button button-secondary"><?php echo esc_html(__('Click here to generate an authentication token', 'wpsscf')); ?></a>
+                        <a href="<?php echo $auth_url[0]; ?>" id="authlink" class="button button-secondary" target="_blank"><?php echo esc_html(__('Click here to generate an authentication token', 'wpsscf')); ?></a>
                     </p>
                     <?php 
                         }
@@ -438,7 +443,11 @@ class Wpsscf_lite_Service {
 					<li><?php echo esc_html( __( 'Edit Sheet Headers', 'wpsscf' ) ); ?></li>
 					<li><?php echo esc_html( __( 'Sorting Sheet Headers', 'wpsscf' ) ); ?></li>
 					<li><?php echo esc_html( __( 'Freeze Sheet Headers', 'wpsscf' ) ); ?></li>
+                    <li><?php echo esc_html( __( 'IP Address and Page URL Sheet Headers', 'wpsscf' ) ); ?></li>
+					
 					<li><?php echo esc_html( __( 'Submission Date', 'wpsscf' ) ); ?></li>
+                    <li><?php echo esc_html( __( 'Special Mail Tags Options', 'wpsscf' ) ); ?></li>
+             
 					<li><?php echo esc_html( __( 'Clear Spreadsheet', 'wpsscf' ) ); ?></li>
 				</ul>
 				<a class="button button-primary" target="_blank" href="<?php echo WPSSLCF_PRO_VERSION_URL; ?>"><?php echo esc_html( __( 'Buy Now', 'wpsscf' ) ); ?></a>
@@ -500,7 +509,9 @@ class Wpsscf_lite_Service {
 							?> 
 					</select>
 					<?php if( isset( $form_data[0]['spreadsheetname'] ) && !empty( $form_data[0]['spreadsheetname'] ) ){ ?>
+					
 					<a id="view_spreadsheet" target="_blank" href="<?php echo esc_url('https://docs.google.com/spreadsheets/d/'. $form_data[0]['spreadsheetname']); ?>" class="wpsscf-button"><?php echo esc_html( __( 'View Spreadsheet', 'wpsscf' ) ); ?></a>
+                    <a id="download_spreadsheet" target="_blank" href="<?php echo esc_url('https://docs.google.com/spreadsheets/d/'. $form_data[0]['spreadsheetname'].'/export'); ?>" class="wpsscf-button"><?php echo esc_html( __( 'Download Spreadsheet', 'wpsscf' ) ); ?></a>
 					<?php } ?>
 				</p>
 				<?php 
@@ -749,6 +760,7 @@ class Wpsscf_lite_Service {
 	*/
 	public static function getClient( $flag = 0 )
 	{	
+		Wpsscf_lite_Service::wpsscf_load_library();
 		$google_settings = get_option( 'advc_cf_google_settings' );
 		
 		$clientId     = sanitize_text_field( $google_settings[0] );

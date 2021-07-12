@@ -305,4 +305,4 @@ button.tablinks.pro-features.active, button.tablinks.pro-features{
     color: #ffffff;
     position: relative;
     box-shadow: 0 6px 6px 0 rgba(0, 0, 0, 0.15);
-}
+}.google_sheet_setting{    font-size: 24px;    font-weight: normal;    margin: 0px 0px 20px;}
