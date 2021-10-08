@@ -1,0 +1,318 @@
+#googlesheet .inside label {
+	line-height: 1.3;
+	font-weight: 600;
+	color: #23282d;
+	font-size: 14px;
+	margin-right: 20px;
+	display:inline-block;
+	width:18%;
+}
+#googlesheet h2.title a{float: right;}
+#client_id,#client_secret,#client_token {
+	width: 70%;
+}
+.gs-alert {
+	color: red;
+}
+.gs-valid-message {
+	font-weight: bold;
+	color: green;
+}
+.debug-view {
+	text-decoration: none;
+	font-size: 14px;
+	font-weight: bold;
+}
+.gs-name span {
+	display:none;
+	position: absolute;
+	border-radius: 5px 5px;
+	left: 350px;
+	-moz-border-radius: 5px;
+	-webkit-border-radius: 5px;
+	font-family: Calibri, Tahoma, Geneva, sans-serif;
+	margin-left: 0;
+	z-index: 999;
+}
+.gs-name:hover {
+	color: #00a0d2;
+}
+.gs-name:hover span {
+	display:inline-block;
+	width: 300px;
+	margin-top: 20px;
+	z-index: 1001;
+}
+.hover-data {
+	padding: 5px;
+	background:  #333;
+	background: rgba(0,0,0,.8);
+	color: #fff;
+}
+.gs-fields {
+	position: relative;
+	min-width: 255px;
+	border: 1px solid #e5e5e5;
+	-webkit-box-shadow: 0 1px 1px rgba(0,0,0,0.04);
+	box-shadow: 0 1px 1px rgba(0,0,0,0.04);
+	background: #fff;
+}
+.gs-fields label {
+	margin: 0 25px 0 25px;
+	float: left;
+	width: 22%;
+	font-size: 14px;
+}
+.gs-fields input[type=text], select#spreadsheetid,select#sheetname {
+	width: 250px;
+}
+.gs-fields span {
+	margin: 20px 0 20px 10px;
+}
+.gs-fields select{
+	width: 150px;
+}
+#authtext{	display:none;}
+#googlesheet .copy-url-table .copy-icon { border: 1px solid #14A098; position: relative; padding: 5px 5px; display: inline-block; vertical-align: middle; margin: 0px 0px 0px 10px; color: #FFF; background: #14A098; cursor: pointer; }
+.wpsslc-googlesheet-box { max-width: 100%; border: 0px; margin-top: 0px;  padding: 30px;	}
+.wpsslc-logo-section { padding: 25px 30px;
+background: #14A098;
+}
+.wpsslc-logo-section img { vertical-align: top; }
+.wpsslc-logo-section sup { font-size: 16px; color:#fff; margin-left: 5px; }
+.wpsslc-logo-section .duc-btn , .wpsslc-logo-section .duc-btn1{ float: right;margin-left: 10px; }
+.wpsslc-logo-section .duc-btn a , .wpsslc-logo-section .duc-btn1 a{ color: #fff; text-decoration: none; outline: none; font-size: 15px; border: 1px solid rgba(255,255,255,0.8);
+	padding: 7px 15px 8px 43px; border-radius: 4px; margin: 3px 0px 0px; display: inline-block; position: relative; box-shadow: none;
+}
+.wpsslc-logo-section .duc-btn2 { float: right;margin-left: 10px; }
+.wpsslc-logo-section .duc-btn2 a { color: #000; text-decoration: none; outline: none; font-size: 15px; border: 1px solid rgba(255,255,255,0.8);
+	padding: 7px 15px 8px 48px; border-radius: 4px; margin: 3px 0px 0px; display: inline-block; position: relative; box-shadow: none; background-color:#fff;
+}
+.wpsslc-logo-section .duc-btn a:before { content: ""; background: url(../images/sprite-icon.png) 0px -359px no-repeat; width: 20px; height: 22px; position: absolute;
+left: 15px; top: 5px;
+}
+.wpsslc-logo-section .duc-btn1 a:before { content: ""; background: url(../images/sprite-icon.png) 0px -680px no-repeat; width: 28px; height: 28px; position: absolute;
+left: 10px; top: 5px;
+}
+.wpsslc-logo-section .duc-btn2 a:before { content: ""; background: url(../images/sprite-icon.png) 0px -220px no-repeat; width: 28px; height: 30px; position: absolute;
+left: 15px; top: 5px;
+}
+.wpsslc-logo-section .duc-btn a:hover { background:rgba(255,255,255,0.1); }
+.wpsslc-logo-section .duc-btn1 a:hover { background:rgba(255,255,255,0.1); }
+.wpsslc-logo-section .duc-btn2 a:hover { color: #000; background: #ffffff; box-shadow: 0 6px 6px 0 rgba(0, 0, 0, 0.15); }
+.wp-core-ui .wpsslc-googlesheet-box .button,
+.wp-core-ui .wpsslc-googlesheet-box .button-secondary { color: #14A098; border-color: #14A098; font-size: 15px;
+	display: inline-block;
+	line-height: 2;
+	min-height: 28px;
+	margin: 0;
+	cursor: pointer;
+	border-width: 1px;
+	border-style: solid;
+	-webkit-appearance: none;
+	border-radius: 3px;
+	white-space: nowrap;
+	text-decoration: none;
+	box-sizing: border-box;
+	vertical-align: top;
+	padding: 0 10px;
+}
+.wp-core-ui .wpsslc-googlesheet-box .button-secondary:hover,
+.wp-core-ui .wpsslc-googlesheet-box .button.hover,
+.wp-core-ui .wpsslc-googlesheet-box .button:hover { color: #0fb358; border-color: #0fb358; }
+.wp-core-ui .wpsslc-googlesheet-box .button-primary { background: #14A098; color: #fff; border-color: #14A098;
+	box-shadow: none;
+	padding: 4px 5px;
+	min-width: 140px;
+	font-size: 16px;
+	color: #fff;
+	text-decoration: none;
+	text-shadow: none;
+	display: inline-block;
+	line-height: 2;
+	min-height: 28px;
+	margin: 0;
+	cursor: pointer;
+	border-width: 1px;
+	border-style: solid;
+	-webkit-appearance: none;
+	border-radius: 3px;
+	white-space: nowrap;
+	box-sizing: border-box;
+}
+.wp-core-ui .wpsslc-googlesheet-box .button-primary:hover { background: #0fb358; border-color: #0fb358; color: #fff; }
+#googlesheet .copy-url-table .copy-icon { background:#fff; border: 1px solid #14A098; min-width: 45px;
+position: relative; padding:5px 0px;  display: inline-block;
+vertical-align: middle; margin: 0px 0px 0px 10px; font-size: 0px; line-height:0px;
+border-radius: 5px; }
+#googlesheet .copy-url-table .copy-icon:before { content: ""; background: url(../images/sprite-icon.png) 0px -496px no-repeat; width: 20px; height: 22px; display: block; position: static; margin: 0px auto;
+}
+#googlesheet .copy-url-table .copy-icon:hover:before { background-position: 0px -359px; }
+#googlesheet .copy-url-table .copy-icon:hover { background:#14A098; }
+.wpsslc-googlesheet-box #client_id,
+.wpsslc-googlesheet-box #client_secret,
+.wpsslc-googlesheet-box #client_token { max-width: 320px;
+border-radius: 0px; border-color: #ddd;
+height: 36px; font-size: 14px;}
+.wpsslc-googlesheet-box .video-screenshot { float: right;
+width: 54%; }
+.wpsslc-form-box { float: left; width: 80%; }
+.submit-box { clear: both; padding: 10px 0px; }
+.wpsslc-googlesheet-box  h2 {
+	font-size: 24px;
+	font-weight: normal;
+	margin: 0px 0px 20px;
+}
+.wp-core-ui .wpsslc-googlesheet-box .button:hover,
+.wp-core-ui .wpsslc-googlesheet-box .button-secondary:hover { color: #fff; background: #14A098; border-color:#14A098;  }
+#google_sheets .sheet-headers{
+	list-style-type: none;
+	margin: 10px 5px 5px 5px;
+	padding: 2px;
+	width: 98%;
+	border: 1px solid #ddd;
+	display: inline-block;
+}
+#google_sheets .sheet-headers li:nth-child(3n+1){ clear:both; }
+#google_sheets .sheet-headers li{
+	float: left;
+	width: 29%;
+	position: relative;
+	margin: 0.5%;
+	padding: 12px;
+	background: #fff;
+	border: 1px solid #ddd;
+	font-size: 13px;
+	line-height: 19px;
+}
+#google_sheets .sheet-headers li span.ui-icon{
+	position: absolute;
+	margin: 0px;
+	/* left: 1px;*/
+	top: 16px;
+}
+#google_sheets .sheet-headers input[type="checkbox"]{
+	opacity: 0;
+	width: 0px;
+	height: 0px;
+	margin: 0px;
+	min-width: 1px;
+	display: none;
+}
+#google_sheets .sheet-headers input[type="checkbox"]:checked + .checkbox-switch-new {
+	background-color: #30c56e;
+}
+#google_sheets .checkbox-switch-new {
+	border-radius: 34px;
+}
+#google_sheets ul.sheet-headers label {
+	margin: 0px;
+	width: 80%;
+	float: none;
+}
+#google_sheets ul.sheet-headers label span.contacttextfield { margin:0px; }
+#google_sheets .sheet-headers li.ui-state-default.ui-sortable-handle.custom{ padding: 9px 49px 8px 22px; }
+#google_sheets ul.sheet-headers span.fieldsmap{ display: block;margin:0px;font-size: 11px; }
+#google_sheets h2{ padding: 7px !important; }
+.err-msg{ color: #14A098; }
+#google_sheets .wpsslc-button{
+	color: #14A098;
+	border-color: #14A098;
+	background: #fff;
+	box-shadow: none;
+	font-size: 14px;
+	display: inline-block;
+	line-height: 2;
+	min-height: 28px;
+	margin: 0;
+	cursor: pointer;
+	border-width: 1px;
+	border-style: solid;
+	-webkit-appearance: none;
+	border-radius: 3px;
+	white-space: nowrap;
+	text-decoration: none;
+	box-sizing: border-box;
+	vertical-align: top;
+	padding: 0px 10px;
+}
+.sheet-headers label{ cursor:default; }
+#informationdivwpsslc img{ padding-left: 10px;padding-top: 10px; }
+.wpsslc-googlesheet-box .video-screenshot {border: 1px solid #14A098;}
+#googlesheet table.copy-url-table {
+	padding-top: 20px;
+	display: inline-block;
+}
+#informationdivwpsslc h3{
+	color: #14A098;
+	text-align: center;
+	border-bottom: 1px solid #14A098;
+	padding: 15px;
+	margin: 0px;
+}
+#informationdivwpsslc ul li:before {
+	content: "";
+	background: url(../images/sprite-icon.png) 0px -457px no-repeat;
+	width: 20px;
+	height: 22px;
+	position: absolute;
+	left: 15px;
+}
+#informationdivwpsslc ul li
+{
+	padding-left:33px;
+}
+#informationdivwpsslc .inside
+{
+	padding:0px;
+	margin:0px;
+}
+#informationdivwpsslc .button
+{
+	margin:20px auto;
+	display: table;
+}
+#informationdivwpsslc .button:before {
+	content: "";
+	background: url(../images/sprite-icon.png) 0px -592px no-repeat;
+	width: 30px;
+	height: 40px;
+	position: absolute;
+	left: 15px;
+	top: 5px;
+}
+#informationdivwpsslc .button{ color: #fff; text-decoration: none; outline: none; font-size: 15px; border: 1px solid #14A098;
+	padding: 7px 15px 8px 43px; border-radius: 4px; position: relative; box-shadow: none; background: #14A098;
+}
+.wpsslc-container .wpsslc-googlesheet-box { display: none; background:#fff; padding: 21px; overflow: hidden; min-height: 500px; }
+.wpsslc-container .tab { float: left; background-color: #f7f7f7; height: auto; max-width: 150px; position: sticky; top: 30px; display:block;}
+.wpsslc-container .tab button { display: block; background-color: inherit; color: #333; padding: 22px 16px; width: 100%;
+	border: none; outline: none; text-align: center; cursor: pointer; transition: 0.3s; border-bottom: 1px solid #dedede; font-size: 14px;
+line-height: 20px; }
+.wpsslc-container .tab button.active {background-color:#fff; border-bottom: 1px solid #14A098; color: #14A098; position: relative; }
+.wpsslc-container .tab button.active:before { content: ""; position: absolute; top:-1px; left: 0px; width: 100%; border-top:1px solid #14A098; }
+.wpsslc-container .tab button.active:after { content: ""; position: absolute; top:0px; left: 0px; bottom:0px; border-left:1px solid #14A098; }
+.wpsslc-container .tab + .wpsslc-googlesheet-box { display: block; }
+.wpsslc-container .tablinks .button:before { }
+.wpsslc-container .tablinks .tab-icon { background: url(../images/sprite-icon.png) 0px 0px no-repeat; width: 33px; height: 28px; margin: 0px auto 3px; display: block; }
+.wpsslc-container .googlesheet .tab-icon { background-position:0px 0px;  }
+.wpsslc-container .googlesheet.active .tab-icon { background-position:0px -48px; }
+.wpsslc-container .pro-features .tab-icon { background-position:0px -632px; width: 33px; height: 37px; }
+.wpsslc-container .pro-features.active .tab-icon { background-position: 0px -632px; }
+#pro-features img{ width:100%; }
+button.tablinks.pro-features.active, button.tablinks.pro-features{
+	background: linear-gradient(to right, rgba(46, 166, 159,1) 30%, rgba(20, 160, 152,1) 81%);
+	border-bottom: 1px solid #14A098;
+	color: #ffffff;
+	position: relative;
+	box-shadow: 0 6px 6px 0 rgba(0, 0, 0, 0.15);
+}.google_sheet_setting{    font-size: 24px;    font-weight: normal;    margin: 0px 0px 20px;}
+.wpsslc-authtext{
+	display: inline !important;
+	width: 70%;
+}
+.token_error{
+	margin:5px 0px 2px !important;
+	border: 1px solid #d63638 !important;
+	border-left-width: 4px !important;
+}

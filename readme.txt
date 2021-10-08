@@ -71,6 +71,11 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 
 == Changelog ==
 
+= 1.2 =
+
+* Optimized code
+* Coding Standards Improvement & Security Patch
+
 = 1.1 =
 
 * Optimized code
