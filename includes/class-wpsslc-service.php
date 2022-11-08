@@ -255,6 +255,11 @@ class WPSSLC_Service {
 					$data[] = isset( $_SERVER['HTTP_REFERER'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
 					continue;
 				}
+				
+				if (! isset( $posted_data[ $key ] ) ) {
+					$data[] = '';
+					continue;
+				}
 
 				if ( is_array( $posted_data[ $key ] ) ) {
 					$data[] .= implode( ',', $posted_data[ $key ] );
