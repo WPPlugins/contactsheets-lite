@@ -103,7 +103,6 @@ class WPSSLC_Plugin_Settings {
 				90
 			);
 		}
-		add_submenu_page( 'wpsyncsheets_lite', 'Google Sheets API Settings', 'Google Sheets API Settings', 'manage_options', 'wpsyncsheets_lite', array( $this, 'wpsslc_plugin_page' ) );
 		add_submenu_page( 'wpsyncsheets_lite', 'WPSyncSheets Lite For Contact Form 7', 'For Contact Form 7', 'manage_options', 'wpsyncsheets-contact-form-7', array( $this, 'wpsslc_plugin_page' ), 1 );
 		if ( ! isset( $_parent_pages['documentation'] ) ) {
 			add_submenu_page( 'wpsyncsheets_lite', 'Documentation', '<div class="wpsslc-support">Documentation</div>', 'manage_options', 'documentation', array( $this, 'wpsslc_handle_external_redirects' ), 20 );

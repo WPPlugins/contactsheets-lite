@@ -200,7 +200,7 @@ width: 54%; }
 	display: none;
 }
 #google_sheets .sheet-headers input[type="checkbox"]:checked + .checkbox-switch-new {
-	background-color: #30c56e;
+	background-color: #16bab1;
 }
 #google_sheets .checkbox-switch-new {
 	border-radius: 34px;
@@ -235,6 +235,11 @@ width: 54%; }
 	box-sizing: border-box;
 	vertical-align: top;
 	padding: 0px 10px;
+}
+#google_sheets .wpsslc-button:hover{
+	background: #14A098;
+	border-color: #14A098;
+	color: #fff;
 }
 .sheet-headers label{ cursor:default; }
 #informationdivwpsslc img{ padding-left: 10px;padding-top: 10px; }
@@ -315,4 +320,130 @@ button.tablinks.pro-features.active, button.tablinks.pro-features{
 	margin:5px 0px 2px !important;
 	border: 1px solid #d63638 !important;
 	border-left-width: 4px !important;
+}
+
+#google_sheets .freeze_header, #google_sheets .clear-spreadsheet ,#google_sheets .wpsslc_all_settings{
+	clear: both;
+}
+
+#google_sheets .freeze_header input[type="checkbox"],
+#google_sheets .created_date input[type="checkbox"],
+#google_sheets .wpsslc_all_settings input[type="checkbox"] {
+	opacity: 0;
+	width: 0px;
+	height: 0px;
+	margin: 0px;
+	min-width: 1px;
+	display: none;
+}
+#google_sheets .freeze_header label,
+#google_sheets .created_date label,
+#google_sheets .clear-spreadsheet label ,
+#google_sheets .wpsslc_all_settings label{
+	margin: 0px;
+	float: none;
+}
+#google_sheets .freeze_header span,
+#google_sheets .created_date span {
+	margin: 15px 10px 10px 40px;
+}
+#google_sheets .freeze_header span {
+	margin: 15px 10px 10px 52px;
+}
+#google_sheets .clear-spreadsheet a {
+	margin-left: 30px;
+	margin-top: -6px;
+}
+#google_sheets .wpsslc_all_settings span{
+	margin: 15px 10px 10px 151px;
+}
+#google_sheets .freeze_header,
+#google_sheets .created_date,
+#google_sheets .clear-spreadsheet ,
+#google_sheets .wpsslc_all_settings{
+	padding-left: 20px;
+	margin-bottom: 0px;
+	margin-top: 0px;
+}
+#google_sheets .wpsslc_all_settings{
+	padding-left:25px;
+}
+#google_sheets .clear-spreadsheet {
+	margin-top: 20px;
+	margin-bottom: 13px;
+	display: inline-block;
+}
+#clearloader {
+	display: none;
+}
+#google_sheets .sheet-headers input[type="checkbox"] + .checkbox-switch-new {
+	position: relative;
+	cursor: pointer;
+	background-color: #ccc;
+	-webkit-transition: .4s;
+	transition: .4s;
+	width: 34px;
+	height: 12px;
+	display: inline-block;
+	position: absolute;
+	right: 8px;
+	top: 36%;
+	margin-top: -5px;
+}
+#google_sheets input[type="checkbox"]:checked + .checkbox-switch-new:before {
+	-webkit-transform: translateX(18px);
+	-ms-transform: translateX(18px);
+	transform: translateX(18px);
+	background-color: #14A098;
+}
+#google_sheets .checkbox-switch-new:before {
+	border-radius: 50%;
+	box-shadow: 0px 1px 2px rgba(0,0,0,0.15);
+}
+#google_sheets .checkbox-switch-new:before {
+	position: absolute;
+	content: "";
+	height: 18px;
+	width: 18px;
+	left: -1px;
+	bottom: -3px;
+	background-color: white;
+	-webkit-transition: .4s;
+	transition: .4s;
+}
+#google_sheets input[type="checkbox"] + .checkbox-switch {
+	position: relative;
+	cursor: pointer;
+	background-color: #ccc;
+	-webkit-transition: .4s;
+	transition: .4s;
+	width: 40px;
+	height: 20px;
+	display: inline-block;
+}
+#google_sheets .checkbox-switch {
+	border-radius: 34px;
+}
+#google_sheets .checkbox-switch:before {
+	position: absolute;
+	content: "";
+	height: 16px;
+	width: 16px;
+	left: 3px;
+	bottom: 2px;
+	background-color: white;
+	-webkit-transition: .4s;
+	transition: .4s;
+	border-radius: 50%;
+}
+#google_sheets input[type="checkbox"]:checked + .checkbox-switch {
+	background-color: #14A098;
+}
+#google_sheets input[type="checkbox"]:checked + .checkbox-switch:before {
+	-webkit-transform: translateX(18px);
+	-ms-transform: translateX(18px);
+	transform: translateX(18px);
+}
+#selectall{
+	margin-left: 20px !important;
 }

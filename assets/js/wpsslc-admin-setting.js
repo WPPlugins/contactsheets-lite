@@ -65,6 +65,74 @@ jQuery( document ).ready(
 				);
 			}
 		);
+		jQuery( document ).on(
+			'click',
+			"#clear_spreadsheet",
+			function(e) {
+				e.preventDefault();
+
+				var formId = jQuery( this ).attr( 'data-form-id' );
+
+				jQuery.ajax(
+					{
+						url : ajax_login_object.ajaxurl,
+						type : 'post',
+						data :"action=wpsslc_clear_sheet&form_id=" + formId + "&wpnonce=" + jQuery( '#wpsslc_clearsheets' ).val(),
+						beforeSend:function(){
+							if (confirm( "Are you sure?" )) {
+								jQuery( '#clearloader' ).attr( 'src',jQuery( '#syncloader' ).attr( 'src' ) );
+								jQuery( '#clearloader' ).show();
+							} else {
+								return false;
+							}
+						},
+						success : function( response ) {
+							if (response == 'successful') {
+								alert( 'Spreadsheet Cleared successfully' );
+								jQuery( '#clearloader' ).hide();
+							} else {
+								alert( response );
+								jQuery( '#clearloader' ).hide();
+							}
+						},
+						error: function (s) {
+							alert( 'Error' );
+							jQuery( '#clearloader' ).hide();
+						}
+					}
+				);
+			}
+		);
+		// Select all headers.
+		jQuery( "#selectall" ).on(
+			'click',
+			function(){
+				jQuery( ".wpsslc_active" ).prop( 'checked', true );
+			}
+		);
+		// Select all headers.
+		jQuery( "#selectnone" ).on(
+			'click',
+			function(){
+				jQuery( ".wpsslc_active" ).prop( 'checked', false );
+			}
+		);
+		if ( jQuery( '#wpsslc_all_settings' ).is( ':checked' ) ) {
+			jQuery( '.all_settings_div' ).show();
+		} else {
+			jQuery( '.all_settings_div' ).hide();
+		}
+		jQuery( document ).on(
+			'change',
+			'#wpsslc_all_settings',
+			function () {
+				if (jQuery( this ).is( ':checked' ) == false) {
+					jQuery( ".all_settings_div" ).fadeOut();
+				} else {
+					jQuery( ".all_settings_div" ).fadeIn();
+				}
+			}
+		);
 
 	}
 );
@@ -135,6 +203,9 @@ jQuery( document ).ready(
 					jQuery( '.created_date' ).hide();
 					jQuery( '#view_spreadsheet' ).hide();
 					jQuery( '#download_spreadsheet' ).hide();
+					jQuery( '.clear-spreadsheet' ).hide();
+					jQuery( '#selectall' ).hide();
+					jQuery( '#selectnone' ).hide();
 				} else {
 					var prev_selected_sheet = jQuery( "#prev_selected_sheet" ).val();
 					if ( prev_selected_sheet == jQuery( this ).val() ) {
@@ -147,11 +218,13 @@ jQuery( document ).ready(
 						jQuery( '.created_date' ).show();
 						jQuery( '#view_spreadsheet' ).show();
 						jQuery( '#download_spreadsheet' ).show();
+						jQuery( '.clear-spreadsheet' ).show();
+						jQuery( '#selectall' ).show();
+						jQuery( '#selectnone' ).show();
 					} else {
 						jQuery( this ).blur();
 						alert( 'Selected spreadsheet will be mismatch match your entry data with respect to the sheet headers so please create new spreadsheet.' );
 						jQuery( this ).val( prev_val );
-						return false;
 					}
 				}
 			}
@@ -167,31 +240,41 @@ jQuery( document ).ready(
 		jQuery( '#wpcf7-admin-form-element' ).on(
 			'submit',
 			function() {
-				var spreadsheetid = jQuery( "#spreadsheetid option:selected" ).val();
-				var sheetname     = jQuery( "#sheetname option:selected" ).val();
-				if ( spreadsheetid != '' && spreadsheetid != 'new' && sheetname == '' ) {
-					alert( 'Please select sheet name' );
-					jQuery( '#publishing-action .spinner' ).hide();
-					return false;
-				} else {
-					jQuery( '#publishing-action .spinner' ).show();
-				}
-				if ( spreadsheetid == '' ) {
-					alert( 'Please select spreadsheet' );
-					jQuery( '#publishing-action .spinner' ).hide();
-					return false;
-				} else if (spreadsheetid == 'new') {
-					var new_spreadsheetname = jQuery( "#new_spreadsheetname" ).val();
-					var new_sheetname       = jQuery( "#new_sheetname" ).val();
-					if (new_spreadsheetname == '' || new_sheetname == '') {
-						alert( 'Spreadsheet name and Sheet name can not be blank' );
+				
+				if (jQuery( '#wpsslc_all_settings' ).is( ':checked' ) != false) {
+					
+					var spreadsheetid = jQuery( "#spreadsheetid option:selected" ).val();
+					var sheetname     = jQuery( "#sheetname option:selected" ).val();
+					if ( spreadsheetid != '' && spreadsheetid != 'new' && sheetname == '' ) {
+						alert( 'Please select sheet name' );
 						jQuery( '#publishing-action .spinner' ).hide();
 						return false;
 					} else {
 						jQuery( '#publishing-action .spinner' ).show();
 					}
-				} else {
-					jQuery( '#publishing-action .spinner' ).show();
+					if ( spreadsheetid == '' ) {
+						alert( 'Please select spreadsheet' );
+						jQuery( '#publishing-action .spinner' ).hide();
+						return false;
+					} else if (spreadsheetid == 'new') {
+						var new_spreadsheetname = jQuery( "#new_spreadsheetname" ).val();
+						var new_sheetname       = jQuery( "#new_sheetname" ).val();
+						if (new_spreadsheetname == '' || new_sheetname == '') {
+							alert( 'Spreadsheet name and Sheet name can not be blank' );
+							jQuery( '#publishing-action .spinner' ).hide();
+							return false;
+						} else {
+							jQuery( '#publishing-action .spinner' ).show();
+						}
+					} else {
+						jQuery( '#publishing-action .spinner' ).show();
+					}
+		
+					if (spreadsheetid != 'new' && spreadsheetid != '' && parseInt( jQuery( '.sheet-headers input[type="checkbox"]:checked' ).length ) < 1 ) {
+						alert( 'Please select at least one sheet headers to get it work in spreadsheet' );
+						jQuery( '#publishing-action .spinner' ).hide();
+						return false;
+					}
 				}
 			}
 		);

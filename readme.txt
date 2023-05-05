@@ -1,4 +1,4 @@
-=== WPSyncSheets Lite For Contact Form 7 ===
+=== WPSyncSheets Lite For Contact Form 7 - Contact Form 7 Google Spreadsheet Addon ===
 
 Contributors: creativewerkdesigns, arpitgshah
 Tags:	contact form 7 google spreadsheet, google spreadsheet, google sheets, contact form, contact form 7, contact form 7 addon, extension, form, forms, google spreadsheets, save data contact form 7, sheet, spreadsheet
@@ -13,13 +13,15 @@ Send your Contact Form 7 data to your Google Sheets spreadsheet.
 
 == Description ==
 
-WPSyncSheets Lite For Contact Form 7 - Contact Form 7 Google Spreadsheet Addon, which has the leading popularity amongst the plugin to save users Contact Form 7 forms entries within one single Google Spreadsheet. It can easily save all your entries in single spreadsheets with great features. 
+Contact Form 7 Google Spreadsheet Addon - WPSyncSheets For Contact Form 7 plugin sync with your Contact Form 7 entries to single Google Spreadsheet. The plugin has the leading popularity amongst the plugin to save users Contact Form 7 forms entries within one single Google Spreadsheet. It can easily save all your entries in single spreadsheets with great features. 
 
-Users can easily save all the entries within one google spreadsheet to make your enquiries/data effective, so google spreadsheet can save your entries of users Contact Form 7 forms. Once a user will select the created new spreadsheet with settings option, it will automatically create a new google spreadsheet and sheets based on the name in the settings page.
-
-[Demo](https://demo.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/) | [Documentation](https://docs.wpsyncsheets.com/wpssc-introduction/) | [24/7 Support ](https://support.wpsyncsheets.com/index.php/signup?plugin=wpssc) | [Pro Version](https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/)
+[Live Demo](https://demo.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/) | [Documentation](https://docs.wpsyncsheets.com/wpssc-introduction/) | [Need Support?](https://wordpress.org/support/plugin/contactsheets-lite/) | [Upgrade Pro](https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)
 
 == What's Included for Free: ==
+
+Contact Form 7 Google Spreadsheet Addon - WPSyncSheets For Contact Form 7, where users can easily save all the entries within one google spreadsheet to make your enquiries/data effective, so google spreadsheet can save your entries of users Contact Form 7 forms. Once a user will select the created new spreadsheet with settings option, it will automatically create a new google spreadsheet and sheets based on the name in the settings page.
+
+**Enable/Disable Settings -** This setting will help the user to enable/disable the Contact Forms WPSyncSheets settings. Some of the forms do not require Google Spreadsheets settings.
 
 **Save Entries -** We can easily save all the entries with one Google Spreadsheet to make your enquiries/data effectively. Google Spreadsheet can save your entries of your contact forms 7.
 
@@ -27,18 +29,49 @@ Users can easily save all the entries within one google spreadsheet to make your
 
 **Duplicate Forms -** Users can create multiple duplicate forms that can be assigned to the entries based on the forms settings. Different forms can send data to different sheets based on form settings.
 
-== WPSyncSheets For Contact Form 7 Pro Features ==
-
-**Enable / Disable Sheet Headers -** There are checkboxes for each sheet headers that can be easily made enable / disable to manage sheet headers within the Google
-Spreadsheet.
-
-**Edit Sheet Headers -** User can easily edit sheet headers name within the settings page. There are simple text fields to change the name of the sheet headers. It will be auto affected with google spreadsheet headers.
-
-**Sorting Sheet Headers -** By Default order will be the same as fields have been added in contact form. We can change the sheet headers name as per our requirements orders.
-
 **Freeze Sheet Headers -** User can easily freeze the header row (first row) of the sheet with the setting page option. It can be easily enabled/disable whenever we need it.
 
-**Save Files -** If your forms will have file field then it will automatically save those files within our plugin folder and add a link to Google Spreadsheet. We can easily check attachment by single click with Google Spreadsheet entries.
+**View/Clear/Download Spreadsheet -** Get all options in one place. View, Clear and Download your Google Spreadsheet with a single click from the plugin’s Settings page.
+
+**Submission Date & Time Option -** By enabling the Submission Date option, you can track the date and time your form was submitted. The feature will display the date and time of each form submission in a new column.
+
+== WPSyncSheets For Contact Form 7 Pro Features ==
+
+**[Pro] Edit Sheet Headers -** User can easily edit sheet headers name within the settings page. There are simple text fields to change the name of the sheet headers. It will be auto affected with google spreadsheet headers.
+
+**[Pro] PayPal or Stripe Payment Status -** Users can easily enable/disable adding new form entries whenever PayPal or Stripe payments have completed payment status.
+
+**[Pro] Sorting Sheet Headers -** By Default order will be the same as fields have been added in contact form. We can change the sheet headers name as per our requirements orders.
+
+**[Pro] Save Files -** If your forms will have file field then it will automatically save those files within our plugin folder and add a link to Google Spreadsheet. We can easily check attachment by single click with Google Spreadsheet entries.
+
+== How to Save Contact Form 7 Data Submissions to Google Spreadsheet? [Free] ==
+
+WPSyncsheets For Contact Form 7 works as a bridge between Contact Form 7 and Google Spreadsheets. It helps you to send, save and manage all your form submissions in a Google Spreadsheet without touching a single line of code.
+
+WPSyncsheets For Contact Form 7 helps you connect Contact Form 7 to Google Sheets without using any 3rd external party application. The plugin comes with easy-to-use and flexible features that automatically save and send your form entries to Google Spreadsheets with just a few clicks.
+
+[How to Connect Contact Form 7 with Google Sheets: Step-by-step tutorial](https://www.wpsyncsheets.com/how-to-connect-contact-form-7-with-google-sheets-step-by-step-tutorial/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)
+
+== Whats' Next ==
+
+Other useful plugins from <a rel="nofollow" href="https://www.wpsyncsheets.com/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets</a> for sync with Google Spreadsheet.
+
+<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-woocommerce/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For WooCommerce</a>: WooCommerce Google Spreadsheet Addon – (Import / Export)
+
+<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-gravity-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Gravity Forms</a>: Gravity Forms Google Spreadsheet Addon - (Import / Export)
+
+<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-elementor/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Elementor</a>: Elementor Pro Form Google Spreadsheet Addon
+
+<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-core/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Core</a>: WordPress Google Spreadsheet Addon - (Import / Export)
+
+<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-wpforms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For WPForms</a>: WPForms Google Spreadsheet Addon
+
+<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-ninja-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Ninja Forms</a>: Ninja Forms Google Spreadsheet Addon
+
+<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-fluent-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Fluent Forms</a>: Fluent Forms Google Spreadsheet Addon
+
+<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-formidable-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Formidable Forms</a>: Formidable Forms Google Spreadsheet Addon
 
 == Frequently Asked Questions ==
 
@@ -70,6 +103,14 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 4. Google Spreadsheet View
 
 == Changelog ==
+
+= 1.4 =
+
+* Enable / Disable Sheet Headers
+* Freeze Headers
+* Submission Date
+* Clear Spreadsheet Button
+* Optimized code
 
 = 1.3 =
 

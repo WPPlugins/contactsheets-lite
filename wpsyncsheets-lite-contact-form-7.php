@@ -3,7 +3,7 @@
 Plugin Name: WPSyncSheets Lite For Contact Form 7
 Plugin URI: https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/
 Description: Send your Contact Form 7 data to your Google Sheets spreadsheet.
-Version: 1.3
+Version: 1.4
 Author: Creative Werk Designs
 Author URI: http://www.creativewerkdesigns.com/
 Text Domain: wpssc
@@ -17,7 +17,7 @@ Domain Path: /languages
 
 if ( ! get_option( 'active_wpsyncsheets_contactform7' ) ) {
 	// Plugin version.
-	define( 'WPSSLC_VERSION', '1.3' );
+	define( 'WPSSLC_VERSION', '1.4' );
 	define( 'WPSSLC_DB_VERSION', '1.0' );
 	define( 'WPSSLC_DIR', plugin_dir_path( __FILE__ ) );
 	define( 'WPSSLC_ROOT', dirname( __FILE__ ) );
@@ -30,6 +30,7 @@ if ( ! get_option( 'active_wpsyncsheets_contactform7' ) ) {
 	define( 'WPSSLC_DOC_MENU_URL', 'https://docs.wpsyncsheets.com' );
 	define( 'WPSSLC_SUPPORT_MENU_URL', 'https://wordpress.org/support/plugin/contactsheets-lite/' );
 	define( 'WPSSLC_PRO_VERSION_URL', 'https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/' );
+	define( 'WPSSLC_PRO_VERSION_BUY_URL', 'https://www.wpsyncsheets.com/pricing/?utm_source=liteplugin&utm_medium=admindescription&utm_campaign=wpsyncsheets_lite_for_contact_form_7' );
 	/**
 	 *  Check Contact Form 7 plugin is active or not.
 	 *
