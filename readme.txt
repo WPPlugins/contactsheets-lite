@@ -3,9 +3,9 @@
 Contributors: creativewerkdesigns, arpitgshah
 Tags:	contact form 7 google spreadsheet, google spreadsheet, google sheets, contact form, contact form 7, contact form 7 addon, extension, form, forms, google spreadsheets, save data contact form 7, sheet, spreadsheet
 Requires at least: 5.3
-Tested up to: 6.1
+Tested up to: 6.4
 Requires PHP: 5.6
-Stable tag: 1.3
+Stable tag: 1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
