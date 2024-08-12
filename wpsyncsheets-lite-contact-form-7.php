@@ -3,11 +3,12 @@
  * Plugin Name: WPSyncSheets Lite For Contact Form 7
  * Plugin URI: https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/
  * Description: Send your Contact Form 7 data to your Google Sheets spreadsheet.
- * Version: 1.5
+ * Version: 1.5.1
  * Author: Creative Werk Designs
  * Author URI: http://www.creativewerkdesigns.com/
  * Text Domain: wpssc
  * Domain Path: /languages
+ *
  * @package     contactsheets-lite
  * @author      Creative Werk Designs
  * @Category    Plugin
@@ -16,7 +17,7 @@
 
 if ( ! get_option( 'active_wpsyncsheets_contactform7' ) ) {
 	// Plugin version.
-	define( 'WPSSLC_VERSION', '1.5' );
+	define( 'WPSSLC_VERSION', '1.5.1' );
 	define( 'WPSSLC_DB_VERSION', '1.0' );
 	define( 'WPSSLC_DIR', plugin_dir_path( __FILE__ ) );
 	define( 'WPSSLC_ROOT', dirname( __FILE__ ) );
@@ -30,15 +31,15 @@ if ( ! get_option( 'active_wpsyncsheets_contactform7' ) ) {
 	define( 'WPSSLC_SUPPORT_MENU_URL', 'https://wordpress.org/support/plugin/contactsheets-lite/' );
 	define( 'WPSSLC_PRO_VERSION_URL', 'https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/' );
 	define( 'WPSSLC_PRO_VERSION_BUY_URL', 'https://www.wpsyncsheets.com/pricing/?utm_source=liteplugin&utm_medium=admindescription&utm_campaign=wpsyncsheets_lite_for_contact_form_7' );
-	/**
-	 *  Check Contact Form 7 plugin is active or not.
-	 *
-	 * @param string $plugin Plugin Array.
-	 */
-	function wpsslc_is_contact_form_7_plugin_active( $plugin ) {
-		return in_array( $plugin, (array) get_option( 'active_plugins', array() ), true );
+
+	if ( ! class_exists( 'WPSSLC_Dependencies' ) ) {
+
+		require_once trailingslashit( dirname( __FILE__ ) ) . 'includes/class-wpsslc-dependencies.php';
+
 	}
-	if ( wpsslc_is_contact_form_7_plugin_active( 'contact-form-7/wp-contact-form-7.php' ) ) {
+
+	if ( WPSSLC_Dependencies::wpsslc_is_contact_form_7_plugin_active() ) {
+
 		// Add methods if Contact Form 7 is active.
 		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'wpsslc_add_action_links' );
 		/**
@@ -53,6 +54,10 @@ if ( ! get_option( 'active_wpsyncsheets_contactform7' ) ) {
 			);
 			return array_merge( $mylinks, $links );
 		}
+
+		// Define the class and the function.
+		require_once dirname( __FILE__ ) . '/src/class-contactsheetslite.php';
+		wpsslc();
 	} else {
 		add_action( 'admin_notices', 'wpsslc_admin_notice' );
 		if ( ! function_exists( 'wpsslc_admin_notice' ) ) {
@@ -68,7 +73,4 @@ if ( ! get_option( 'active_wpsyncsheets_contactform7' ) ) {
 			}
 		}
 	}
-	// Define the class and the function.
-	require_once dirname( __FILE__ ) . '/src/class-contactsheetslite.php';
-	wpsslc();
 }

@@ -91,6 +91,12 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 		return self::$instance_drive;
 	}
 	/**
+	 * Get Google Drive Object.
+	 */
+	public static function get_object_drive_object() {
+		self::$instance_drive = null;
+	}
+	/**
 	 * Check Google Credenatials.
 	 *
 	 * @since 1.0.0
@@ -290,6 +296,13 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 	 * @return array.
 	 */
 	public function get_spreadsheet_listing( $sheetarray = array() ) {
+
+		if ( self::checkcredenatials() ) {
+			self::get_object_drive_object();
+			self::loadobject();
+		} else {
+			return $sheetarray;
+		}
 
 		$opt_params = array(
 			'fields' => 'nextPageToken, files(id, name, mimeType)',

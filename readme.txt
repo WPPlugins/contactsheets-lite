@@ -1,7 +1,7 @@
-=== WPSyncSheets Lite For Contact Form 7 - Contact Form 7 Google Spreadsheet Addon ===
+=== Save Contact Form 7 data to Google Spreadsheet ===
 
 Contributors: creativewerkdesigns, arpitgshah
-Tags:	contact form 7 google spreadsheet, google spreadsheet, google sheets, contact form, contact form 7, contact form 7 addon, extension, form, forms, google spreadsheets, save data contact form 7, sheet, spreadsheet
+Tags:	contact form 7, cf7, export, excel, export cf7
 Requires at least: 5.3
 Tested up to: 6.4
 Requires PHP: 5.6
@@ -9,7 +9,7 @@ Stable tag: 1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Send your Contact Form 7 data to your Google Sheets spreadsheet.
+Save Contact Form 7 data to your Google Sheets spreadsheet. It's an automated & run-time solution for Contact Form 7 to Google Spreadsheet.
 
 == Description ==
 
@@ -103,6 +103,16 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 4. Google Spreadsheet View
 
 == Changelog ==
+
+= 1.5.1 =
+
+* New Designs integration
+* Tested with WordPress 6.6.1
+* Optimized code
+
+= 1.5 =
+
+* Optimized code
 
 = 1.4 =
 

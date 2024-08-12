@@ -315,7 +315,7 @@ class WPSSLC_Service {
 	 */
 	public function wpsslc_save_to_google_spreadsheets( $form ) {
 		// get form data.
-		$form_id        = $form->id();
+		$form_id = $form->id();
 		if ( 'no' === (string) get_post_meta( $form_id, 'wpssc_all_settings', true ) ) {
 			return;
 		}
@@ -332,7 +332,7 @@ class WPSSLC_Service {
 		$mapping_data   = get_post_meta( $form_id, 'field_mapping_settings' );
 		$active_headers = self::$instance_api->wpsslc_option( 'wpssc_active_headers', '', $form_id );
 		$created_date   = get_post_meta( $form_id, 'created_date' );
-		$data = array();
+		$data           = array();
 		self::check_mapping_fields( $mapping_data );
 		self::check_active_headers( $active_headers );
 		$sheetarray = self::wpsslc_list_googlespreedsheet();
@@ -451,9 +451,9 @@ class WPSSLC_Service {
 	 */
 	public function wpsslc_editor_panel_google_sheet( $post ) {
 		?>
-		<div id="informationdivwpsslc" class="postbox">
+		<div id="informationdivwpsslc" class="postbox wpsslc-upgrade-pro-informationdiv">
 			<div class="inside">
-			<img src="<?php echo esc_url( plugin_dir_url( __FILE__ ) . '../assets/images/notice-logo.png' ); ?>">
+				<img src="<?php echo esc_url( plugin_dir_url( __FILE__ ) . '../assets/images/logo.svg' ); ?>">
 				<ul>
 					<li><?php echo esc_html( __( 'Edit Sheet Headers', 'wpssc' ) ); ?></li>
 					<li><?php echo esc_html( __( 'Sorting Sheet Headers', 'wpssc' ) ); ?></li>
@@ -461,7 +461,10 @@ class WPSSLC_Service {
 					<li><?php echo esc_html( __( 'Special Mail Tags Options', 'wpssc' ) ); ?></li>
 					<li><?php echo esc_html( __( '6+ Third Party Plugins Compatibility', 'wpssc' ) ); ?></li>
 				</ul>
-				<a class="button button-primary" target="_blank" href="<?php echo esc_url( WPSSLC_PRO_VERSION_BUY_URL ); ?>"><?php echo esc_html( __( 'Buy Now', 'wpssc' ) ); ?></a>
+				<a class="button button-primary" target="_blank" href="<?php echo esc_url( WPSSLC_PRO_VERSION_URL ); ?>">
+					<span class="dashicons dashicons-admin-links"></span>
+					<?php echo esc_html( __( 'Upgrade To Pro', 'wpssc' ) ); ?>
+				</a>
 			</div>
 		</div>
 		<?php
@@ -707,9 +710,8 @@ class WPSSLC_Service {
 									<?php
 								}
 								?>
-								<button type="button" class="wpsslc-button wpsslc-button-secondary" id="selectall"><?php echo esc_html__( 'Select All', 'wpssc' ); ?></button>                
-								<button type="button" class="wpsslc-button wpsslc-button-secondary" id="selectnone"><?php echo esc_html__( 'Select None', 'wpssc' ); ?></button>
-							
+							<button type="button" class="wpsslc-button wpsslc-button-secondary" id="selectall"><?php echo esc_html__( 'Select All', 'wpssc' ); ?></button>                
+							<button type="button" class="wpsslc-button wpsslc-button-secondary" id="selectnone"><?php echo esc_html__( 'Select None', 'wpssc' ); ?></button>
 							<p class="freeze_header">
 								<label><?php echo esc_html( __( 'Freeze Header', 'wpssc' ) ); ?></label>
 								<label>
@@ -732,17 +734,19 @@ class WPSSLC_Service {
 									><span class="checkbox-switch"></span>  							
 								</label>
 							</p>
-							<?php if ( ! empty( $mapping_fields[0] ) ) { ?>
+								<?php if ( ! empty( $mapping_fields[0] ) ) { ?>
 							<p class="clear-spreadsheet">
 								<label><?php echo esc_html( __( 'Clear Spreadsheet', 'wpssc' ) ); ?></label>
 								<label>
 									<a id="clear_spreadsheet" href="" data-form-id="<?php echo esc_attr( $form_id ); ?>" class="wpsslc-button"><?php echo esc_html( __( 'Click to Clear', 'wpssc' ) ); ?></a>
 									<img src="<?php dirname( __FILE__ ); ?>images/spinner.gif" id="clearloader">					
 								</label>
-								<?php wp_nonce_field( 'wpnonce_clearsheets', 'wpsslc_clearsheets' ); ?>
+									<?php wp_nonce_field( 'wpnonce_clearsheets', 'wpsslc_clearsheets' ); ?>
 							</p>
-						<?php } 
-						}?>
+									<?php
+								}
+							}
+							?>
 					</div>
 			</div>
 		</form>
