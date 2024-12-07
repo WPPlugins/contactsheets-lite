@@ -883,11 +883,13 @@ class WPSSLC_Service {
 	 * @param array $mapping_fields .
 	 */
 	public function check_mapping_fields( $mapping_fields ) {
-		if ( ! array_key_exists( 'IP-address', $mapping_fields[0] ) ) {
-			$mapping_fields[0]['IP-address'] = 'IP Address';
-		}
-		if ( ! array_key_exists( 'page-URL', $mapping_fields[0] ) ) {
-			$mapping_fields[0]['page-URL'] = 'Page URL';
+		if ( $mapping_fields && is_array( $mapping_fields ) ) {
+			if ( ! array_key_exists( 'IP-address', $mapping_fields[0] ) ) {
+				$mapping_fields[0]['IP-address'] = 'IP Address';
+			}
+			if ( ! array_key_exists( 'page-URL', $mapping_fields[0] ) ) {
+				$mapping_fields[0]['page-URL'] = 'Page URL';
+			}
 		}
 	}
 
@@ -897,11 +899,13 @@ class WPSSLC_Service {
 	 * @param array $active_headers .
 	 */
 	public function check_active_headers( $active_headers ) {
-		if ( ! array_key_exists( 'IP-address', $active_headers[0] ) ) {
-			$active_headers[0]['IP-address'] = '1';
-		}
-		if ( ! array_key_exists( 'page-URL', $active_headers[0] ) ) {
-			$active_headers[0]['page-URL'] = '1';
+		if ( $active_headers && is_array( $active_headers ) ) {
+			if ( ! array_key_exists( 'IP-address', $active_headers[0] ) ) {
+				$active_headers[0]['IP-address'] = '1';
+			}
+			if ( ! array_key_exists( 'page-URL', $active_headers[0] ) ) {
+				$active_headers[0]['page-URL'] = '1';
+			}
 		}
 	}
 
@@ -936,6 +940,9 @@ class WPSSLC_Service {
 	public static function wpsslc_check_spreadsheet_header_value( $form_id, $param = 0 ) {
 
 		$form_data = self::$instance_api->wpsslc_option( 'wpssc_cf_settings', '', $form_id );
+		if ( ! $form_data || ! isset( $form_data[0]['spreadsheetname'] ) || ! isset( $form_data[0]['sheetname'] ) ) {
+			return true;
+		}
 
 		if ( ( ! empty( $form_data[0]['spreadsheetname'] ) ) && ( ! empty( $form_data[0]['sheetname'] ) ) ) {
 
