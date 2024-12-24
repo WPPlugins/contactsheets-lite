@@ -104,6 +104,12 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 
 == Changelog ==
 
+= 1.5.3 =
+* Tested with WordPress 6.7.1
+* Updated & Tested with Guzzle Library 7.9.2
+
+* Optimized code
+
 = 1.5.2 =
 
 * Optimized code

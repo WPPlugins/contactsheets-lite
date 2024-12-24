@@ -53,7 +53,7 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 	 * @since 1.0.0
 	 */
 	public function wpsslc_load_library() {
-		if ( ! function_exists( 'composerRequired7e59b00b8fddc8385312f117ab4f39c' ) ) {
+		if ( ! class_exists( 'ComposerAutoloaderInite679b284b5ef8baf18c21b663b86783a' ) ) {
 			require_once WPSSLC_DIR . 'lib/vendor/autoload.php';
 		}
 	}
