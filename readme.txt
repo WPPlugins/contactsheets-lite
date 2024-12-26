@@ -5,7 +5,7 @@ Tags:	contact form 7, cf7, export, excel, export cf7
 Requires at least: 5.3
 Tested up to: 6.7.1
 Requires PHP: 5.6
-Stable tag: 1.5
+Stable tag: 1.5.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -104,10 +104,13 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 
 == Changelog ==
 
+= 1.5.4 =
+
+* Add user capabilities for managing both main settings and form configurations.
+
 = 1.5.3 =
 * Tested with WordPress 6.7.1
 * Updated & Tested with Guzzle Library 7.9.2
-
 * Optimized code
 
 = 1.5.2 =

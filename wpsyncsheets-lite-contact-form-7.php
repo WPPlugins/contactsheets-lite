@@ -3,7 +3,7 @@
  * Plugin Name: WPSyncSheets Lite For Contact Form 7
  * Plugin URI: https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/
  * Description: Send your Contact Form 7 data to your Google Sheets spreadsheet.
- * Version: 1.5.3
+ * Version: 1.5.4
  * Author: Creative Werk Designs
  * Author URI: https://www.creativewerkdesigns.com/
  * Text Domain: wpssc
@@ -19,7 +19,7 @@ if ( ! function_exists( 'is_plugin_active' ) ) {
 }
 if ( ! get_option( 'active_wpsyncsheets_contactform7' ) && ! is_plugin_active( 'wpsyncsheets-for-contact-form-7/wpsyncsheets-for-contact-form-7.php' )) {
 	// Plugin version.
-	define( 'WPSSLC_VERSION', '1.5.3' );
+	define( 'WPSSLC_VERSION', '1.5.4' );
 	define( 'WPSSLC_DB_VERSION', '1.0' );
 	define( 'WPSSLC_DIR', plugin_dir_path( __FILE__ ) );
 	define( 'WPSSLC_ROOT', dirname( __FILE__ ) );
@@ -41,6 +41,54 @@ if ( ! get_option( 'active_wpsyncsheets_contactform7' ) && ! is_plugin_active( '
 	}
 
 	if ( WPSSLC_Dependencies::wpsslc_is_contact_form_7_plugin_active() ) {
+
+		/**
+		 * Remove capability.
+		 */
+		function wpsslc_remove_custom_capability_from_all_roles() {
+			// Get all roles.
+			global $wp_roles;
+
+			// Ensure $wp_roles is properly initialized.
+			if ( ! $wp_roles instanceof WP_Roles ) {
+				return;
+			}
+
+			// Iterate through each role.
+			foreach ( $wp_roles->roles as $role_name => $role_info ) {
+				$role = get_role( $role_name );
+				if ( $role ) {
+					if ( $role->has_cap( 'edit_wpsyncsheets_contact_form_7_lite_main_settings' ) ) {
+						$role->remove_cap( 'edit_wpsyncsheets_contact_form_7_lite_main_settings' );
+					}
+					if ( $role->has_cap( 'edit_wpsyncsheets_contact_form_7_lite_form_settings' ) ) {
+						$role->remove_cap( 'edit_wpsyncsheets_contact_form_7_lite_form_settings' );
+					}
+				}
+			}
+		}
+		register_deactivation_hook( __FILE__, 'wpsslc_remove_custom_capability_from_all_roles' );
+
+		/**
+		 * Add capability.
+		 */
+		function wpsslc_add_custom_capability_to_specific_roles() {
+			$specific_roles = array( 'administrator' );
+
+			foreach ( $specific_roles as $role_name ) {
+				$role = get_role( $role_name );
+				if ( $role ) {
+					if ( ! $role->has_cap( 'edit_wpsyncsheets_contact_form_7_lite_main_settings' ) ) {
+						$role->add_cap( 'edit_wpsyncsheets_contact_form_7_lite_main_settings' );
+					}
+					if ( ! $role->has_cap( 'edit_wpsyncsheets_contact_form_7_lite_form_settings' ) ) {
+						$role->add_cap( 'edit_wpsyncsheets_contact_form_7_lite_form_settings' );
+					}
+				}
+			}
+		}
+		register_activation_hook( __FILE__, 'wpsslc_add_custom_capability_to_specific_roles' );
+		add_action( 'init', 'wpsslc_add_custom_capability_to_specific_roles' );
 
 		// Add methods if Contact Form 7 is active.
 		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'wpsslc_add_action_links' );

@@ -67,7 +67,7 @@ class WPSSLC_Service {
 		// Add new tab to contact form 7 editors panel.
 		add_filter( 'wpcf7_editor_panels', array( $this, 'wpsslc_editor_panels' ) );
 		add_action( 'wpcf7_after_save', array( $this, 'wpsslc_save_settings' ) );
-		add_action( 'wpcf7_before_send_mail', array( $this, 'wpsslc_wpcf7_before_send_mail' ), 10, 1 );
+		add_action( 'wpcf7_before_send_mail', array( $this, 'wpsslc_wpcf7_before_send_mail' ), 10 );
 		add_action( 'wpcf7_before_send_mail', array( $this, 'wpsslc_save_to_google_spreadsheets' ), 50, 1 );
 		add_action( 'wp_ajax_wpsslc_reset_settings', array( $this, 'wpsslc_reset_settings' ) );
 		add_action( 'wp_ajax_wpsslc_clear_sheet', array( $this, 'wpsslc_clear_sheet' ) );
@@ -296,15 +296,13 @@ class WPSSLC_Service {
 		} else {
 			update_post_meta( $post->id(), 'created_date', '' );
 		}
-
 	}
 	/**
 	 * Function - Run before sending mail.
 	 *
-	 * @param object $form .
 	 * @since 1.0
 	 */
-	public function wpsslc_wpcf7_before_send_mail( $form ) {
+	public function wpsslc_wpcf7_before_send_mail() {
 		self::$instance_api->getClient();
 	}
 	/**
@@ -446,10 +444,9 @@ class WPSSLC_Service {
 	/**
 	 * Google sheet settings page
 	 *
-	 * @param object $post .
 	 * @since 1.0
 	 */
-	public function wpsslc_editor_panel_google_sheet( $post ) {
+	public function wpsslc_editor_panel_google_sheet() {
 		?>
 		<div id="informationdivwpsslc" class="postbox wpsslc-upgrade-pro-informationdiv">
 			<div class="inside">
@@ -468,291 +465,295 @@ class WPSSLC_Service {
 			</div>
 		</div>
 		<?php
-		// @codingStandardsIgnoreStart.
-		if ( isset( $_GET['post'] ) ) {
+		if ( ! current_user_can( 'edit_wpsyncsheets_contact_form_7_lite_form_settings' ) ) {
+			echo '<p>' . esc_html__( 'You do not have permission to access this page.', 'wpssc' ) . '</p>';
+		} else {
+			// @codingStandardsIgnoreStart.
+			if ( isset( $_GET['post'] ) ) {
 
-			$form_id = sanitize_text_field( wp_unslash( $_GET['post'] ) );
-			// @codingStandardsIgnoreEnd.
-			$form_data                    = self::$instance_api->wpsslc_option( 'wpssc_cf_settings', '', $form_id );
-			$wpsslc_google_settings_value = self::$instance_api->wpsslc_option( 'wpssc_google_settings' );
+				$form_id = sanitize_text_field( wp_unslash( $_GET['post'] ) );
+				// @codingStandardsIgnoreEnd.
+				$form_data                    = self::$instance_api->wpsslc_option( 'wpssc_cf_settings', '', $form_id );
+				$wpsslc_google_settings_value = self::$instance_api->wpsslc_option( 'wpssc_google_settings' );
 
-			$wpsslc_error = '';
+				$wpsslc_error = '';
 
-			if ( ! empty( $wpsslc_google_settings_value[2] ) ) {
-				if ( ! self::$instance_api->getClient() ) {
-					$wpsslc_error = self::$instance_api->getClient( 1 );
-					if ( 'Invalid token format' === (string) $wpsslc_error ) {
+				if ( ! empty( $wpsslc_google_settings_value[2] ) ) {
+					if ( ! self::$instance_api->getClient() ) {
+						$wpsslc_error = self::$instance_api->getClient( 1 );
+						if ( 'Invalid token format' === (string) $wpsslc_error ) {
 
-						$wpsslc_error = '<strong class="err-msg">' . esc_html__( 'Error: Invalid Token - ', 'wpssc' ) . '<a href="' . esc_url( admin_url( 'admin.php?page=wpsyncsheets-contact-form-7' ) ) . '">' . esc_html__( 'Click here</a> to check more information.', 'wpssc' ) . '';
+							$wpsslc_error = '<strong class="err-msg">' . esc_html__( 'Error: Invalid Token - ', 'wpssc' ) . '<a href="' . esc_url( admin_url( 'admin.php?page=wpsyncsheets-contact-form-7' ) ) . '">' . esc_html__( 'Click here</a> to check more information.', 'wpssc' ) . '';
 
-					} else {
+						} else {
 
-						$wpsslc_error = '<strong class="err-msg">Error: ' . $wpsslc_error . '</strong>';
+							$wpsslc_error = '<strong class="err-msg">Error: ' . $wpsslc_error . '</strong>';
 
+						}
 					}
+				} else {
+					echo '<strong class="err-msg">' . esc_html__( 'Please genearate authentication code from', 'wpssc' ) . '</strong>';
+					?>
+					<?php echo esc_html__( 'Google API Settings', 'wpssc' ); ?><strong>
+						<a href='<?php echo esc_url( 'admin.php?page=wpsyncsheets-contact-form-7' ); ?>'> <?php echo esc_html__( 'Click here', 'wpssc' ); ?></a></strong>
+					<?php
+					return;
 				}
-			} else {
-				echo '<strong class="err-msg">' . esc_html__( 'Please genearate authentication code from', 'wpssc' ) . '</strong>';
-				?>
-				<?php echo esc_html__( 'Google API Settings', 'wpssc' ); ?><strong>
-					<a href='<?php echo esc_url( 'admin.php?page=wpsyncsheets-contact-form-7' ); ?>'> <?php echo esc_html__( 'Click here', 'wpssc' ); ?></a></strong>
-				<?php
-				return;
-			}
-			if ( ! empty( $wpsslc_error ) ) {
-				$allowed_html = wp_kses_allowed_html( 'post' );
-				echo wp_kses( $wpsslc_error, $allowed_html );
-				return;
-			}
+				if ( ! empty( $wpsslc_error ) ) {
+					$allowed_html = wp_kses_allowed_html( 'post' );
+					echo wp_kses( $wpsslc_error, $allowed_html );
+					return;
+				}
 
-			$sheetarray             = self::wpsslc_list_googlespreedsheet();
-			$wpsslc_spreadsheetname = '';
-			$wpsslc_sheetname       = '';
-			if ( isset( $form_data[0] ) && isset( $form_data[0]['spreadsheetname'] ) ) {
-				$wpsslc_spreadsheetname = $form_data[0]['spreadsheetname'];
-			}
-			if ( isset( $form_data[0] ) && isset( $form_data[0]['sheetname'] ) ) {
-				$wpsslc_sheetname = $form_data[0]['sheetname'];
-			}
-			if ( ! empty( $wpsslc_spreadsheetname ) && ! array_key_exists( $wpsslc_spreadsheetname, $sheetarray ) ) {
+				$sheetarray             = self::wpsslc_list_googlespreedsheet();
 				$wpsslc_spreadsheetname = '';
 				$wpsslc_sheetname       = '';
-			}
-			$sheetname = array();
-			if ( 'new' !== (string) $wpsslc_spreadsheetname && '' !== (string) $wpsslc_spreadsheetname ) {
-				$sheetname = self::sheet_for_form_setting( $form_data );
-			}
-			if ( isset( $sheetname ) ) {
-				if ( in_array( $wpsslc_sheetname, $sheetname, true ) ) {
-					$checkheaders = self::wpsslc_check_spreadsheet_header_value( $form_id );
-				} else {
-					$wpsslc_sheetname = '';
+				if ( isset( $form_data[0] ) && isset( $form_data[0]['spreadsheetname'] ) ) {
+					$wpsslc_spreadsheetname = $form_data[0]['spreadsheetname'];
 				}
-			}
-			?>
-			<form method="post" id="googlesetting">
-				<?php wp_nonce_field( 'save_sheet_settings', 'wpsslc_sheet_settings' ); ?>
-				<div class="gs-fields">
-					<h2><span><?php echo esc_html( __( 'WPSyncSheets Lite For Contact Form 7 Settings', 'wpssc' ) ); ?></span></h2>
-					<p class="wpsslc_all_settings">
-						<label><?php echo esc_html( __( 'All Settings', 'wpssc' ) ); ?></label>
-						<label>
-							<input type="checkbox" name="wpsslc_all_settings" id="wpsslc_all_settings" value="yes" 
-							<?php
-							$wpsslc_all_settings = get_post_meta( $form_id, 'wpssc_all_settings', true );
-							if ( 'no' !== (string) $wpsslc_all_settings ) {
-								echo 'checked=checked';
-							}
-							?>
-							><span class="checkbox-switch"></span>  							
-						</label>
-					</p>
-					<div class="all_settings_div">
-						<p>
-							<label><?php echo esc_html( __( 'Select Google Spreadsheet', 'wpssc' ) ); ?></label>
-							<select name="wpsslc[spreadsheetname]" id="spreadsheetid" >
+				if ( isset( $form_data[0] ) && isset( $form_data[0]['sheetname'] ) ) {
+					$wpsslc_sheetname = $form_data[0]['sheetname'];
+				}
+				if ( ! empty( $wpsslc_spreadsheetname ) && ! array_key_exists( $wpsslc_spreadsheetname, $sheetarray ) ) {
+					$wpsslc_spreadsheetname = '';
+					$wpsslc_sheetname       = '';
+				}
+				$sheetname = array();
+				if ( 'new' !== (string) $wpsslc_spreadsheetname && '' !== (string) $wpsslc_spreadsheetname ) {
+					$sheetname = self::sheet_for_form_setting( $form_data );
+				}
+				if ( isset( $sheetname ) ) {
+					if ( in_array( $wpsslc_sheetname, $sheetname, true ) ) {
+						$checkheaders = self::wpsslc_check_spreadsheet_header_value( $form_id );
+					} else {
+						$wpsslc_sheetname = '';
+					}
+				}
+				?>
+				<form method="post" id="googlesetting">
+					<?php wp_nonce_field( 'save_sheet_settings', 'wpsslc_sheet_settings' ); ?>
+					<div class="gs-fields">
+						<h2><span><?php echo esc_html( __( 'WPSyncSheets Lite For Contact Form 7 Settings', 'wpssc' ) ); ?></span></h2>
+						<p class="wpsslc_all_settings">
+							<label><?php echo esc_html( __( 'All Settings', 'wpssc' ) ); ?></label>
+							<label>
+								<input type="checkbox" name="wpsslc_all_settings" id="wpsslc_all_settings" value="yes" 
 								<?php
-								if ( ! empty( $sheetarray ) ) {
-									foreach ( $sheetarray as $key => $val ) {
-										if ( isset( $wpsslc_spreadsheetname ) && $wpsslc_spreadsheetname === $key ) {
-											?>
-											<option value="<?php echo esc_attr( $key ); ?>" selected><?php echo esc_html( $val ); ?></option>
-											<?php
-										} else {
-											?>
-											<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $val ); ?></option>
-											<?php
-										}
-									}
+								$wpsslc_all_settings = get_post_meta( $form_id, 'wpssc_all_settings', true );
+								if ( 'no' !== (string) $wpsslc_all_settings ) {
+									echo 'checked=checked';
 								}
 								?>
-							</select>
-							<?php if ( isset( $wpsslc_spreadsheetname ) && ! empty( $wpsslc_spreadsheetname ) ) { ?>
-							<a id="view_spreadsheet" target="_blank" href="<?php echo esc_url( 'https://docs.google.com/spreadsheets/d/' . $wpsslc_spreadsheetname ); ?>" class="wpsslc-button"><?php echo esc_html( __( 'View Spreadsheet', 'wpssc' ) ); ?></a>
-							<a id="download_spreadsheet" target="_blank" href="<?php echo esc_url( 'https://docs.google.com/spreadsheets/d/' . $wpsslc_spreadsheetname . '/export' ); ?>" class="wpsslc-button"><?php echo esc_html( __( 'Download Spreadsheet', 'wpssc' ) ); ?></a>
-							<?php } ?>
+								><span class="checkbox-switch"></span>  							
+							</label>
 						</p>
-						<?php
-						if ( isset( $wpsslc_spreadsheetname ) && 'new' !== (string) $wpsslc_spreadsheetname && '' !== (string) $wpsslc_spreadsheetname ) {
-							?>
-						<p class="custom-sheet">
-						<input type="hidden" id="prev_selected_sheet" value="<?php echo esc_attr( $wpsslc_spreadsheetname ); ?>" />
-							<label><?php echo esc_html( __( 'Select Sheet Name', 'wpssc' ) ); ?></label>
-							<select name="wpsslc[sheetname]" id="sheetname" >
-							<?php
-							if ( ! empty( $sheetname ) ) {
-								?>
-									<option value=""><?php echo esc_html( __( 'Select Sheet', 'wpssc' ) ); ?></option>
+						<div class="all_settings_div">
+							<p>
+								<label><?php echo esc_html( __( 'Select Google Spreadsheet', 'wpssc' ) ); ?></label>
+								<select name="wpsslc[spreadsheetname]" id="spreadsheetid" >
 									<?php
-									foreach ( $sheetname as $key => $val ) {
-										if ( isset( $wpsslc_sheetname ) && $wpsslc_sheetname === $val ) {
-											?>
-											<option value="<?php echo esc_attr( $val ); ?>" selected><?php echo esc_html( $val ); ?></option>
-											<?php
-										} else {
-											?>
-									<option value="<?php echo esc_attr( $val ); ?>"><?php echo esc_html( $val ); ?></option>
-											<?php
+									if ( ! empty( $sheetarray ) ) {
+										foreach ( $sheetarray as $key => $val ) {
+											if ( isset( $wpsslc_spreadsheetname ) && $wpsslc_spreadsheetname === $key ) {
+												?>
+												<option value="<?php echo esc_attr( $key ); ?>" selected><?php echo esc_html( $val ); ?></option>
+												<?php
+											} else {
+												?>
+												<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $val ); ?></option>
+												<?php
+											}
 										}
 									}
-							}
-							?>
-							</select>
-						</p>
-						<?php } ?>
-						<p class="custom-new-sheet">
-							<label><?php echo esc_html( __( 'Enter Spreadsheet name', 'wpssc' ) ); ?></label>
-							<input type="text" name="new_spreadsheetname" id="new_spreadsheetname">
-						</p>
-						<p class="custom-new-sheet">
-							<label><?php echo esc_html( __( 'Enter Sheet name', 'wpssc' ) ); ?></label>
-							<input type="text" name="new_sheetname" id="new_sheetname">
-						</p>
+									?>
+								</select>
+								<?php if ( isset( $wpsslc_spreadsheetname ) && ! empty( $wpsslc_spreadsheetname ) ) { ?>
+								<a id="view_spreadsheet" target="_blank" href="<?php echo esc_url( 'https://docs.google.com/spreadsheets/d/' . $wpsslc_spreadsheetname ); ?>" class="wpsslc-button"><?php echo esc_html( __( 'View Spreadsheet', 'wpssc' ) ); ?></a>
+								<a id="download_spreadsheet" target="_blank" href="<?php echo esc_url( 'https://docs.google.com/spreadsheets/d/' . $wpsslc_spreadsheetname . '/export' ); ?>" class="wpsslc-button"><?php echo esc_html( __( 'Download Spreadsheet', 'wpssc' ) ); ?></a>
+								<?php } ?>
+							</p>
 							<?php
-							if ( isset( $wpsslc_sheetname ) && ! empty( $wpsslc_sheetname ) ) {
+							if ( isset( $wpsslc_spreadsheetname ) && 'new' !== (string) $wpsslc_spreadsheetname && '' !== (string) $wpsslc_spreadsheetname ) {
 								?>
-							<p class="mapfields">
-								<label><?php echo esc_html( __( 'Sheet Headers', 'wpssc' ) ); ?></label>
+							<p class="custom-sheet">
+							<input type="hidden" id="prev_selected_sheet" value="<?php echo esc_attr( $wpsslc_spreadsheetname ); ?>" />
+								<label><?php echo esc_html( __( 'Select Sheet Name', 'wpssc' ) ); ?></label>
+								<select name="wpsslc[sheetname]" id="sheetname" >
 								<?php
-								// phpcs:ignore 
-								$post_data = isset( $_GET['post'] ) ? self::get_form_data( $_GET['post'] ) : array(); 
+								if ( ! empty( $sheetname ) ) {
+									?>
+										<option value=""><?php echo esc_html( __( 'Select Sheet', 'wpssc' ) ); ?></option>
+										<?php
+										foreach ( $sheetname as $key => $val ) {
+											if ( isset( $wpsslc_sheetname ) && $wpsslc_sheetname === $val ) {
+												?>
+												<option value="<?php echo esc_attr( $val ); ?>" selected><?php echo esc_html( $val ); ?></option>
+												<?php
+											} else {
+												?>
+										<option value="<?php echo esc_attr( $val ); ?>"><?php echo esc_html( $val ); ?></option>
+												<?php
+											}
+										}
+								}
 								?>
+								</select>
+							</p>
+							<?php } ?>
+							<p class="custom-new-sheet">
+								<label><?php echo esc_html( __( 'Enter Spreadsheet name', 'wpssc' ) ); ?></label>
+								<input type="text" name="new_spreadsheetname" id="new_spreadsheetname">
+							</p>
+							<p class="custom-new-sheet">
+								<label><?php echo esc_html( __( 'Enter Sheet name', 'wpssc' ) ); ?></label>
+								<input type="text" name="new_sheetname" id="new_sheetname">
 							</p>
 								<?php
-								$form_fields    = self::single_array( $post_data );
-								$mapping_fields = get_post_meta( $form_id, 'field_mapping_settings' );
-								$active_headers = get_post_meta( $form_id, 'wpssc_active_headers' );
+								if ( isset( $wpsslc_sheetname ) && ! empty( $wpsslc_sheetname ) ) {
+									?>
+								<p class="mapfields">
+									<label><?php echo esc_html( __( 'Sheet Headers', 'wpssc' ) ); ?></label>
+									<?php
+									// phpcs:ignore 
+									$post_data = isset( $_GET['post'] ) ? self::get_form_data( $_GET['post'] ) : array(); 
+									?>
+								</p>
+									<?php
+									$form_fields    = self::single_array( $post_data );
+									$mapping_fields = get_post_meta( $form_id, 'field_mapping_settings' );
+									$active_headers = get_post_meta( $form_id, 'wpssc_active_headers' );
 
-								$freeze       = get_post_meta( $form_id, 'freeze_header' );
-								$created_date = get_post_meta( $form_id, 'created_date' );
-								$new_headers  = array();
+									$freeze       = get_post_meta( $form_id, 'freeze_header' );
+									$created_date = get_post_meta( $form_id, 'created_date' );
+									$new_headers  = array();
 
-								if ( isset( $mapping_fields[0] ) ) {
-									foreach ( $mapping_fields[0] as $key => $value ) {
-										if ( 'IP-address' === (string) $key || 'page-URL' === (string) $key ) {
-											continue;
-										}
-										if ( ! in_array( $key, $form_fields, true ) ) {
-											if ( isset( $active_headers[0] ) && array_key_exists( $key, $active_headers[0] ) ) {
+									if ( isset( $mapping_fields[0] ) ) {
+										foreach ( $mapping_fields[0] as $key => $value ) {
+											if ( 'IP-address' === (string) $key || 'page-URL' === (string) $key ) {
 												continue;
 											}
-											unset( $mapping_fields[0][ $key ] );
-											continue;
-										}
-										if ( isset( $active_headers[0] ) && false === array_key_exists( $key, $active_headers[0] ) ) {
-											$field_name                = ucwords( preg_replace( '/[^A-Za-z0-9\-]/', ' ', $key ) );
-											$field_name                = ucwords( str_replace( '-', ' ', $field_name ) );
-											$mapping_fields[0][ $key ] = $field_name;
-										}
-									}
-								}
-
-								array_push( $form_fields, 'IP-address' );
-								array_push( $form_fields, 'page-URL' );
-
-								if ( isset( $mapping_fields[0] ) && ! empty( $mapping_fields[0] ) ) {
-									self::check_mapping_fields( $mapping_fields );
-									if ( $active_headers ) {
-										self::check_active_headers( $active_headers );
-									}
-									$j                    = 0;
-									$total_mapping_fields = count( $mapping_fields[0] );
-									echo '<input type="hidden" name=wpsslc_total_mapping_fields value="' . esc_html( $total_mapping_fields ) . '">';
-									echo '<ul class="sheet-headers ui-sortable" id="sortable">';
-
-									foreach ( $mapping_fields[0] as $shorcode => $header_title ) {
-
-										$is_active = '';
-										if ( $active_headers ) {
-											if ( array_key_exists( $shorcode, $active_headers[0] ) ) {
-												$is_active = 'checked';
+											if ( ! in_array( $key, $form_fields, true ) ) {
+												if ( isset( $active_headers[0] ) && array_key_exists( $key, $active_headers[0] ) ) {
+													continue;
+												}
+												unset( $mapping_fields[0][ $key ] );
+												continue;
 											}
-										} else {
-											$is_active = 'checked'; }
+											if ( isset( $active_headers[0] ) && false === array_key_exists( $key, $active_headers[0] ) ) {
+												$field_name                = ucwords( preg_replace( '/[^A-Za-z0-9\-]/', ' ', $key ) );
+												$field_name                = ucwords( str_replace( '-', ' ', $field_name ) );
+												$mapping_fields[0][ $key ] = $field_name;
+											}
+										}
+									}
 
-										?>
-									<li class="ui-state-default ui-sortable-handle"> 
-										<label for="c_<?php echo esc_attr( $j ); ?>"><span class="contacttextfield"><?php echo esc_html( $header_title ); ?></span>
-										<input type="checkbox" class="wpsslc_active" id="c_<?php echo esc_attr( $j ); ?>" name="active_header_value_<?php echo esc_attr( $j ); ?>" value="1" <?php echo esc_attr( $is_active ); ?> >
-										<span class="checkbox-switch-new"></span></label>
-										<input type="hidden" class="header_shortcode" name="header_shortcode_<?php echo esc_attr( $j ); ?>" value="<?php echo esc_attr( $shorcode ); ?>"/>
-										<input type="hidden" class="header_value" name="header_value_<?php echo esc_attr( $j ); ?>" value="<?php echo esc_attr( $header_title ); ?>"/>
-										<span class="fieldsmap">
+									array_push( $form_fields, 'IP-address' );
+									array_push( $form_fields, 'page-URL' );
+
+									if ( isset( $mapping_fields[0] ) && ! empty( $mapping_fields[0] ) ) {
+										self::check_mapping_fields( $mapping_fields );
+										if ( $active_headers ) {
+											self::check_active_headers( $active_headers );
+										}
+										$j                    = 0;
+										$total_mapping_fields = count( $mapping_fields[0] );
+										echo '<input type="hidden" name=wpsslc_total_mapping_fields value="' . esc_html( $total_mapping_fields ) . '">';
+										echo '<ul class="sheet-headers ui-sortable" id="sortable">';
+
+										foreach ( $mapping_fields[0] as $shorcode => $header_title ) {
+
+											$is_active = '';
+											if ( $active_headers ) {
+												if ( array_key_exists( $shorcode, $active_headers[0] ) ) {
+													$is_active = 'checked';
+												}
+											} else {
+												$is_active = 'checked'; }
+
+											?>
+										<li class="ui-state-default ui-sortable-handle"> 
+											<label for="c_<?php echo esc_attr( $j ); ?>"><span class="contacttextfield"><?php echo esc_html( $header_title ); ?></span>
+											<input type="checkbox" class="wpsslc_active" id="c_<?php echo esc_attr( $j ); ?>" name="active_header_value_<?php echo esc_attr( $j ); ?>" value="1" <?php echo esc_attr( $is_active ); ?> >
+											<span class="checkbox-switch-new"></span></label>
+											<input type="hidden" class="header_shortcode" name="header_shortcode_<?php echo esc_attr( $j ); ?>" value="<?php echo esc_attr( $shorcode ); ?>"/>
+											<input type="hidden" class="header_value" name="header_value_<?php echo esc_attr( $j ); ?>" value="<?php echo esc_attr( $header_title ); ?>"/>
+											<span class="fieldsmap">
+											<?php
+											echo esc_html__( 'Map Field : ', 'wpssc' ) . esc_html( $shorcode );
+											?>
+											</span>
+										</li>
+									<?php $j++; } ?> </ul>
+									<?php } else { ?>
+									<ul class="sheet-headers">
 										<?php
-										echo esc_html__( 'Map Field : ', 'wpssc' ) . esc_html( $shorcode );
+										$is_active         = 'checked';
+										$form_fields_count = count( $form_fields );
+										for ( $i = 0; $i < $form_fields_count; $i++ ) {
+											$field = ucwords( preg_replace( '/[^A-Za-z0-9\-]/', ' ', $form_fields[ $i ] ) );
+											$field = ucwords( str_replace( '-', ' ', $field ) );
+											?>
+										<li class="ui-state-default ui-sortable-handle">
+											<label for="c_<?php echo esc_attr( $i ); ?>"><span class="contacttextfield"><?php echo esc_html( $field ); ?></span>
+											<input type="checkbox" class="wpsslc_active" id="c_<?php echo esc_attr( $i ); ?>" name="active_header_value_<?php echo esc_attr( $i ); ?>" value="1" <?php echo esc_attr( $is_active ); ?> >
+											<span class="checkbox-switch-new"></span></label>
+											<input type="hidden" class="header_shortcode" name="header_shortcode_<?php echo esc_attr( $i ); ?>" value="<?php echo esc_attr( $form_fields[ $i ] ); ?>"/>
+											<input type="hidden" class="header_value" name="header_value_<?php echo esc_attr( $i ); ?>" value="<?php echo esc_attr( $field ); ?>"/>
+											<span class="fieldsmap">
+													<?php
+													echo esc_html__( 'Map Field : ', 'wpssc' ) . esc_html( $form_fields[ $i ] );
+													?>
+											</span>
+										</li>
+										<?php } ?>
+									</ul>
+										<?php
+									}
+									?>
+								<button type="button" class="wpsslc-button wpsslc-button-secondary" id="selectall"><?php echo esc_html__( 'Select All', 'wpssc' ); ?></button>                
+								<button type="button" class="wpsslc-button wpsslc-button-secondary" id="selectnone"><?php echo esc_html__( 'Select None', 'wpssc' ); ?></button>
+								<p class="freeze_header">
+									<label><?php echo esc_html( __( 'Freeze Header', 'wpssc' ) ); ?></label>
+									<label>
+										<input type="checkbox" name="freeze_header" value="yes" 
+										<?php
+										if ( isset( $freeze[0] ) && 'yes' === (string) $freeze[0] ) {
+											echo 'checked=checked';}
 										?>
-										</span>
-									</li>
-								<?php $j++; } ?> </ul>
-								<?php } else { ?>
-								<ul class="sheet-headers">
-									<?php
-									$is_active         = 'checked';
-									$form_fields_count = count( $form_fields );
-									for ( $i = 0; $i < $form_fields_count; $i++ ) {
-										$field = ucwords( preg_replace( '/[^A-Za-z0-9\-]/', ' ', $form_fields[ $i ] ) );
-										$field = ucwords( str_replace( '-', ' ', $field ) );
+										><span class="checkbox-switch"></span>  							
+									</label>
+								</p>
+								<p class="created_date">
+									<label><?php echo esc_html( __( 'Submission Date', 'wpssc' ) ); ?></label>
+									<label>
+										<input type="checkbox" name="created_date" value="yes" 
+										<?php
+										if ( isset( $created_date[0] ) && 'yes' === (string) $created_date[0] ) {
+											echo 'checked=checked';}
 										?>
-									<li class="ui-state-default ui-sortable-handle">
-										<label for="c_<?php echo esc_attr( $i ); ?>"><span class="contacttextfield"><?php echo esc_html( $field ); ?></span>
-										<input type="checkbox" class="wpsslc_active" id="c_<?php echo esc_attr( $i ); ?>" name="active_header_value_<?php echo esc_attr( $i ); ?>" value="1" <?php echo esc_attr( $is_active ); ?> >
-										<span class="checkbox-switch-new"></span></label>
-										<input type="hidden" class="header_shortcode" name="header_shortcode_<?php echo esc_attr( $i ); ?>" value="<?php echo esc_attr( $form_fields[ $i ] ); ?>"/>
-										<input type="hidden" class="header_value" name="header_value_<?php echo esc_attr( $i ); ?>" value="<?php echo esc_attr( $field ); ?>"/>
-										<span class="fieldsmap">
-												<?php
-												echo esc_html__( 'Map Field : ', 'wpssc' ) . esc_html( $form_fields[ $i ] );
-												?>
-										</span>
-									</li>
-									<?php } ?>
-								</ul>
-									<?php
+										><span class="checkbox-switch"></span>  							
+									</label>
+								</p>
+									<?php if ( ! empty( $mapping_fields[0] ) ) { ?>
+								<p class="clear-spreadsheet">
+									<label><?php echo esc_html( __( 'Clear Spreadsheet', 'wpssc' ) ); ?></label>
+									<label>
+										<a id="clear_spreadsheet" href="" data-form-id="<?php echo esc_attr( $form_id ); ?>" class="wpsslc-button"><?php echo esc_html( __( 'Click to Clear', 'wpssc' ) ); ?></a>
+										<img src="<?php dirname( __FILE__ ); ?>images/spinner.gif" id="clearloader">					
+									</label>
+										<?php wp_nonce_field( 'wpnonce_clearsheets', 'wpsslc_clearsheets' ); ?>
+								</p>
+										<?php
+									}
 								}
 								?>
-							<button type="button" class="wpsslc-button wpsslc-button-secondary" id="selectall"><?php echo esc_html__( 'Select All', 'wpssc' ); ?></button>                
-							<button type="button" class="wpsslc-button wpsslc-button-secondary" id="selectnone"><?php echo esc_html__( 'Select None', 'wpssc' ); ?></button>
-							<p class="freeze_header">
-								<label><?php echo esc_html( __( 'Freeze Header', 'wpssc' ) ); ?></label>
-								<label>
-									<input type="checkbox" name="freeze_header" value="yes" 
-									<?php
-									if ( isset( $freeze[0] ) && 'yes' === (string) $freeze[0] ) {
-										echo 'checked=checked';}
-									?>
-									><span class="checkbox-switch"></span>  							
-								</label>
-							</p>
-							<p class="created_date">
-								<label><?php echo esc_html( __( 'Submission Date', 'wpssc' ) ); ?></label>
-								<label>
-									<input type="checkbox" name="created_date" value="yes" 
-									<?php
-									if ( isset( $created_date[0] ) && 'yes' === (string) $created_date[0] ) {
-										echo 'checked=checked';}
-									?>
-									><span class="checkbox-switch"></span>  							
-								</label>
-							</p>
-								<?php if ( ! empty( $mapping_fields[0] ) ) { ?>
-							<p class="clear-spreadsheet">
-								<label><?php echo esc_html( __( 'Clear Spreadsheet', 'wpssc' ) ); ?></label>
-								<label>
-									<a id="clear_spreadsheet" href="" data-form-id="<?php echo esc_attr( $form_id ); ?>" class="wpsslc-button"><?php echo esc_html( __( 'Click to Clear', 'wpssc' ) ); ?></a>
-									<img src="<?php dirname( __FILE__ ); ?>images/spinner.gif" id="clearloader">					
-								</label>
-									<?php wp_nonce_field( 'wpnonce_clearsheets', 'wpsslc_clearsheets' ); ?>
-							</p>
-									<?php
-								}
-							}
-							?>
-					</div>
-			</div>
-		</form>
-			<?php
-		} else {
-			echo esc_html__( 'Please save your newly created form for WPSyncSheets Lite For Contact Form 7 settings.', 'wpssc' );
+						</div>
+				</div>
+			</form>
+				<?php
+			} else {
+				echo esc_html__( 'Please save your newly created form for WPSyncSheets Lite For Contact Form 7 settings.', 'wpssc' );
+			}
 		}
 	}
 
@@ -864,11 +865,11 @@ class WPSSLC_Service {
 	 *
 	 * @access public
 	 * @param string $value is to search in arrray.
-	 * @param array  $array .
+	 * @param array  $array_val .
 	 * @return string $key or null
 	 */
-	public function search_forkey( $value, $array ) {
-		foreach ( $array as $key => $val ) {
+	public function search_forkey( $value, $array_val ) {
+		foreach ( $array_val as $key => $val ) {
 			$key = array_search( $value, $val, true );
 			if ( $key ) {
 				return $key;

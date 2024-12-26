@@ -68,7 +68,7 @@ jQuery( document ).ready(
 		jQuery( document ).on(
 			'click',
 			"#clear_spreadsheet",
-			function(e) {
+			function (e) {
 				e.preventDefault();
 
 				var formId = jQuery( this ).attr( 'data-form-id' );
@@ -78,7 +78,7 @@ jQuery( document ).ready(
 						url : ajax_login_object.ajaxurl,
 						type : 'post',
 						data :"action=wpsslc_clear_sheet&form_id=" + formId + "&wpnonce=" + jQuery( '#wpsslc_clearsheets' ).val(),
-						beforeSend:function(){
+						beforeSend:function () {
 							if (confirm( "Are you sure?" )) {
 								jQuery( '#clearloader' ).attr( 'src',jQuery( '#syncloader' ).attr( 'src' ) );
 								jQuery( '#clearloader' ).show();
@@ -86,7 +86,7 @@ jQuery( document ).ready(
 								return false;
 							}
 						},
-						success : function( response ) {
+						success : function ( response ) {
 							if (response == 'successful') {
 								alert( 'Spreadsheet Cleared successfully' );
 								jQuery( '#clearloader' ).hide();
@@ -106,14 +106,14 @@ jQuery( document ).ready(
 		// Select all headers.
 		jQuery( "#selectall" ).on(
 			'click',
-			function(){
+			function () {
 				jQuery( ".wpsslc_active" ).prop( 'checked', true );
 			}
 		);
 		// Select all headers.
 		jQuery( "#selectnone" ).on(
 			'click',
-			function(){
+			function () {
 				jQuery( ".wpsslc_active" ).prop( 'checked', false );
 			}
 		);
@@ -137,22 +137,22 @@ jQuery( document ).ready(
 	}
 );
 jQuery( document ).ready(
-	function(){
+	function () {
 		jQuery( "#authlink" ).click(
-			function(e){
+			function (e) {
 				jQuery( '#authbtn' ).hide();
 				document.getElementById( "authtext" ).style.display = "block";
 			}
 		);
 		jQuery( "#revoke" ).click(
-			function(e){
+			function (e) {
 				document.getElementById( "authtext" ).style.display     = "none";
 				document.getElementById( "client_token" ).style.display = "none";
 			}
 		);
 		jQuery( "#reset_settings" ).on(
 			"click",
-			function(e){
+			function (e) {
 				e.preventDefault();
 
 				jQuery.ajax(
@@ -160,14 +160,14 @@ jQuery( document ).ready(
 						url : ajax_login_object.ajaxurl,
 						type : 'post',
 						data :"action=wpsslc_reset_settings",
-						beforeSend:function(){
+						beforeSend:function () {
 							if (confirm( "Are you sure you want to reset settings?" )) {
 
 							} else {
 								return false;
 							}
 						},
-						success : function( response ) {
+						success : function ( response ) {
 							if (String( response ) === 'successful') {
 								location.reload();
 							} else {
@@ -185,15 +185,15 @@ jQuery( document ).ready(
 	}
 );
 jQuery( document ).ready(
-	function(){
+	function () {
 		var prev_val;
 		jQuery( '.custom-new-sheet' ).hide();
 		jQuery( '#spreadsheetid' ).focus(
-			function() {
+			function () {
 				prev_val = jQuery( this ).val();
 			}
 		).change(
-			function() {
+			function () {
 				if ( jQuery( this ).val() == 'new') {
 					jQuery( '.custom-sheet' ).hide();
 					jQuery( '.custom-new-sheet' ).show();
@@ -232,14 +232,14 @@ jQuery( document ).ready(
 
 		jQuery( '#sheetname' ).on(
 			'change',
-			function() {
+			function () {
 				jQuery( '.button-primary' ).trigger( 'click' );
 				jQuery( '#publishing-action .spinner' ).show();
 			}
 		);
 		jQuery( '#wpcf7-admin-form-element' ).on(
 			'submit',
-			function() {
+			function () {
 
 				if (jQuery( '#wpsslc_all_settings' ).is( ':checked' ) != false) {
 

@@ -363,6 +363,17 @@ class WPSSLC_Plugin_Settings {
 			<div class="wpsslc-tabs-main">
 				<div id="wpsslc-nav-googleapi" class="navtabcontent vertical-tabs">
 					<div id="googleapi-settings" class="wpsslc-navtabcontent">
+						<?php
+						if ( ! current_user_can( 'edit_wpsyncsheets_contact_form_7_lite_main_settings' ) ) {
+							?>
+						<div class="wpsslc-top-subtext generalSetting-section">
+							<div class="generalSetting-left">
+								<h4><?php echo esc_html__( 'You do not have permission to access this page.', 'wpssc' ); ?></h4>
+							</div>
+						</div>
+							<?php
+						} else {
+							?>
 						<div class="wpsslc-top-subtext generalSetting-section">
 							<div class="generalSetting-left">
 								<h4><?php echo esc_html__( 'Google API Settings', 'wpssc' ); ?></h4>
@@ -370,7 +381,7 @@ class WPSSLC_Plugin_Settings {
 							</div>
 						</div>
 						<form method="post" action="<?php echo esc_html( admin_url( 'admin.php?page=wpsyncsheets-contact-form-7' ) ); ?>">
-						<?php wp_nonce_field( 'save_api_settings', 'wpsslc_api_settings' ); ?>
+							<?php wp_nonce_field( 'save_api_settings', 'wpsslc_api_settings' ); ?>
 							<div id="universal-message-container">
 								<div class="generalSetting-section">
 									<div class="integrationtabform">
@@ -488,6 +499,7 @@ class WPSSLC_Plugin_Settings {
 								</div>
 							</div>
 						</form>
+						<?php } ?>
 					</div>
 				</div>
 
