@@ -154,12 +154,12 @@ jQuery( document ).ready(
 			"click",
 			function (e) {
 				e.preventDefault();
-
+				var wpnonce = jQuery( '#wpsslc_api_settings' ).val();
 				jQuery.ajax(
 					{
 						url : ajax_login_object.ajaxurl,
 						type : 'post',
-						data :"action=wpsslc_reset_settings",
+						data :"action=wpsslc_reset_settings&_wpnonce=" + wpnonce,
 						beforeSend:function () {
 							if (confirm( "Are you sure you want to reset settings?" )) {
 

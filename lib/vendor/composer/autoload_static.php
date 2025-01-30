@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInite679b284b5ef8baf18c21b663b86783a
+class ComposerStaticInita672e4231f706419bd66ef535c4ab40e
 {
     public static $files = array (
         '7b11c4dc42b3b3023073cb14e519683c' => __DIR__ . '/..' . '/ralouphie/getallheaders/src/getallheaders.php',
@@ -62,7 +62,7 @@ class ComposerStaticInite679b284b5ef8baf18c21b663b86783a
         ),
         'Psr\\Log\\' => 
         array (
-            0 => __DIR__ . '/..' . '/psr/log/src',
+            0 => __DIR__ . '/..' . '/psr/log/Psr/Log',
         ),
         'Psr\\Http\\Message\\' => 
         array (
@@ -137,15 +137,14 @@ class ComposerStaticInite679b284b5ef8baf18c21b663b86783a
         'Google_Task_Retryable' => __DIR__ . '/..' . '/google/apiclient/src/aliases.php',
         'Google_Task_Runner' => __DIR__ . '/..' . '/google/apiclient/src/aliases.php',
         'Google_Utils_UriTemplate' => __DIR__ . '/..' . '/google/apiclient/src/aliases.php',
-        'foroco\\BrowserDetection' => __DIR__ . '/..' . '/foroco/php-browser-detection/src/BrowserDetection.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInite679b284b5ef8baf18c21b663b86783a::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInite679b284b5ef8baf18c21b663b86783a::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInite679b284b5ef8baf18c21b663b86783a::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInita672e4231f706419bd66ef535c4ab40e::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInita672e4231f706419bd66ef535c4ab40e::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInita672e4231f706419bd66ef535c4ab40e::$classMap;
 
         }, null, ClassLoader::class);
     }

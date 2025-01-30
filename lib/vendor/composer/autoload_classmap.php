@@ -27,5 +27,4 @@ return array(
     'Google_Task_Retryable' => $vendorDir . '/google/apiclient/src/aliases.php',
     'Google_Task_Runner' => $vendorDir . '/google/apiclient/src/aliases.php',
     'Google_Utils_UriTemplate' => $vendorDir . '/google/apiclient/src/aliases.php',
-    'foroco\\BrowserDetection' => $vendorDir . '/foroco/php-browser-detection/src/BrowserDetection.php',
 );

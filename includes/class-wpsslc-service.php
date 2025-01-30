@@ -968,6 +968,10 @@ class WPSSLC_Service {
 	 * Reset Google API Settings
 	 */
 	public static function wpsslc_reset_settings() {
+		if ( ! isset( $_POST['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), 'save_api_settings' ) ) {
+			echo esc_html__( 'Sorry, your nonce did not verifyy.', 'wpsswp' );
+			wp_die();
+		}
 		try {
 			$wpsslc_google_settings_value = self::$instance_api->wpsslc_option( 'wpssc_google_settings' );
 			$settings                     = array();
