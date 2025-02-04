@@ -968,8 +968,12 @@ class WPSSLC_Service {
 	 * Reset Google API Settings
 	 */
 	public static function wpsslc_reset_settings() {
+		if ( ! current_user_can( 'edit_wpsyncsheets_contact_form_7_lite_main_settings' ) ) {
+			echo esc_html__( 'You do not have permission to access this page.', 'wpssc' );
+			die();
+		}
 		if ( ! isset( $_POST['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ), 'save_api_settings' ) ) {
-			echo esc_html__( 'Sorry, your nonce did not verifyy.', 'wpsswp' );
+			echo esc_html__( 'Sorry, your nonce did not verifyy.', 'wpssc' );
 			wp_die();
 		}
 		try {
