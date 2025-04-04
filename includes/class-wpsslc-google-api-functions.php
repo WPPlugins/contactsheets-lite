@@ -232,7 +232,7 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 		$client->setClientSecret( $clientsecert );
 		$client->setRedirectUri( esc_html( admin_url( 'admin.php?page=wpsyncsheets-contact-form-7' ) ) );
 		$client->setAccessType( 'offline' );
-		$client->setApprovalPrompt( 'force' );
+		$client->setPrompt('consent');
 		// Load previously authorized credentials from a database.
 		try {
 			if ( empty( $auth_token ) ) {
@@ -250,6 +250,9 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 					$authcode = trim( $auth_token );
 					// Exchange authorization code for an access token.
 					$accesstoken = $client->fetchAccessTokenWithAuthCode( $authcode );
+					if(! isset( $accesstoken['refresh_token'] ) || empty( $accesstoken['refresh_token'] ) ){
+						$accesstoken['refresh_token'] = $client->getRefreshToken();
+					}
 					// Store the credentials to disk.
 					parent::wpsslc_update_option( 'wpssc_google_accessToken', wp_json_encode( $accesstoken ) );
 				}
@@ -264,15 +267,32 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 			$client->setAccessToken( $accesstoken );
 			// Refresh the token if it's expired.
 			if ( $client->isAccessTokenExpired() ) {
-				// save refresh token to some variable.
-				$refreshtokensaved = $client->getRefreshToken();
-				$client->fetchAccessTokenWithRefreshToken( $client->getRefreshToken() );
+				// save refresh token to some variable.				
+				$refreshtokensaved = ( isset( $accesstoken['refresh_token'] ) && !empty( $accesstoken['refresh_token'] ) ) ? $accesstoken['refresh_token'] : $client->getRefreshToken();
+				if( Null === $refreshtokensaved || empty( $refreshtokensaved ) ){
+					if ( $flag ) {
+						$m = 'Please revoke the token and generate it again.';
+						return $m;
+					} else {
+						return false;
+					}
+				}
+				$newaccesstoken = $client->fetchAccessTokenWithRefreshToken( $refreshtokensaved );
+
+				if ( is_array( $newaccesstoken ) && isset( $newaccesstoken['error'] ) && ! empty( $newaccesstoken['error'] ) ) {
+					if ( $flag ) {
+						return $newaccesstoken['error'];
+					}
+					return false;
+				}
+				
 				// pass access token to some variable.
 				$accesstokenupdated = $client->getAccessToken();
-				// append refresh token.
-				$accesstokenupdated['refresh_token'] = $refreshtokensaved;
-				// Set the new acces token.
-				$accesstoken = $refreshtokensaved;
+				if(! isset( $accesstokenupdated['refresh_token'] ) ){
+					// append refresh token.
+					$accesstokenupdated['refresh_token'] = $refreshtokensaved;
+				}
+				// Set the new access token.
 				parent::wpsslc_update_option( 'wpssc_google_accessToken', wp_json_encode( $accesstokenupdated ) );
 				$accesstoken = json_decode( wp_json_encode( $accesstokenupdated ), true );
 				$client->setAccessToken( $accesstoken );

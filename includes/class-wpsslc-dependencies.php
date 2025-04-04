@@ -43,9 +43,6 @@ class WPSSLC_Dependencies {
 			self::init();
 		}
 		if ( in_array( 'contact-form-7/wp-contact-form-7.php', self::$active_plugins, true ) || array_key_exists( 'contact-form-7/wp-contact-form-7.php', self::$active_plugins ) ) {
-			if ( ! function_exists( 'is_plugin_active' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/plugin.php';
-			}
 			return true;
 		}
 		return false;
