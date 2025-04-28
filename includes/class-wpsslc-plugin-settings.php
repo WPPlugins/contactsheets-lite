@@ -45,7 +45,7 @@ class WPSSLC_Plugin_Settings {
 	public function __construct() {
 		register_activation_hook( WPSSLC_BASE_FILE, array( $this, 'wpsslc_activation' ) );
 		register_deactivation_hook( WPSSLC_BASE_FILE, array( $this, 'wpsslc_deactivation' ) );
-		add_action( 'admin_menu', array( $this, 'wpsslc_menu_page' ), 30 );
+		add_action( 'admin_menu', array( $this, 'wpsslc_menu_page' ), 40 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'wpsslc_load_custom_wp_admin_style' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'wpsslc_selectively_enqueue_admin_script' ) );
 		add_filter( 'plugin_row_meta', array( $this, 'wpsslc_plugin_row_meta' ), 10, 2 );
@@ -99,11 +99,11 @@ class WPSSLC_Plugin_Settings {
 				'manage_options',
 				'wpsyncsheets_lite',
 				'',
-				WPSSLC_URL . 'assets/images/menu-icon.svg',
+				WPSSLC_URL . 'assets/images/dashicons-wpsyncsheets.svg',
 				90
 			);
 		}
-		add_submenu_page( 'wpsyncsheets_lite', 'WPSyncSheets Lite For Contact Form 7', 'For Contact Form 7', 'manage_options', 'wpsyncsheets-contact-form-7', array( $this, 'wpsslc_plugin_page' ), 1 );
+		add_submenu_page( 'wpsyncsheets_lite', 'WPSyncSheets Lite For Contact Form 7', 'For Contact Form 7', 'manage_options', 'wpsyncsheets-contact-form-7', array( $this, 'wpsslc_plugin_page' ), 4 );
 		if ( ! isset( $_parent_pages['documentation'] ) ) {
 			add_submenu_page( 'wpsyncsheets_lite', 'Documentation', '<div class="wpsslc-support">Documentation</div>', 'manage_options', 'documentation', array( $this, 'wpsslc_handle_external_redirects' ), 20 );
 		}
@@ -162,6 +162,20 @@ class WPSSLC_Plugin_Settings {
 			wp_register_script( 'wpsslc-bootstrap', 'https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js', array(), '3.4.1', true );
 			wp_enqueue_script( 'wpsslc-bootstrap' );
 		}
+		wp_add_inline_style(
+	        'wp-admin',
+	        '#toplevel_page_wpsyncsheets_lite .wp-menu-image img {
+	            width: 20px;
+	            height: auto;
+	            filter: brightness(100);
+	        }
+	        #toplevel_page_wpsyncsheets_lite:hover .wp-menu-image img {
+	            filter: unset;
+	        }
+	        #toplevel_page_wpsyncsheets_lite.wp-has-current-submenu .wp-menu-image img {
+	            filter: brightness(100) !important;
+	        }'
+	    );
 	}
 	/**
 	 * Enqueue css and js files

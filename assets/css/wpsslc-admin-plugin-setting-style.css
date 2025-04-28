@@ -1,3 +1,14 @@
+:root {
+
+  --primary-color: #4169E1;
+
+  --secondary-color: #7B98EE;
+
+  --hover-color: #547cf4;
+
+  --fill-color: #4169E1;
+
+}
 .googlesettinginput {
 	padding: 6px;
 }
@@ -144,7 +155,7 @@ i.couponnotice {
 	background: #fff;
 }
 .vertical-tabs .tab button.active {
-	color: #ff5859;
+	color: var(--primary-color);
 }
 .vertical-tabs .tab button:after {
 	content: "";
@@ -253,8 +264,8 @@ i.couponnotice {
 }
 .wp-core-ui .form-table .wpsslc-button,
 .wp-core-ui .form-table .wpsslc-button-secondary {
-	color: #ff5859;
-	border-color: #ff5859;
+	color: var(--primary-color);
+	border-color: var(--primary-color);
 	background: #fff;
 	box-shadow: none;
 	font-size: 15px;
@@ -276,8 +287,8 @@ i.couponnotice {
 .wp-core-ui .form-table .wpsslc-button:hover,
 .wp-core-ui .form-table .wpsslc-button-secondary:hover {
 	color: #fff;
-	background: #ff5859;
-	border-color: #ff5859;
+	background: var(--primary-color);
+	border-color: var(--primary-color);
 }
 .wp-core-ui .form-table .wpsslc-button:focus,
 .wp-core-ui .form-table .wpsslc-button-secondary:focus,
@@ -285,8 +296,8 @@ i.couponnotice {
 	outline: none;
 }
 .wp-core-ui .vertical-tabs .wpsslc-button-primary {
-	background: #ff5859;
-	border-color: #ff5859;
+	background: var(--primary-color);
+	border-color: var(--primary-color);
 	box-shadow: none;
 	color: #fff;
 	text-decoration: none;
@@ -308,13 +319,13 @@ i.couponnotice {
 	font-weight: 500;
 }
 .wp-core-ui .vertical-tabs .wpsslc-button-primary:hover {
-	background: #ff677b;
-	border-color: #ff677b;
+	background: var(--hover-color);
+	border-color: var(--hover-color);
 }
 #support .right .wpsslc-support,
 #support .right .wpsslc-support-secondary {
-	color: #ff5859;
-	border-color: #ff5859;
+	color: var(--primary-color);
+	border-color: var(--primary-color);
 	background: #fff;
 	box-shadow: none;
 	font-size: 15px;
@@ -336,8 +347,8 @@ i.couponnotice {
 #support .right .wpsslc-support:hover,
 #support .right .wpsslc-support-secondary:hover {
 	color: #fff;
-	background: #ff5859;
-	border-color: #ff5859;
+	background: var(--primary-color);
+	border-color: var(--primary-color);
 }
 .vertical-tabs input[type="radio"] {
 	position: absolute;
@@ -362,7 +373,7 @@ i.couponnotice {
 	box-sizing: border-box;
 }
 .vertical-tabs input[type="radio"]:checked + label:before {
-	border: 6px solid #ff5859;
+	border: 6px solid var(--primary-color);
 }
 
 .vertical-tabs .forminp #sortable,
@@ -448,10 +459,10 @@ i.couponnotice {
 	transition: 0.4s;
 }
 .vertical-tabs input[type="checkbox"]:checked + .checkbox-switch {
-	background-color: #ff5859;
+	background-color: var(--primary-color);
 }
 .vertical-tabs input[type="checkbox"]:focus + .checkbox-switch {
-	box-shadow: 0 0 1px #ff5859;
+	box-shadow: 0 0 1px var(--primary-color);
 }
 .vertical-tabs input[type="checkbox"]:checked + .checkbox-switch:before {
 	-webkit-transform: translateX(18px);
@@ -490,16 +501,16 @@ i.couponnotice {
 	transition: 0.4s;
 }
 .vertical-tabs input[type="checkbox"]:checked + .checkbox-switch-new {
-	background-color: #fc9a9b;
+	background-color: var(--secondary-color);
 }
 .vertical-tabs input[type="checkbox"]:focus + .checkbox-switch-new {
-	box-shadow: 0 0 1px #ff5859;
+	box-shadow: 0 0 1px var(--primary-color);
 }
 .vertical-tabs input[type="checkbox"]:checked + .checkbox-switch-new:before {
 	-webkit-transform: translateX(18px);
 	-ms-transform: translateX(18px);
 	transform: translateX(18px);
-	background-color: #fd5051;
+	background-color: var(--primary-color);
 }
 .checkbox-switch-new {
 	border-radius: 34px;
@@ -807,7 +818,7 @@ p span.copy-icon:before {
 	margin: 0px 0px 15px;
 }
 .support-btm-section p a {
-	color: #ff5859;
+	color: var(--primary-color);
 	text-decoration: none;
 }
 .support-top-section h4 {
@@ -827,7 +838,7 @@ p span.copy-icon:before {
 	margin: 0px 0px 10px;
 }
 .envato-market-blocks .description a {
-	color: #ff5859;
+	color: var(--primary-color);
 	text-decoration: none;
 }
 .check-icon li {
@@ -893,7 +904,7 @@ p span.copy-icon:before {
 .vertical-tabs .tabcontent p a,
 .graph-regenerate,
 .graph-regenerate:hover {
-	color: #ff5859;
+	color: var(--primary-color);
 	text-decoration: none;
 	box-shadow: none;
 }
@@ -952,7 +963,7 @@ p.submit .processbar span {
 	background-position: 0px -608px;
 }
 .wp-core-ui .vertical-tabs .wpsslc-button-primary.copy-icon:hover {
-	background: #ff5859;
+	background: var(--primary-color);
 }
 .wpsslc_headers #sortable li span.ui-icon.ui-icon-pencil,
 .wpsslc_headers #product-sortable li span.ui-icon.ui-icon-pencil,
@@ -1017,7 +1028,7 @@ p.submit .processbar span {
 }
 .vertical-tabs #googleapi-settings .err-msg,
 .vertical-tabs #general-settings .err-msg {
-	color: #ff5859;
+	color: var(--primary-color);
 	display: block;
 }
 #product-settings .prd_spreadsheet_inputrow,
@@ -1060,7 +1071,7 @@ p.submit .processbar span {
 	margin: 0px 10px;
 }
 [type="radio"]:checked + img {
-	outline: 1px solid #ff5859;
+	outline: 1px solid var(--primary-color);
 }
 .last-section-tr,
 .event-clear-both {
@@ -1104,8 +1115,8 @@ p.submit .processbar span {
 .auto_sync_scheduling .days-of-week li.selected,
 .auto_import_scheduling .days-of-week li.selected {
 	color: #fff;
-	background-color: #ff5859;
-	border-color: #ff5859;
+	background-color: var(--primary-color);
+	border-color: var(--primary-color);
 }
 #general-settings #weekly,
 #general-settings #monthly,
@@ -1270,8 +1281,8 @@ tr.checkbox_margin .checkbox-switch {
 }
 
 .wpsslc-nav-top ul li button.active {
-	color: #ff5859;
-	background: #fff6f6;
+	color: var(--primary-color);
+	background: #DEEFFF;
 }
 .vertical-tabs .tab button {
 	display: flex;
@@ -1287,7 +1298,7 @@ tr.checkbox_margin .checkbox-switch {
 	font-weight: 500;
 }
 .wpsslc-nav-top button.active svg path {
-	fill: #fd3f3f;
+	fill: var(--fill-color);
 }
 .vertical-tabs {
 	padding: 0;
@@ -1376,7 +1387,7 @@ tr.checkbox_margin .checkbox-switch {
 	margin-left: -20px;
 }
 .vertical-tabs .tab button.active::after {
-	border-left: 4px solid #ff5859;
+	border-left: 4px solid var(--primary-color);
 }
 .vertical-tabs .tab button:not(.active):hover:after {
 	border-left: 4px solid rgba(226 232 240);
@@ -1444,7 +1455,7 @@ tr.checkbox_margin .checkbox-switch {
 }
 
 .vertical-tabs .wpsslc-navtabcontent p a {
-	color: #ff5859;
+	color: var(--primary-color);
 	text-decoration: none;
 }
 .vertical-tabs .wpsslc-navtabcontent p,
@@ -1584,7 +1595,7 @@ tr.checkbox_margin .checkbox-switch {
 	vertical-align: top;
 }
 .tablinks.active .tabicon svg path {
-	fill: #ff5859;
+	fill: var(--primary-color);
 	vertical-align: top;
 }
 .graphSheets-section .generalSetting-left {
@@ -1678,12 +1689,12 @@ tr.checkbox_margin .checkbox-switch {
 
 .wp-core-ui .form-table .graphSheets-box .wpsslc-button {
 	background: transparent;
-	color: #ff5859;
+	color: var(--primary-color);
 	border-radius: 5px;
 }
 .wp-core-ui .form-table .graphSheets-box .wpsslc-button:hover {
-	background: #ff677b;
-	border-color: #ff677b;
+	background: var(--hover-color);
+	border-color: var(--hover-color);
 	color: #fff;
 }
 .wp-core-ui .wpsslc-tabs-main select {
@@ -1763,7 +1774,7 @@ tr.checkbox_margin .checkbox-switch {
 .default-order-sheet .ui-icon-check,
 .ui-state-default .ui-icon-pencil:hover,
 .default-order-sheet .ui-icon-pencil:hover {
-	border-color: #ff5859;
+	border-color: var(--primary-color);
 }
 
 .ui-sortable-handle .orderSheet-right .ui-icon-caret-2-n-s:hover svg path,
@@ -1771,7 +1782,7 @@ tr.checkbox_margin .checkbox-switch {
 .default-order-sheet .ui-icon-check svg path,
 .ui-state-default .ui-icon-pencil:hover svg path,
 .default-order-sheet .ui-icon-pencil:hover svg path {
-	fill: #ff5859;
+	fill: var(--primary-color);
 }
 
 .orderSheet-left,
@@ -2055,13 +2066,13 @@ tr.checkbox_margin .checkbox-switch {
 .wp-core-ui .wpsslc-button-secondary {
 	background: transparent;
 	box-shadow: none;
-	color: #ff5859;
+	color: var(--primary-color);
 	text-decoration: none;
 	text-shadow: none;
 	display: inline-block;
 	min-height: 28px;
 	cursor: pointer;
-	border: 1px solid #ff5859;
+	border: 1px solid var(--primary-color);
 	-webkit-appearance: none;
 	border-radius: 5px;
 	white-space: nowrap;
@@ -2073,8 +2084,8 @@ tr.checkbox_margin .checkbox-switch {
 	font-weight: 500;
 }
 .wp-core-ui .wpsslc-button-secondary:hover {
-	background: #ff5859;
-	border-color: #ff5859;
+	background: var(--primary-color);
+	border-color: var(--primary-color);
 	color: #fff;
 }
 .generalSetting-autosynctr-row .schedulecontainer {
@@ -2217,8 +2228,8 @@ tr.checkbox_margin .checkbox-switch {
 }
 
 .generalSetting-section .days-of-week li:not(.selected):hover {
-	color: #ff5859 !important;
-	border-color: #ff5859 !important;
+	color: var(--primary-color) !important;
+	border-color: var(--primary-color) !important;
 }
 .generalSetting-section .prd_autosync_schedulecontainer:last-child,
 .generalSetting-section .auto_sync_schedulecontainer:last-child {
@@ -2228,12 +2239,12 @@ tr.checkbox_margin .checkbox-switch {
 .wp-core-ui .vertical-tabs .selectall-btnset .wpsslc-button-primary {
 	background: transparent;
 	text-transform: capitalize;
-	color: #ff5859;
+	color: var(--primary-color);
 	border: 0;
 	border-radius: 0;
 	padding: 5px 0;
 	min-height: 10px;
-	border-bottom: 2px solid #ff5859;
+	border-bottom: 2px solid var(--primary-color);
 }
 .wp-core-ui .selectall-btnset .wpsslc-button-secondary {
 	background: transparent;
@@ -2257,14 +2268,14 @@ tr.checkbox_margin .checkbox-switch {
 	justify-content: center;
 }
 .spreadsheet-form a.wpsslc-button:hover {
-	border: 1px solid #ff5859 !important;
+	border: 1px solid var(--primary-color) !important;
 }
 .spreadsheet-form a.wpsslc-button:hover path {
-	fill: #ff5859;
+	fill: var(--primary-color);
 }
 .spreadsheet-form a.down_spreadsheet.wpsslc-button:hover path {
 	fill: none;
-	stroke: #ff5859;
+	stroke: var(--primary-color);
 }
 .wpsslc-header-main {
 	padding: 30px 15px 0;
@@ -2279,7 +2290,7 @@ tr.checkbox_margin .checkbox-switch {
 .copy-icon .tooltip-text,
 .wpsslc-header-right ul.wpsslc-header-links li .tooltip-text,
 .wpsslc-tooltio-link .tooltip-text {
-	background: #ff5859;
+	background: var(--primary-color);
 	border-radius: 5px;
 	color: #fff;
 	font-size: 12px;
@@ -2302,7 +2313,7 @@ tr.checkbox_margin .checkbox-switch {
 .wpsslc-tooltio-link .tooltip-text:before {
 	border-left: 5px solid transparent;
 	border-right: 5px solid transparent;
-	border-top: 5px solid #ff5859;
+	border-top: 5px solid var(--primary-color);
 	content: "";
 	left: 50%;
 	position: absolute;
@@ -2361,8 +2372,8 @@ tr.checkbox_margin .checkbox-switch {
 	background: transparent;
 }
 .wp-core-ui .integrationtabform .form-table .wpsslc-button-secondary:hover {
-	color: #ff5859;
-	border-bottom: 1px solid #ff5859;
+	color: var(--primary-color);
+	border-bottom: 1px solid var(--primary-color);
 	border-radius: 0;
 }
 .integrationtabform .submit-section {
@@ -2422,7 +2433,7 @@ tr.checkbox_margin .checkbox-switch {
 	right: 100%;
 	left: auto;
 	border: 5px solid transparent;
-	border-right: 5px solid #ff5859;
+	border-right: 5px solid var(--primary-color);
 }
 .tooltip-right .tooltip-text {
 	opacity: 1;
@@ -2430,7 +2441,7 @@ tr.checkbox_margin .checkbox-switch {
 }
 
 a#custimportsync {
-	color: #ff5859;
+	color: var(--primary-color);
 	text-decoration: none;
 	box-shadow: none;
 }
@@ -2465,8 +2476,11 @@ a#custimportsync:hover {
 	padding: 0;
 }
 .orderSheet-left .wootextfield {
-	min-width: 145px;
+	min-width: 110px;
+
 	line-height: 20px;
+
+	text-align: left;
 }
 
 .ui-icon-pencil .update-tooltip {
@@ -2589,7 +2603,7 @@ a#custimportsync:hover {
 	align-items: center;
 }
 .generalSetting-section.generalSetting-section-message h4 a {
-	color: #ff5859;
+	color: var(--primary-color);
 }
 .generalSetting-section .generalSetting-right.right-buttons-section {
 	min-width: 185px;
@@ -2824,7 +2838,7 @@ a#custimportsync:hover {
 	padding: 0px 15px;
 }
 .whatsNew-block .changeLog-conntent a {
-	color: #ff5859;
+	color: var(--primary-color);
 	text-decoration: none;
 	box-shadow: none;
 }
@@ -2879,7 +2893,7 @@ a#custimportsync:hover {
 }
 .wpsslc-nav-upgradepro {
 	align-items: center;
-	color:#ff5859 !important;
+	color:var(--primary-color) !important;
 }
 .whatsNew-block .changeLog-conntent br {
 	display: none;
