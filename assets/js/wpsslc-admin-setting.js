@@ -77,7 +77,7 @@ jQuery( document ).ready(
 					{
 						url : ajax_login_object.ajaxurl,
 						type : 'post',
-						data :"action=wpsslc_clear_sheet&form_id=" + formId + "&wpnonce=" + jQuery( '#wpsslc_clearsheets' ).val(),
+						data :"action=wpsslc_clear_sheet&form_id=" + formId + "&wpnonce=" + jQuery( '#wpsslc_sheet_settings' ).val(),
 						beforeSend:function () {
 							if (confirm( "Are you sure?" )) {
 								jQuery( '#clearloader' ).attr( 'src',jQuery( '#syncloader' ).attr( 'src' ) );
@@ -168,8 +168,9 @@ jQuery( document ).ready(
 							}
 						},
 						success : function ( response ) {
+							response = String(response).trim().replace(/^"(.*)"$/, '$1').toLowerCase();
 							if (String( response ) === 'successful') {
-								location.reload();
+								window.location.href = ajax_login_object.adminSettingsPageUrl;
 							} else {
 								alert( response );
 							}
@@ -187,47 +188,47 @@ jQuery( document ).ready(
 jQuery( document ).ready(
 	function () {
 		var prev_val;
-		jQuery( '.custom-new-sheet' ).hide();
+		jQuery( '#new_spreadsheetname' ).hide();
 		jQuery( '#spreadsheetid' ).focus(
 			function () {
 				prev_val = jQuery( this ).val();
 			}
 		).change(
 			function () {
-				if ( jQuery( this ).val() == 'new') {
-					jQuery( '.custom-sheet' ).hide();
-					jQuery( '.custom-new-sheet' ).show();
-					jQuery( '.mapfields' ).hide();
-					jQuery( '#sortable' ).hide();
-					jQuery( '.freeze_header' ).hide();
-					jQuery( '.created_date' ).hide();
-					jQuery( '#view_spreadsheet' ).hide();
-					jQuery( '#download_spreadsheet' ).hide();
-					jQuery( '.clear-spreadsheet' ).hide();
-					jQuery( '#selectall' ).hide();
-					jQuery( '#selectnone' ).hide();
-				} else {
-					var prev_selected_sheet = jQuery( "#prev_selected_sheet" ).val();
-					if ( prev_selected_sheet == jQuery( this ).val() ) {
-						prevVal = jQuery( this ).val();
-						jQuery( '.mapfields' ).show();
-						jQuery( '.custom-new-sheet' ).hide();
-						jQuery( '.custom-sheet' ).show();
-						jQuery( '#sortable' ).show();
-						jQuery( '.freeze_header' ).show();
-						jQuery( '.created_date' ).show();
-						jQuery( '#view_spreadsheet' ).show();
-						jQuery( '#download_spreadsheet' ).show();
-						jQuery( '.clear-spreadsheet' ).show();
-						jQuery( '#selectall' ).show();
-						jQuery( '#selectnone' ).show();
+				jQuery( this ).blur();
+				jQuery( "#new_sheetname" ).show();
+				jQuery( "#sheetname").hide();
+				}
+			);
+
+		
+		jQuery( document ).ready(
+		jQuery( 'input[name="spreadsheetselection"]' ).on(
+				"change",
+				function () {
+					var newRequest = jQuery( this ).val();
+					if (String( newRequest ) === "new") {
+						jQuery( ".custom-new-sheet" ).show();
+						jQuery( "#new_spreadsheetname").show();
+						jQuery( "#new_sheetname" ).show();
+						jQuery( "#spreadsheetid" ).hide();
+						jQuery( "#sheetname").hide();
+						jQuery( ".sheet-btns" ).hide();	
+						jQuery( "#view_spreadsheet" ).hide();
+						jQuery( "#clear_spreadsheet" ).hide();
+						jQuery( "#down_spreadsheet" ).hide();					
 					} else {
-						jQuery( this ).blur();
-						alert( 'Selected spreadsheet will be mismatch match your entry data with respect to the sheet headers so please create new spreadsheet.' );
-						jQuery( this ).val( prev_val );
+						jQuery( "#new_sheetname" ).show();
+						jQuery( "#spreadsheetid" ).show();
+						jQuery( "#sheetname").hide();
+						jQuery( "#new_spreadsheetname").hide();
+						jQuery( ".sheet-btns" ).show();	
+						jQuery( "#view_spreadsheet" ).show();
+						jQuery( "#clear_spreadsheet" ).show();
+						jQuery( "#down_spreadsheet" ).show();
 					}
 				}
-			}
+			)
 		);
 
 		jQuery( '#sheetname' ).on(
@@ -241,40 +242,28 @@ jQuery( document ).ready(
 			'submit',
 			function () {
 
-				if (jQuery( '#wpsslc_all_settings' ).is( ':checked' ) != false) {
+				if (jQuery( '#wpsslc_all_settings' ).is( ':checked' )) {
+	
+					var spreadsheetID = jQuery( '#spreadsheetid option:selected' ).val();
+					var sheetName     = jQuery( '#sheetname option:selected' ).val();
+					var sheetSelection = jQuery(
+						'input[name="spreadsheetselection"]:checked'
+					).val();
 
-					var spreadsheetid = jQuery( "#spreadsheetid option:selected" ).val();
-					var sheetname     = jQuery( "#sheetname option:selected" ).val();
-					if ( spreadsheetid != '' && spreadsheetid != 'new' && sheetname == '' ) {
-						alert( 'Please select sheet name' );
-						jQuery( '#publishing-action .spinner' ).hide();
+					if ( String( sheetSelection ) === "existing" && ( String( spreadsheetID ) === "" || parseInt( spreadsheetID ) === 0) ) {
+						alert( "Please select spreadsheet." );
 						return false;
-					} else {
-						jQuery( '#publishing-action .spinner' ).show();
-					}
-					if ( spreadsheetid == '' ) {
-						alert( 'Please select spreadsheet' );
-						jQuery( '#publishing-action .spinner' ).hide();
-						return false;
-					} else if (spreadsheetid == 'new') {
-						var new_spreadsheetname = jQuery( "#new_spreadsheetname" ).val();
-						var new_sheetname       = jQuery( "#new_sheetname" ).val();
-						if (new_spreadsheetname == '' || new_sheetname == '') {
-							alert( 'Spreadsheet name and Sheet name can not be blank' );
-							jQuery( '#publishing-action .spinner' ).hide();
+					} else if ( String( sheetSelection ) === "new") {
+						var newspreadsheetname = jQuery( '#new_spreadsheetname' ).val();
+						if (sheetName == '' || newspreadsheetname == '') {
+							alert( "Spreadsheet Name and Sheet Name can not be blank." );
 							return false;
-						} else {
-							jQuery( '#publishing-action .spinner' ).show();
 						}
-					} else {
-						jQuery( '#publishing-action .spinner' ).show();
-					}
-
-					if (spreadsheetid != 'new' && spreadsheetid != '' && parseInt( jQuery( '.sheet-headers input[type="checkbox"]:checked' ).length ) < 1 ) {
-						alert( 'Please select at least one sheet headers to get it work in spreadsheet' );
-						jQuery( '#publishing-action .spinner' ).hide();
+					} else if ( sheetName == '') {
+						alert( "Please enter sheet name." );
 						return false;
 					}
+		
 				}
 			}
 		);

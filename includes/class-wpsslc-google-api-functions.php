@@ -330,15 +330,12 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 		);
 		$results    = self::$instance_drive->files->listFiles( $opt_params );
 		if ( count( $results->getFiles() ) === 0 ) {
-			$sheetarray['new'] = __( 'Create New', 'wpssc' );
 		} else {
 			foreach ( $results->getFiles() as $file ) {
-				$sheetarray[ $file->getId() ] = $file->getName();
+			$sheetarray[ $file->getId() ] = $file->getName();
 			}
-			$sheetarray['new'] = __( 'Create New Spreadsheet', 'wpssc' );
-		}
+		}	
 		return $sheetarray;
-
 	}
 	/**
 	 * Retrieve the list of sheets from the Google Spreadsheet.
@@ -551,6 +548,29 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 			)
 		);
 		return $requestbody;
+	}
+	/**
+	 * Create new sheet
+	 *
+	 * @param string $param .
+	 * @since 1.0.0
+	 *
+	 * @return object.
+	 */
+	public function newsheetobject( $param = array() ) {
+		$batchupdaterequest   = new \Google_Service_Sheets_BatchUpdateSpreadsheetRequest(
+			array(
+				'requests' => array(
+					'addSheet' => array(
+						'properties' => array(
+							'title' => $param['sheetname'],
+						),
+					),
+				),
+			)
+		);
+		$param['requestbody'] = $batchupdaterequest;
+		return parent::batchupdate( self::$instance_service, $param );
 	}
 	/**
 	 * Prepare parameter array.
