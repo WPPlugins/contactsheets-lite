@@ -387,6 +387,33 @@ function wpsslcNavTab(evt, tabName) {
 		evt.currentTarget.className += " active";
 	}
 }
+function wpsslcNavTabfreevspro(evt, tabName) {
+	"use strict";
+	var i, tabContent, tabLinks;
+	tabContent           = document.getElementsByClassName( "navtabcontent" );
+	var tabContentlength = tabContent.length;
+	for (i = 0; i < tabContentlength; i++) {
+		tabContent[i].style.display = "none";
+	}
+	tabLinks      = document.getElementsByClassName( "navtablinks" );
+	var tablength = tabLinks.length;
+	for (i = 0; i < tablength; i++) {
+		tabLinks[i].className = tabLinks[i].className.replace( " active", "" );
+		if(tabLinks[i].className == 'navtablinks wpsslc-nav-freevspro')
+		{
+			tabLinks[i].className += " active";
+		}
+	}
+	document.getElementById( tabName ).style.display = "block";
+	var type = typeof evt;
+	if (type !== "undefined") {
+		evt.currentTarget.className += " active";
+	}
+	window.scrollTo({
+		top: 0,
+		behavior: 'smooth' // Optional for smooth animation
+	});
+}
 function getParameterByName(name, url) {
 	"use strict";
 	if ( ! url) {
@@ -403,3 +430,9 @@ function getParameterByName(name, url) {
 	}
 	return decodeURIComponent( results[2].replace( /\+/g, ' ' ) );
 }
+function wc_closeTopHeader() {
+        const header = document.querySelector('.wpssw_order_top_header');
+        if (header) {
+            header.style.display = 'none';
+        }
+    }

@@ -1460,7 +1460,7 @@ tr.checkbox_margin .checkbox-switch {
 }
 .vertical-tabs .wpsslc-navtabcontent p,
 .vertical-tabs .tabcontent p {
-	margin: 0 0 10px;
+	margin: 0px 10px;
 	color: #64748b;
 	font-size: 14px;
 	line-height: 22px;
@@ -2898,3 +2898,134 @@ a#custimportsync:hover {
 .whatsNew-block .changeLog-conntent br {
 	display: none;
 }
+.wpssw_order_top_header {
+    background-color: #DEEFFF; 
+    color: #000; 
+    padding: 10px 15px;
+    align-items: center;
+    justify-content: space-between;
+	text-align: center;
+}
+.wpssw_top_header_content_wrapper {
+    display: inline-block;
+}
+
+.wpssw_top_header_text {
+    margin: 0;
+    font-size: 14px;
+}
+
+.wpssw_top_header_text a {
+    color: #000;
+    text-decoration: underline;
+	font-weight: bold;
+}
+
+.wpssw_close_btn {
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #000;
+	position: absolute;
+    right: 0px;
+	top:7px;
+}
+.wpsslc-tabs-main.wpsslc-pro-main {
+    padding: 0px 15px;
+}
+.container {
+    max-width: 1280px !important;
+    margin: 0 auto;
+    padding-right: 15px;
+    padding-left: 15px;
+}
+/* Unlock Pro Features */
+
+.upgrade-pro-navtabcontent {
+	max-width: 1280px;
+    margin: 0 auto;
+    padding-right: 15px;
+    padding-left: 15px;
+}
+.box-border p { font-size:14px;}
+.unlock-pro-title { display: flex;gap:7px;font-size:16px;font-weight: 600;}
+.unlock-pro-title span {color: #000;padding: 4px 0px 0px 0px; }
+.unlock-pro-title svg { width:30px;height:auto;}
+.pro-features-content span { margin-left:7px;font-size: 14px;}
+.pro-features-content svg { color: var(--primary-color);stroke-width: 3;}
+
+.free-pro-data p { margin-top:12px;}
+
+.unlock-pro-button-section a.no-underline {
+	color: var(--primary-color);
+    text-decoration: none;
+	padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+}
+.pro-feature-img img{
+	width: 300px;
+	border-radius: 25px;
+}
+.unlock-pro-button-section a.underline { 
+	background: var(--primary-color);
+    border-color: var(--primary-color);
+    box-shadow: none;
+    color: #fff;
+    text-decoration: none;
+    text-shadow: none;
+    display: inline-block;
+    min-height: 28px;
+    margin: 0;
+    cursor: pointer;
+    border-width: 1px;
+    border-style: solid;
+    text-align: center;
+    padding: 8px 16px;
+    line-height: 20px;
+    font-size: 14px;
+    font-weight: 500;
+	border-radius: 5px;
+}
+.unlock-pro-button-section a.underline:hover {
+    background: var(--hover-color);
+    border-color: var(--hover-color);
+}
+
+/* FreeVSPRo */
+
+.free-pro-header { padding:2rem 2.2rem}
+.free-pro-data span { 
+	font-size: 18px;
+    color: #111827;
+    font-weight: 500;
+}
+.unlock-pro-button-section {margin-top: 15px;}
+.pro-free-features { 
+	padding-left: 2rem;
+    padding-right: 2rem;
+}
+.dynamic-content { 
+	display:flex;padding: 0.75rem;border-radius: 0.5rem;gap:6rem;justify-content: space-between;
+	background-color: #DEEFFF; margin: 10px 0px;
+}
+#wpsslc-nav-freevspro .wpsslc-navtabcontent p{
+	color: #000;
+}
+.dynamic-content p {font-weight: 600;font-size: 15px;
+    line-height: 1.25rem; }
+.free-title {
+	display:flex;gap:32px;justify-content: space-between;
+}
+.feature-data { padding: 0.75rem;}
+.feature-data p { font-weight: 400;font-size: 13px;
+    line-height: 1.25rem;}
+
+.feature-data { display:flex;justify-content: space-between;gap:6rem; border-bottom: 1px solid #ced5e0;}
+.feature-icon { display:flex;gap:3rem;justify-content: space-between; }
+.free-pro-title { margin-bottom:5px;}
+.unlock-pro-button-section a.no-underline:focus{ box-shadow: none; }
+#wpsslc-nav-freevspro .wpsslc-navtabcontent { padding: 0px 0px 1rem 0px;}
+#wpsslc-nav-freevspro .pro-free-features .feature-data:last-child { border-bottom: none;}

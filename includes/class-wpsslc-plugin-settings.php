@@ -104,31 +104,7 @@ class WPSSLC_Plugin_Settings {
 			);
 		}
 		add_submenu_page( 'wpsyncsheets_lite', 'WPSyncSheets Lite For Contact Form 7', 'For Contact Form 7', 'manage_options', 'wpsyncsheets-contact-form-7', array( $this, 'wpsslc_plugin_page' ), 4 );
-		if ( ! isset( $_parent_pages['documentation'] ) ) {
-			add_submenu_page( 'wpsyncsheets_lite', 'Documentation', '<div class="wpsslc-support">Documentation</div>', 'manage_options', 'documentation', array( $this, 'wpsslc_handle_external_redirects' ), 20 );
-		}
 		$this->remove_duplicate_submenu_page();
-	}
-
-	/**
-	 * Documentation and Support Page Link.
-	 *
-	 * Redirect the documentation and support page.
-	 *
-	 * @since 1.0.0
-	 * @access public
-	 */
-	public function wpsslc_handle_external_redirects() {
-		// phpcs:ignore
-		if ( empty( $_GET['page'] ) ) {
-			return;
-		}
-		// phpcs:ignore
-		if ( 'documentation' === $_GET['page'] ) {
-			// phpcs:ignore
-			wp_redirect( WPSSLC_DOC_MENU_URL );
-			die;
-		}
 	}
 
 	/**
@@ -302,6 +278,15 @@ class WPSSLC_Plugin_Settings {
 		?>
 		<!-- .wrap -->
 		<div class="wpsslc-main-wrap">
+			<div class="wpssw_order_top_header"> <!-- ONLY this will be hidden -->
+						<div class="wpssw_top_header_content_wrapper">
+							<p class="wpssw_top_header_text">
+								You're using our free version. To unlock more features,
+								<a href="<?php echo WPSSLC_PRO_VERSION_BUY_URL;  ?>" target="_blank">upgrade to pro →</a>
+							</p>
+						</div>
+						<button class="wpssw_close_btn" onclick="wc_closeTopHeader()">×</button>
+			</div>
 			<div class="wpsslc-header-main">
 				<div class="container">
 					<div class="wpsslc-header-section">
@@ -320,10 +305,12 @@ class WPSSLC_Plugin_Settings {
 										</button>
 									</li>
 									<li>
-										<a class="navtablinks wpsslc-nav-upgradepro" href="<?php echo esc_url( WPSSLC_PRO_VERSION_URL ); ?>" target="_blank">
-											<span class="dashicons dashicons-admin-links"></span>
-											Upgrade To Pro
-										</a>
+										<button class="navtablinks wpsslc-nav-freevspro" onclick="wpsslcNavTab(event, 'wpsslc-nav-freevspro')">
+											<svg width="21" height="21" viewBox="0 0 24 24" fill="none" class="w-5 h-5">
+												<path d="M3 16C3 14.8954 3.89543 14 5 14H8C9.10457 14 10 14.8954 10 16V19C10 20.1046 9.10457 21 8 21H5C3.89543 21 3 20.1046 3 19V16Z" stroke="#1e293b" stroke-width="1.4"></path><path d="M14 16C14 14.8954 14.8954 14 16 14H19C20.1046 14 21 14.8954 21 16V19C21 20.1046 20.1046 21 19 21H16C14.8954 21 14 20.1046 14 19V16Z" stroke="#1e293b" stroke-width="1.4"></path><path d="M3 5C3 3.89543 3.89543 3 5 3H8C9.10457 3 10 3.89543 10 5V8C10 9.10457 9.10457 10 8 10H5C3.89543 10 3 9.10457 3 8V5Z" stroke="#1e293b" stroke-width="1.4"></path><path d="M14 5C14 3.89543 14.8954 3 16 3H19C20.1046 3 21 3.89543 21 5V8C21 9.10457 20.1046 10 19 10H16C14.8954 10 14 9.10457 14 8V5Z" stroke="#1e293b" stroke-width="1.4"></path>
+										    </svg>
+											Free vs Pro
+										</button>
 									</li>
 								</ul>
 							</div>
@@ -524,6 +511,212 @@ class WPSSLC_Plugin_Settings {
 					</div>
 				</div>
 
+					<!-- Free Vs Pro html start   -->
+				<div id="wpsslc-nav-freevspro" class="navtabcontent vertical-tabs">
+					<div class="wpsslc-navtabcontent">
+								<!-- Header Section -->
+								<div class="free-pro-header">
+									<div class="free-pro-data">
+										<div class="free-pro-title">
+											<span>Free vs Pro</span>
+										</div>
+										<p>
+											Compare the features to find the best option for your website.
+										</p>
+									</div>
+									<div class="unlock-pro-button-section">
+										<a class="underline" href="<?php echo WPSSLC_PRO_VERSION_BUY_URL;  ?>" target="_blank" rel="noreferrer">
+											Upgrade Now
+										</a>
+									</div>
+								</div>
+
+								<!-- Comparison Table -->
+								<div class="pro-free-features">
+										<!-- Table Header Row -->
+										<div class="dynamic-content">
+											<p>General  Features</p>
+											<div class="free-title">
+												<p>Free</p>
+												<p>Pro</p>
+											</div>
+										</div>
+
+										<!-- Feature: Automatically Create New Google Spreadsheet -->
+									<div class="feature-data">
+										<p>Automatically Create New Google Spreadsheet</p>
+											<div class="feature-icon">
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+											</div>
+									</div>
+
+									<!-- Feature: Automatcailly Create New Google Sheets -->
+									<div class="feature-data">
+										<p>Automatcailly Create New Google Sheets</p>
+											<div class="feature-icon">
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+											</div>
+									</div>
+
+									<!-- Feature: Download Excel & CSV -->
+									<div class="feature-data">
+										<p>Download Excel & CSV</p>
+											<div class="feature-icon">
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+											</div>
+									</div>
+
+									<!-- Feature: Automatically Clear Google Spreadsheet -->
+									<div class="feature-data">
+										<p>Automatically Clear Google Spreadsheet</p>
+											<div class="feature-icon">
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+											</div>
+									</div>
+
+									<!-- Feature: Freeze Headers (First Row of the Google Spreadsheet) -->
+									<div class="feature-data">
+										<p>Freeze Headers (First Row of the Google Spreadsheet)</p>
+											<div class="feature-icon">
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+											</div>
+									</div>
+
+									<!-- Feature: Automatic Field Mapping -->
+									<div class="feature-data">
+										<p>Automatic Field Mapping</p>
+											<div class="feature-icon">
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+											</div>
+									</div>
+
+									<!-- Feature: Enable/Disable Sheet Headers -->
+									<div class="feature-data">
+										<p>Enable/Disable Sheet Headers</p>
+											<div class="feature-icon">
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+											</div>
+									</div>
+
+									<!-- Feature: Support multiple forms to sheets -->
+									<div class="feature-data">
+										<p>Support Multiple Forms to Sheets</p>
+											<div class="feature-icon">
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+											</div>
+									</div>
+
+									<!-- Feature: Submission Date & Time -->
+									<div class="feature-data">
+										<p>Submission Date & Time</p>
+											<div class="feature-icon">
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+											</div>
+									</div>
+
+									<!-- Feature: Reorder Sheet Headers (Spreadsheet Columns) -->
+									<div class="feature-data">
+										<p>Reorder Sheet Headers (Spreadsheet Columns)</p>
+											<div class="feature-icon">
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x">
+												<path d="M18 6 6 18"></path>
+												<path d="m6 6 12 12"></path>
+												</svg>
+
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+											</div>
+									</div>
+
+									<!-- Feature: Update Sheet Headers Name (Spreadsheet Columns) -->
+									<div class="feature-data">
+										<p>Update Sheet Headers Name (Spreadsheet Columns)</p>
+											<div class="feature-icon">
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x">
+												<path d="M18 6 6 18"></path>
+												<path d="m6 6 12 12"></path>
+												</svg>
+
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+											</div>
+									</div>
+
+									<!-- Feature: Row Input Format Option -->
+									<div class="feature-data">
+										<p>Row Input Format Option</p>
+											<div class="feature-icon">
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x">
+												<path d="M18 6 6 18"></path>
+												<path d="m6 6 12 12"></path>
+												</svg>
+
+												<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check">
+												<path d="M20 6 9 17l-5-5"></path>
+												</svg>
+											</div>
+									</div>
+
+					            </div>
+				    </div>
+				</div>
+
 				<?php
 
 				if ( ! empty( $wpsslc_error ) || ! empty( $wpsslc_error_general ) || ! \WPSSLC_Dependencies::wpsslc_is_contact_form_7_plugin_active() ) {
@@ -563,7 +756,66 @@ class WPSSLC_Plugin_Settings {
 						jQuery(".wpsslc-header-section .whatsNew-toggle").toggleClass('active');
 					});
 				</script>
+
 			</div>
+
+			<!-- Unlock Pro Features -->
+			<div class="wpsslc-tabs-main wpsslc-pro-main">
+				<div class="upgrade-pro-navtabcontent">
+					<div class="wpsslc-navtabcontent">
+						<div class="generalSetting-section">
+							<div class="box-border">
+								<div class="unlock-pro-content">
+									<div class="unlock-pro-title">
+										<svg width="64" height="56" viewBox="0 0 64 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+											<path d="M20.9521 4.49219C26.2038 1.9958 32.146 1.35206 37.8105 2.66504C43.4752 3.97804 48.5287 7.17034 52.1465 11.7227C55.3478 15.7509 57.2568 20.6337 57.6543 25.7334H54.2324C53.8432 21.4057 52.198 17.2692 49.4766 13.8447C46.3383 9.89585 41.9548 7.12637 37.041 5.9873C32.1271 4.84831 26.9717 5.40664 22.416 7.57227C20.0832 8.68124 17.6708 10.5132 15.5957 12.5684C14.1879 13.9626 12.8819 15.5127 11.833 17.0889L9.59082 15.082C12.1905 10.477 16.1542 6.77301 20.9521 4.49219Z" fill="#4169E1" stroke="#4169E1" stroke-width="4"/>
+											<path d="M9.48975 29.7333C9.8653 33.9608 11.4252 38.012 14.0103 41.412C17.0007 45.3451 21.1975 48.1897 25.9585 49.5106C30.7195 50.8315 35.7822 50.5565 40.3716 48.7264C42.7389 47.7824 45.2135 46.1131 47.3716 44.2225C48.8135 42.9593 50.1674 41.5489 51.2935 40.1122L53.2524 42.2411C50.3731 46.4591 46.2973 49.7365 41.5327 51.6366C36.307 53.7205 30.5417 54.0342 25.1206 52.5302C19.6996 51.0261 14.9211 47.7867 11.5161 43.3085C8.51618 39.3629 6.72919 34.6468 6.34619 29.7333H9.48975Z" fill="#4169E1" stroke="#4169E1" stroke-width="4"/>
+											<path d="M47.0158 27.1168L55.4635 36.9778L64.0003 27.0222H58.6144H52.6613H46.9336L47.0158 27.1168Z" fill="#4169E1"/>
+											<path d="M16.9846 31.1943L8.53702 21.3333L0.000234604 31.2888L5.38608 31.2888L11.3392 31.2888L17.0669 31.2888L16.9846 31.1943Z" fill="#4169E1"/>
+										</svg>
+										<span>Unlock Pro Features</span>
+                                    </div>
+									<h1>Supercharge Your Data Sync With WPSyncSheets Pro!</h1>
+								</div>
+									<p class="text">Sync Contact Form 7 data with Google Sheets in real-time — effortlessly and accurately.</p>
+							
+                                <ul class="pro-features-content">
+									<li>
+										<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check text-brand-primary-600">
+										<path d="M20 6 9 17l-5-5"></path></svg><span>Reorder Sheet Headers (Spreadsheet Columns)</span>
+									</li>
+									<li>
+										<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check text-brand-primary-600">
+										<path d="M20 6 9 17l-5-5"></path></svg><span>Update Sheet Headers Name (Spreadsheet Columns)</span>
+									</li>
+									<li>
+										<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check text-brand-primary-600">
+										<path d="M20 6 9 17l-5-5"></path></svg><span>Row Input Format Option</span>
+									</li>
+									<li>
+										<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check text-brand-primary-600">
+										<path d="M20 6 9 17l-5-5"></path></svg><span>And More…</span>
+									</li>
+								</ul>
+
+								<div class="unlock-pro-button-section">
+									<a class="underline" href="<?php echo WPSSLC_PRO_VERSION_BUY_URL;  ?>" target="_blank" rel="noreferrer">
+									    Upgrade Now
+								    </a>
+									<a class="no-underline" href="javascript:void(0)" onclick="wpsslcNavTabfreevspro(event, 'wpsslc-nav-freevspro')">
+									    Free vs Pro
+								    </a>
+								</div>
+							</div>
+	
+							<div class="pro-feature-img">
+								<img src="<?php echo esc_url( WPSSLC_URL . 'assets/css/images/pro.png' ); ?>" />
+							</div>
+						</div>	
+					</div>
+				</div>
+			</div>
+			
 		</div>
 		<?php
 	}
