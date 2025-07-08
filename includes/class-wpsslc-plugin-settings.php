@@ -50,6 +50,9 @@ class WPSSLC_Plugin_Settings {
 		add_action( 'admin_enqueue_scripts', array( $this, 'wpsslc_selectively_enqueue_admin_script' ) );
 		add_filter( 'plugin_row_meta', array( $this, 'wpsslc_plugin_row_meta' ), 10, 2 );
 		$this->wpsslc_google_api();
+
+		// Dashboard Install & Active AJAX
+		add_action('wp_ajax_install_and_activate_plugin', array( $this, 'wpsslc_install_and_activate_plugin') );
 	}
 	/**
 	 * Main WPSSLC_Plugin_Settings Instance.
@@ -297,6 +300,14 @@ class WPSSLC_Plugin_Settings {
 							<div class="wpsslc-nav-top">
 								<ul>
 									<li>
+										<button class="navtablinks wpsslc-nav-dashboard" onclick="wpsslcNavTab(event, 'wpsslc-nav-dashboard')">
+											<svg xmlns="http://www.w3.org/2000/svg" width="21" height="19" viewBox="0 0 21 19" fill="none">
+												<path d="M21.3316 11.8281L10.6923 3.5701L0.0529785 11.8281V8.46321L10.6923 0.203247L21.3316 8.46128V11.8281ZM18.6717 11.5283V19.5087H13.3521V14.1891H8.03245V19.5087H2.7128V11.5293L10.6923 5.54514L18.6717 11.5283Z" fill="#64748B"/>
+											</svg>
+											Dashboard
+										</button>
+	                                </li>
+									<li>
 										<button class="navtablinks wpsslc-nav-googleapi" onclick="wpsslcNavTab(event, 'wpsslc-nav-googleapi')">
 											<svg width="21" height="19" viewBox="0 0 21 19" fill="none" xmlns="http://www.w3.org/2000/svg">
 												<path d="M5.21777 19C3.83444 19 2.65527 18.5125 1.68027 17.5375C0.705273 16.5625 0.217773 15.3833 0.217773 14C0.217773 12.7833 0.59694 11.7208 1.35527 10.8125C2.11361 9.90417 3.06777 9.33333 4.21777 9.1V11.175C3.63444 11.375 3.15527 11.7333 2.78027 12.25C2.40527 12.7667 2.21777 13.35 2.21777 14C2.21777 14.8333 2.50944 15.5417 3.09277 16.125C3.67611 16.7083 4.38444 17 5.21777 17C6.05111 17 6.75944 16.7083 7.34277 16.125C7.92611 15.5417 8.21777 14.8333 8.21777 14V13H14.0928C14.2261 12.85 14.3886 12.7292 14.5803 12.6375C14.7719 12.5458 14.9844 12.5 15.2178 12.5C15.6344 12.5 15.9886 12.6458 16.2803 12.9375C16.5719 13.2292 16.7178 13.5833 16.7178 14C16.7178 14.4167 16.5719 14.7708 16.2803 15.0625C15.9886 15.3542 15.6344 15.5 15.2178 15.5C14.9844 15.5 14.7719 15.4542 14.5803 15.3625C14.3886 15.2708 14.2261 15.15 14.0928 15H10.1178C9.88444 16.15 9.31361 17.1042 8.40527 17.8625C7.49694 18.6208 6.43444 19 5.21777 19ZM15.2178 19C14.2844 19 13.4386 18.7708 12.6803 18.3125C11.9219 17.8542 11.3261 17.25 10.8928 16.5H13.5678C13.8011 16.6667 14.0594 16.7917 14.3428 16.875C14.6261 16.9583 14.9178 17 15.2178 17C16.0511 17 16.7594 16.7083 17.3428 16.125C17.9261 15.5417 18.2178 14.8333 18.2178 14C18.2178 13.1667 17.9261 12.4583 17.3428 11.875C16.7594 11.2917 16.0511 11 15.2178 11C14.8844 11 14.5761 11.0458 14.2928 11.1375C14.0094 11.2292 13.7428 11.3667 13.4928 11.55L10.4428 6.475C10.0928 6.40833 9.80111 6.24167 9.56777 5.975C9.33444 5.70833 9.21777 5.38333 9.21777 5C9.21777 4.58333 9.36361 4.22917 9.65527 3.9375C9.94694 3.64583 10.3011 3.5 10.7178 3.5C11.1344 3.5 11.4886 3.64583 11.7803 3.9375C12.0719 4.22917 12.2178 4.58333 12.2178 5V5.2125C12.2178 5.27083 12.2011 5.34167 12.1678 5.425L14.3428 9.075C14.4761 9.04167 14.6178 9.02083 14.7678 9.0125C14.9178 9.00417 15.0678 9 15.2178 9C16.6011 9 17.7803 9.4875 18.7553 10.4625C19.7303 11.4375 20.2178 12.6167 20.2178 14C20.2178 15.3833 19.7303 16.5625 18.7553 17.5375C17.7803 18.5125 16.6011 19 15.2178 19ZM5.21777 15.5C4.80111 15.5 4.44694 15.3542 4.15527 15.0625C3.86361 14.7708 3.71777 14.4167 3.71777 14C3.71777 13.6333 3.83444 13.3167 4.06777 13.05C4.30111 12.7833 4.58444 12.6083 4.91777 12.525L7.26777 8.625C6.78444 8.175 6.40527 7.6375 6.13027 7.0125C5.85527 6.3875 5.71777 5.71667 5.71777 5C5.71777 3.61667 6.20527 2.4375 7.18027 1.4625C8.15527 0.4875 9.33444 0 10.7178 0C12.1011 0 13.2803 0.4875 14.2553 1.4625C15.2303 2.4375 15.7178 3.61667 15.7178 5H13.7178C13.7178 4.16667 13.4261 3.45833 12.8428 2.875C12.2594 2.29167 11.5511 2 10.7178 2C9.88444 2 9.17611 2.29167 8.59277 2.875C8.00944 3.45833 7.71777 4.16667 7.71777 5C7.71777 5.71667 7.93444 6.34583 8.36777 6.8875C8.80111 7.42917 9.35111 7.775 10.0178 7.925L6.64277 13.55C6.67611 13.6333 6.69694 13.7083 6.70527 13.775C6.71361 13.8417 6.71777 13.9167 6.71777 14C6.71777 14.4167 6.57194 14.7708 6.28027 15.0625C5.98861 15.3542 5.63444 15.5 5.21777 15.5Z" fill="#64748B"/>
@@ -369,6 +380,287 @@ class WPSSLC_Plugin_Settings {
 			</div>
 			<!-- messages html end-->		
 			<div class="wpsslc-tabs-main">
+
+			     <!-- DashBoard html start   -->
+				<div id="wpsslc-nav-dashboard" class="navtabcontent vertical-tabs">
+					<div class="wpss-dashboard-container">
+
+						<!-- Welcome html start -->
+						<div class="wpss-dashboard-left-content">
+							<div class="wpss-dashboard-navtabcontent">
+								<!-- Header Section -->
+								<div class="welcome-wpsyncsheets-section">
+									<div class="welcome-data">
+										<div class="welcome-title">
+											<span>Welcome To WPSyncSheets</span>
+										</div>
+										<p>
+											WPSyncSheets For Contact Form 7 is designed to simplify your workflow by syncing your website forms data directly with Google Sheets. To explore all its features, check out the official documentation and video tutorials.
+										</p>
+									</div>
+									<div class="unlock-pro-button-section">
+										<a class="underline" href="javascript:void(0)" onclick="wpsslcNavTabLetsBegin(event, 'wpsslc-nav-googleapi')">
+											Let's Connect
+										</a>
+									</div>
+								</div>
+							</div>
+
+							<div class="wpss-setup-guide-navtabcontent">
+								<!-- Header Section -->
+								<div class="setup-guide-section">
+									<div class="setup-guide-data">
+										<div class="setup-guide-title">
+											<span>Setup Guide & Troubleshooting</span>
+										</div>
+										<p>
+											Sync Contact Form 7 data with Google Sheets in real-time — effortlessly and accurately.
+										</p>
+									</div>
+									<div class="setup-content-data">
+										<div class="setup-row">
+											<div class="google-api-setting-guide">
+												<h1>Connecting Google Account</h1>
+												<ul>
+													<li><a href="https://docs.wpsyncsheets.com/wpssc-google-sheets-api-settings/" target="_blank">Google API Settings Guide</a></li>
+													<li><a href="https://www.wpsyncsheets.com/how-to-resolve-google-oauth-2-authorization-error-redirect_uri_mismatch/" target="_blank">How to resolve 400 redirect_uri_mismatch?</a></li>
+													<li><a href="https://docs.wpsyncsheets.com/wpssc-faq/#appverified" target="_blank">How to resolve "This app isn’t verified"?</a></li>
+													<li><a href="https://docs.wpsyncsheets.com/wpssc-faq/#rangeexceed" target="_blank">How to resolve range exceeds grid limits?</a></li>
+												</ul>
+											</div>
+											<div class="google-api-setting-guide">
+												<h1>Miscellaneous</h1>
+												<ul>
+													<li><a href="https://docs.wpsyncsheets.com/wpssc-filters-hooks-snippets/">Filters, Hooks & Snippets</a></li>
+												</ul>
+											</div>
+										</div>
+
+										<div class="setup-row">
+											<div class="google-api-setting-guide">
+												<h1>Export</h1>
+												<ul>
+													<li><a href="https://docs.wpsyncsheets.com/how-to-export-cf-entries/" target="_blank">How to Export Entries?</a></li>
+												</ul>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							
+						</div>
+
+						<!-- Import Export plugin -->
+						<div class="wpss-dashboard-right-content">
+							<div class="wpss-dashboard-related-plugins">
+								<div class="wpss-import-export-plugins">
+									<h1 class="import-export-title">Automated Sync for WordPress Data with Google Sheets</h1>
+
+									<!-- Gravity Form -->	
+									<div class="import-export-plugin-section">
+										<div class="free-right-title">
+											<span>Free</span>
+										</div>
+										<div class="import-export-plugin-info">
+											<div class="import-export-feature-img">
+												<img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/wpsyncsheets-for-woocommerce.png' ); ?>">
+											</div>
+											<div class="import-export-box-border">
+												<div class="import-export-pro-content">
+													<h1>WPSyncSheets For WooCommerce</h1>
+												</div>
+													<p class="text">Sync WooCommerce submissions with Google Sheets. Automate data management through real-time imports and exports.</p>
+										
+												<div class="import-export-button-section">
+													<?php 
+													$wpssw_plugin_slug = 'wpsyncsheets-woocommerce'; 
+													$wpssw_plugin_file = 'wpsyncsheets-woocommerce/wpsyncsheets-lite-woocommerce.php';
+													$wpssw_status = WPSSLC_Dependencies::check_plugin_install_and_activation_status($wpssw_plugin_slug, $wpssw_plugin_file);
+													?>
+													<?php wp_nonce_field( 'install_active', 'wpssw_api_dashboard' ); ?>
+													<?php 
+													if ( $wpssw_status['active'] || $wpssw_status['network_active'] ) {
+													?>
+													<a class="activated" href="javascript:void(0)">
+														Activated
+													</a>
+													<?php } else if(! $wpssw_status['installed']) { ?>
+													<a class="underline" href="javascript:void(0)" id="wpsswinstallactivebtn">
+														Install
+													</a>
+													<?php } else { ?>
+													<a class="underline" href="javascript:void(0)" id="wpsswactivebtn">
+														Activate
+													</a>
+													<?php } ?>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- Elementor -->
+									<div class="import-export-plugin-section">
+										<div class="free-left-title">
+											<span>Free</span>
+										</div>
+										<div class="import-export-plugin-info">
+											<div class="import-export-box-border">
+												<div class="import-export-pro-content">
+													<h1>WPSyncSheets For Elementor</h1>
+												</div>
+													<p class="text">Sync Elementor Form submissions with Google Sheets. Automate data management through real-time imports and exports.</p>
+										
+												<div class="import-export-button-section">
+													<?php 
+													$wpsse_plugin_slug = 'wpsyncsheets-elementor'; 
+													$wpsse_plugin_file = 'wpsyncsheets-elementor/wpsyncsheets-lite-elementor.php';
+													$wpsse_status = WPSSLC_Dependencies::check_plugin_install_and_activation_status($wpsse_plugin_slug, $wpsse_plugin_file);
+													?>
+													<?php wp_nonce_field( 'install_active', 'wpsse_api_dashboard' ); ?>
+													<?php 
+													if ( $wpsse_status['active'] || $wpsse_status['network_active'] ) {
+													?>
+													<a class="activated" href="javascript:void(0)">
+														Activated
+													</a>
+													<?php } else if(! $wpsse_status['installed']) { ?>
+													<a class="underline" href="javascript:void(0)" id="wpsseinstallactivebtn">
+														Install
+													</a>
+													<?php } else { ?>
+													<a class="underline" href="javascript:void(0)" id="wpsseactivebtn">
+														Activate
+													</a>
+													<?php } ?>
+												</div>
+											</div>
+											<div class="import-export-feature-img">
+												<img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/wpsyncsheets-elementor.png' ); ?>">
+											</div>
+										</div>
+									</div>
+
+									<!-- Contact Form -->
+									<div class="import-export-plugin-section">
+										<div class="free-right-title">
+											<span>Free</span>
+										</div>
+										<div class="import-export-plugin-info">
+											<div class="import-export-feature-img">
+												<img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/wpsyncsheets-gravity-form.png' ); ?>">
+											</div>
+											<div class="import-export-box-border">
+												<div class="import-export-pro-content">
+													<h1>WPSyncSheets For GravityForms</h1>
+												</div>
+													<p class="text">Sync Gravity Forms submissions with Google Sheets. Automate data management through real-time exports.</p>
+										
+												<div class="import-export-button-section">
+													<?php 
+													$wpssg_plugin_slug = 'wpsyncsheets-gravity-forms'; 
+													$wpssg_plugin_file = 'wpsyncsheets-gravity-forms/wpsyncsheets-lite-gravity-forms.php';
+													$wpssg_status = WPSSLC_Dependencies::check_plugin_install_and_activation_status($wpssg_plugin_slug, $wpssg_plugin_file);
+													?>
+													<?php wp_nonce_field( 'install_active', 'wpssg_api_dashboard' ); ?>
+													<?php 
+													if ( $wpssg_status['active'] || $wpssg_status['network_active'] ) {
+													?>
+													<a class="activated" href="javascript:void(0)">
+														Activated
+													</a>
+													<?php } else if(! $wpssg_status['installed']) { ?>
+													<a class="underline" href="javascript:void(0)" id="wpssginstallactivebtn">
+														Install
+													</a>
+													<?php } else { ?>
+													<a class="underline" href="javascript:void(0)" id="wpssgactivebtn">
+														Activate
+													</a>
+													<?php } ?>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<!-- WPForms -->
+									<div class="import-export-plugin-section">
+										<div class="free-left-title">
+											<span>Free</span>
+										</div>
+										<div class="import-export-plugin-info">
+											<div class="import-export-box-border">
+												<div class="import-export-pro-content">
+													<h1>WPSyncSheets For WPForms</h1>
+												</div>
+													<p class="text">Sync WPForms submissions with Google Sheets. Automate data management through real-time exports.</p>
+										
+												<div class="import-export-button-section">
+													<?php 
+													$wpsswp_plugin_slug = 'wpsyncsheets-wpforms/wpsyncsheets-lite-wpforms.php';
+													?>
+													<?php wp_nonce_field( 'install_active', 'wpsswp_api_dashboard' ); ?>
+													<?php 
+													if ( is_plugin_active( $wpsswp_plugin_slug ) ) {
+													?>
+													<a class="activated" href="javascript:void(0)" id="wpsswpinstallactivebtn">
+														Actived
+													</a>
+													<?php } else if(! $wpsswp_status['installed']) { ?>
+													<a class="underline" href="javascript:void(0)" id="wpsswpinstallactivebtn">
+														Install
+													</a>
+													<?php } else { ?>
+													<a class="underline" href="javascript:void(0)" id="wpsswpactivebtn">
+														Activate
+													</a>
+													<?php } ?>
+												</div>
+											</div>
+											<div class="import-export-feature-img">
+												<img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/wpsyncsheets-wpforms.png' ); ?>">
+											</div>
+										</div>
+									</div>
+									
+								</div>
+							</div>
+						</div>
+					
+					</div>
+						<!-- Video Tutorial html start -->
+					<div class="wpss-dashboard-bottom-content">
+						<div class="wpss-dashboard-related-video">
+							<!-- Header Section -->
+							<div class="video-tutorial-section">
+								<div class="video-title">
+									<span>Video Tutorials</span>
+								</div>
+								<div class="video-grid">
+									<div class="video-item">
+										<a href="#" target="_blank" class="play-icon" data-video-id="Z6-wzgpRlLE">
+										    <img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/WPSyncSheets-Intro.jpg' ); ?>" alt="">
+										</a>
+									</div>
+									<div class="video-item">
+										<a href="#" target="_blank" class="play-icon" data-video-id="EFLcBu-Jgp8">
+										    <img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/client-id-client-secret.jpg' ); ?>" alt="">
+										</a>
+									</div>
+								</div>
+								<div id="video-popup">
+									<div class="popup-inner">
+										<span class="close">&times;</span>
+										<div class="video-wrapper">
+										<iframe id="youtube-video" src="" frameborder="0" allowfullscreen allow="autoplay"></iframe>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>    
+             
+
 				<div id="wpsslc-nav-googleapi" class="navtabcontent vertical-tabs">
 					<div id="googleapi-settings" class="wpsslc-navtabcontent">
 						<?php
@@ -756,8 +1048,9 @@ class WPSSLC_Plugin_Settings {
 						jQuery(".wpsslc-header-section .whatsNew-toggle").toggleClass('active');
 					});
 				</script>
-
+                <div class="clear"></div>
 			</div>
+			<div class="clear"></div>
 
 			<!-- Unlock Pro Features -->
 			<div class="wpsslc-tabs-main wpsslc-pro-main">
@@ -880,6 +1173,54 @@ class WPSSLC_Plugin_Settings {
 		} else {
 			return '';
 		}
+	}
+
+	/**
+	 * Handles AJAX request to install and activate a WordPress.org plugin.
+	*/
+	public static function wpsslc_install_and_activate_plugin() {
+
+		if (!current_user_can('install_plugins')) {
+			wp_send_json_error('Permission denied.');
+		}
+
+		$plugin_slug = isset($_POST['plugin_slug']) ? sanitize_text_field($_POST['plugin_slug']) : '';
+
+		if ( empty($plugin_slug) ) {
+			wp_send_json_error('Plugin slug missing.');
+		}
+
+		include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		include_once ABSPATH . 'wp-admin/includes/plugin.php';
+		include_once ABSPATH . 'wp-admin/includes/file.php';
+		include_once ABSPATH . 'wp-admin/includes/misc.php';
+		include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader-skin.php';
+
+		if($_POST['plugin_active'] != true)
+		{
+			$upgrader = new Plugin_Upgrader(new Plugin_Installer_Skin());
+			$result = $upgrader->install("https://downloads.wordpress.org/plugin/{$plugin_slug}.latest-stable.zip");
+		
+			if (is_wp_error($result)) {
+				wp_send_json_error('Plugin installation failed: ' . $result->get_error_message());
+			}
+		}
+		// You might need to dynamically get the correct plugin file.
+		$plugins = get_plugins("/{$plugin_slug}");
+		if (empty($plugins)) {
+			wp_send_json_error('Could not find installed plugin.');
+		}
+
+		// Get the first plugin file found
+		$plugin_file = key($plugins);
+
+		$activation = activate_plugin("{$plugin_slug}/{$plugin_file}");
+
+		if (is_wp_error($activation)) {
+			wp_send_json_error('Activation failed: ' . $activation->get_error_message());
+		}
+
+		wp_send_json_success('Plugin installed and activated successfully!');
 	}
 }
 new WPSSLC_Plugin_Settings();

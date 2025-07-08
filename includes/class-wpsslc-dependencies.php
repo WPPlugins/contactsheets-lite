@@ -55,4 +55,39 @@ class WPSSLC_Dependencies {
 	public static function wpsslc_is_contact_form_7_plugin_active() {
 		return self::wpsslc_contact_form_7_active_check();
 	}
+
+	/**
+	 * Check the install and activation status of a plugin in WordPress.
+	 *
+	 * @param string $plugin_slug Folder name of the plugin.
+	 * @param string $plugin_file Full plugin path relative to plugins directory, e.g., 'folder/plugin-file.php'.
+	 * @return array Returns an associative array with keys:
+	 *               - 'installed' => bool
+	 *               - 'active' => bool
+	 *               - 'network_active' => bool
+	**/
+	public static function check_plugin_install_and_activation_status($plugin_slug, $plugin_file) {
+		// Ensure required plugin functions are available
+		if ( ! function_exists( 'is_plugin_active' ) ) {
+			include_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		// Full plugin path: e.g., wp-content/plugins/plugin-folder/plugin-file.php
+		$plugin_path = WP_PLUGIN_DIR . '/' . $plugin_file;
+		
+		// Check if plugin file exists (i.e., plugin is installed)
+		$is_installed = file_exists($plugin_path);
+
+		// Check if plugin is active on the current site
+		$is_active = is_plugin_active($plugin_file);
+
+		// Check if plugin is network activated (in multisite)
+		$is_network_active = is_multisite() && is_plugin_active_for_network($plugin_file);
+
+		return [
+			'installed'        => $is_installed,
+			'active'           => $is_active,
+			'network_active'   => $is_network_active,
+		];
+	}
 }

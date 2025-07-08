@@ -288,7 +288,7 @@ jQuery( document ).ready(
 );*/
 jQuery( document ).ready(
 	function ($) {
-		$( ".wpsslc-nav-googleapi" ).addClass( "active" );
+		$( ".wpsslc-nav-dashboard" ).addClass( "active" );
 		if ($( "#error-message" ).length > 0) {
 			var message = $( "#error-message" ).val();
 			$( ".alert-messages .container" ).append(
@@ -313,7 +313,208 @@ jQuery( document ).ready(
 				'<a href="#" class="close" data-dismiss="alert" aria-label="close" title="close">×</a></div>'
 			);
 		}
+
+		// Video Tutorial Js
+			$('.play-icon').click(function(e){
+				e.preventDefault();
+				var videoId = $(this).data('video-id');
+				var videoURL = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1';
+				$('#youtube-video').attr('src', videoURL);
+
+				// Add flex display before fadeIn
+				$('#video-popup').css('display', 'flex').hide().fadeIn();
+			});
+
+			$('.close, #video-popup').click(function(){
+				$('#youtube-video').attr('src', '');
+				$('#video-popup').fadeOut(function(){
+					$(this).css('display', 'none'); // optional cleanup
+				});
+			});
+
+			$('.popup-content').click(function(e){
+				e.stopPropagation();
+			});
+
+			//Install and Active Woocommerce Plugin button
+			$('#wpsswinstallactivebtn').on('click', function () {
+				var wpnonce = jQuery( '#wpssw_api_dashboard' ).val();
+				var plugin_slug = 'wpsyncsheets-woocommerce'; // Replace with your plugin slug
+				$('#wpsswinstallactivebtn').html('Installing...');
+				jQuery.ajax(
+					{
+						url: ajax_login_object.ajaxurl,
+						type: "post",
+						data: "action=install_and_activate_plugin&plugin_slug="+ plugin_slug +"&_wpnonce=" + wpnonce,
+						success: function (response) {
+							$('#wpsswinstallactivebtn').html('Activated');
+							$('#wpsswinstallactivebtn').toggleClass('activated underline');
+							$('#wpsswinstallactivebtn').attr('id', '');
+						},
+						error: function (s) {
+							alert( "Error" );
+						},
+					}
+				);
+			});
+			
+			// Active Woocommerce Plugin button
+			$('#wpsswactivebtn').on('click', function () {
+				var wpnonce = jQuery( '#wpssw_api_dashboard' ).val();
+				var plugin_slug = 'wpsyncsheets-woocommerce'; // Replace with your plugin slug
+				$('#wpsswactivebtn').html('Activating...');
+				jQuery.ajax(
+					{
+						url: ajax_login_object.ajaxurl,
+						type: "post",
+						data: "action=install_and_activate_plugin&plugin_active=true&plugin_slug="+ plugin_slug +"&_wpnonce=" + wpnonce,
+						success: function (response) {
+							$('#wpsswactivebtn').html('Activated');
+							$('#wpsswactivebtn').toggleClass('activated underline');
+							$('#wpsswactivebtn').attr('id', '');
+						},
+						error: function (s) {
+							alert( "Error" );
+						},
+					}
+				);
+			});
+
+			//Install and Active Elementor Plugin button
+			$('#wpsseinstallactivebtn').on('click', function () {
+				var wpnonce = jQuery( '#wpsse_api_dashboard' ).val();
+				var plugin_slug = 'wpsyncsheets-elementor'; // Replace with your plugin slug
+				$('#wpsseinstallactivebtn').html('Installing...');
+				jQuery.ajax(
+					{
+						url: ajax_login_object.ajaxurl,
+						type: "post",
+						data: "action=install_and_activate_plugin&plugin_slug="+ plugin_slug +"&_wpnonce=" + wpnonce,
+						success: function (response) {
+							$('#wpsseinstallactivebtn').html('Activated');
+							$('#wpsseinstallactivebtn').toggleClass('activated underline');
+							$('#wpsseinstallactivebtn').attr('id', '');
+						},
+						error: function (s) {
+							alert( "Error" );
+						},
+					}
+				);
+			});
+
+			// Active Elementor Plugin button
+			$('#wpsseactivebtn').on('click', function () {
+				var wpnonce = jQuery( '#wpsse_api_dashboard' ).val();
+				var plugin_slug = 'wpsyncsheets-elementor'; // Replace with your plugin slug
+				$('#wpsseactivebtn').html('Activating...');
+				jQuery.ajax(
+					{
+						url: ajax_login_object.ajaxurl,
+						type: "post",
+						data: "action=install_and_activate_plugin&plugin_active=true&plugin_slug="+ plugin_slug +"&_wpnonce=" + wpnonce,
+						success: function (response) {
+							$('#wpsseactivebtn').html('Activated');
+							$('#wpsseactivebtn').toggleClass('activated underline');
+							$('#wpsseactivebtn').attr('id', '');
+						},
+						error: function (s) {
+							alert( "Error" );
+						},
+					}
+				);
+			});
+
+			//Install and Active Gravity Form Plugin button
+			$('#wpssginstallactivebtn').on('click', function () {
+				var wpnonce = jQuery( '#wpssg_api_dashboard' ).val();
+				var plugin_slug = 'wpsyncsheets-gravity-forms'; // Replace with your plugin slug
+				$('#wpssginstallactivebtn').html('Installing...');
+				jQuery.ajax(
+					{
+						url: ajax_login_object.ajaxurl,
+						type: "post",
+						data: "action=install_and_activate_plugin&plugin_slug="+ plugin_slug +"&_wpnonce=" + wpnonce,
+						success: function (response) {
+							$('#wpssginstallactivebtn').html('Activated');
+							$('#wpssginstallactivebtn').toggleClass('activated underline');
+							$('#wpssginstallactivebtn').attr('id', '');
+						},
+						error: function (s) {
+							alert( "Error" );
+						},
+					}
+				);
+
+			});
+
+			// Active Gravity Form Plugin button
+			$('#wpssgactivebtn').on('click', function () {
+				var wpnonce = jQuery( '#wpssg_api_dashboard' ).val();
+				var plugin_slug = 'wpsyncsheets-gravity-forms'; // Replace with your plugin slug
+				$('#wpssgactivebtn').html('Activating...');
+				jQuery.ajax(
+					{
+						url: ajax_login_object.ajaxurl,
+						type: "post",
+						data: "action=install_and_activate_plugin&plugin_active=true&plugin_slug="+ plugin_slug +"&_wpnonce=" + wpnonce,
+						success: function (response) {
+							$('#wpssgactivebtn').html('Activated');
+							$('#wpssgactivebtn').toggleClass('activated underline');
+							$('#wpssgactivebtn').attr('id', '');
+						},
+						error: function (s) {
+							alert( "Error" );
+						},
+					}
+				);
+			});
+
+			//Install and Active WPForms Plugin button
+			$('#wpsswpinstallactivebtn').on('click', function () {
+				var wpnonce = jQuery( '#wpsswp_api_dashboard' ).val();
+				var plugin_slug = 'wpsyncsheets-wpforms'; // Replace with your plugin slug
+				$('#wpsswpinstallactivebtn').html('Installing...');
+				jQuery.ajax(
+					{
+						url: ajax_login_object.ajaxurl,
+						type: "post",
+						data: "action=install_and_activate_plugin&plugin_slug="+ plugin_slug +"&_wpnonce=" + wpnonce,
+						success: function (response) {
+							$('#wpsswpinstallactivebtn').html('Activated');
+							$('#wpsswpinstallactivebtn').toggleClass('activated underline');
+							$('#wpsswpinstallactivebtn').attr('id', '');
+						},
+						error: function (s) {
+							alert( "Error" );
+						},
+					}
+				);
+
+			});
+
+			// Active WPForms Plugin button
+			$('#wpsswpactivebtn').on('click', function () {
+				var wpnonce = jQuery( '#wpsswp_api_dashboard' ).val();
+				var plugin_slug = 'wpsyncsheets-wpforms'; // Replace with your plugin slug
+				$('#wpsswpactivebtn').html('Activating...');
+				jQuery.ajax(
+					{
+						url: ajax_login_object.ajaxurl,
+						type: "post",
+						data: "action=install_and_activate_plugin&plugin_active=true&plugin_slug="+ plugin_slug +"&_wpnonce=" + wpnonce,
+						success: function (response) {
+							$('#wpsswpactivebtn').html('Activated');
+							$('#wpsswpactivebtn').toggleClass('activated underline');
+							$('#wpsswpactivebtn').attr('id', '');
+						},
+						error: function (s) {
+							alert( "Error" );
+						},
+					}
+				);
+			});
 	}
+
 );
 function wpsslcCopy( id, targetid ) {
 	var copyText   = document.getElementById( id );
@@ -414,6 +615,35 @@ function wpsslcNavTabfreevspro(evt, tabName) {
 		behavior: 'smooth' // Optional for smooth animation
 	});
 }
+
+function wpsslcNavTabLetsBegin(evt, tabName) {
+	"use strict";
+	var i, tabContent, tabLinks;
+	tabContent           = document.getElementsByClassName( "navtabcontent" );
+	var tabContentlength = tabContent.length;
+	for (i = 0; i < tabContentlength; i++) {
+		tabContent[i].style.display = "none";
+	}
+	tabLinks      = document.getElementsByClassName( "navtablinks" );
+	var tablength = tabLinks.length;
+	for (i = 0; i < tablength; i++) {
+		tabLinks[i].className = tabLinks[i].className.replace( " active", "" );
+		if(tabLinks[i].className == 'navtablinks wpsslc-nav-googleapi')
+		{
+			tabLinks[i].className += " active";
+		}
+	}
+	document.getElementById( tabName ).style.display = "block";
+	var type = typeof evt;
+	if (type !== "undefined") {
+		evt.currentTarget.className += " active";
+	}
+	window.scrollTo({
+		top: 0,
+		behavior: 'smooth' // Optional for smooth animation
+	});
+}
+
 function getParameterByName(name, url) {
 	"use strict";
 	if ( ! url) {
