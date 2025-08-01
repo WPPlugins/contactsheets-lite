@@ -3066,7 +3066,7 @@ a#custimportsync:hover {
     margin-left: 5px;text-align: center;font-weight: normal; }
 .google-api-setting-guide ul li {color:var(--primary-color);list-style:disc;margin-left:15px;margin-left: 15px;margin-bottom: 10px;}
 .google-api-setting-guide ul li a { text-decoration:none;font-size: 14px;}
-.video-grid { display: flex; gap: 15px;justify-content: space-between; }
+.video-grid { display: flex; gap: 15px; }
 .video-item { width: 23%; }
 .video-item img { width: 100%;height: auto;display: block;border-radius: 8px; }
 .wpss-dashboard-container p { font-size:14px;line-height: 1.5;}
