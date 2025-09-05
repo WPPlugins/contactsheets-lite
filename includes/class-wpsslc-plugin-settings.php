@@ -593,17 +593,18 @@ class WPSSLC_Plugin_Settings {
 													<h1>WPSyncSheets For WPForms</h1>
 												</div>
 													<p class="text">Sync WPForms submissions with Google Sheets. Automate data management through real-time exports.</p>
-										
 												<div class="import-export-button-section">
 													<?php 
-													$wpsswp_plugin_slug = 'wpsyncsheets-wpforms/wpsyncsheets-lite-wpforms.php';
+													$wpsswp_plugin_slug = 'wpsyncsheets-wpforms'; 
+													$wpsswp_plugin_file = 'wpsyncsheets-wpforms/wpsyncsheets-lite-wpforms.php';
+													$wpsswp_status = WPSSLC_Dependencies::check_plugin_install_and_activation_status($wpsswp_plugin_slug, $wpsswp_plugin_file);
 													?>
 													<?php wp_nonce_field( 'install_active', 'wpsswp_api_dashboard' ); ?>
 													<?php 
-													if ( is_plugin_active( $wpsswp_plugin_slug ) ) {
+													if ( $wpsswp_status['active'] || $wpsswp_status['network_active'] ) {
 													?>
-													<a class="activated" href="javascript:void(0)" id="wpsswpinstallactivebtn">
-														Actived
+													<a class="activated" href="javascript:void(0)">
+														Activated
 													</a>
 													<?php } else if(! $wpsswp_status['installed']) { ?>
 													<a class="underline" href="javascript:void(0)" id="wpsswpinstallactivebtn">

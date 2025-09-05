@@ -5,7 +5,7 @@ Tags: contact form 7, cf7, export, excel, export cf7
 Requires at least: 5.3
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.6.8
+Stable tag: 1.6.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,12 @@ Automatically save Contact Form 7 submissions to Google Sheets. Sync entries in 
 5. Save Settings
 6. Check Your Google Sheet for Synced Data
 7. Form submissions Date will auto-export to Google Sheets in real-time
+
+=  ▶ How To's Video =
+
+### How to Export Contact Form 7 Entries?
+
+https://youtu.be/5XnB13DFqTA?si=s0DGbLF4hrcDXwqI
 
 🔗 [Live Demo – Click Here](https://demo.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/)
 
@@ -164,6 +170,10 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 5. Google Spreadsheet View
 
 == Changelog ==
+
+= 1.6.9 =
+
+* Fixed: PHP warnings for undefined variable `$wpsswp_status` and null array offset access in plugin.
 
 = 1.6.8 =
 
