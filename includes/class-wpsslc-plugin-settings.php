@@ -463,7 +463,7 @@ class WPSSLC_Plugin_Settings {
 										</div>
 										<div class="import-export-plugin-info">
 											<div class="import-export-feature-img">
-												<img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/wpsyncsheets-for-woocommerce.png' ); ?>">
+												<img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/woocommerce-icon.svg' ); ?>">
 											</div>
 											<div class="import-export-box-border">
 												<div class="import-export-pro-content">
@@ -535,7 +535,7 @@ class WPSSLC_Plugin_Settings {
 												</div>
 											</div>
 											<div class="import-export-feature-img">
-												<img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/wpsyncsheets-elementor.png' ); ?>">
+												<img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/Elementor-icon.svg' ); ?>">
 											</div>
 										</div>
 									</div>
@@ -547,7 +547,7 @@ class WPSSLC_Plugin_Settings {
 										</div>
 										<div class="import-export-plugin-info">
 											<div class="import-export-feature-img">
-												<img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/wpsyncsheets-gravity-form.png' ); ?>">
+												<img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/GravityForms-icon.svg' ); ?>">
 											</div>
 											<div class="import-export-box-border">
 												<div class="import-export-pro-content">
@@ -618,7 +618,7 @@ class WPSSLC_Plugin_Settings {
 												</div>
 											</div>
 											<div class="import-export-feature-img">
-												<img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/wpsyncsheets-wpforms.png' ); ?>">
+												<img src="<?php echo esc_url( WPSSLC_URL . 'assets/images/WPForms-icon.svg' ); ?>">
 											</div>
 										</div>
 									</div>

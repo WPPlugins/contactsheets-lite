@@ -2644,10 +2644,10 @@ a#custimportsync:hover {
 	gap: 10px;
 	}
 	.wpsslc-header-right ul.wpsslc-header-links li {
-	padding: 1px 15px;
+	padding: 1px 8px;
 	}
 	.wpsslc-header-right ul.wpsslc-header-links li.version {
-	padding-right: 25px;
+	padding-right: 14px;
 	}
 	#automatic-scheduling .days-of-week li,
 	#product-automatic-scheduling .product-days-of-week li,
