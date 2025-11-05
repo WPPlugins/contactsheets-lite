@@ -1,11 +1,11 @@
-=== WPSyncSheets For Contact Form 7 – Google Sheets Connector for CF7 & Auto Export Form Data ===
+=== WPSyncSheets For Contact Form 7 - Contact Form 7 Google Sheets Connector & Auto Export Form Data ===
 
 Contributors: creativewerkdesigns, arpitgshah
 Tags: contact form 7, cf7, google sheets, export, integration
 Requires at least: 5.3
 Tested up to: 6.8.2
 Requires PHP: 5.6
-Stable tag: 1.6.9.2
+Stable tag: 1.6.9.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -170,6 +170,10 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 5. Google Spreadsheet View
 
 == Changelog ==
+
+= 1.6.9.3 =
+
+* Fix: Resolved missing newly added headers in the settings panel.
 
 = 1.6.9.2 =
 

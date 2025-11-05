@@ -693,6 +693,7 @@ class WPSSLC_Service {
 												$freeze       = get_post_meta( $form_id, 'freeze_header' );
 												$new_headers  = array();
 
+
 												if ( isset( $mapping_fields[0] ) ) {
 													foreach ( $mapping_fields[0] as $key => $value ) {
 														if ( 'IP-address' === (string) $key || 'page-URL' === (string) $key ) {
@@ -727,10 +728,24 @@ class WPSSLC_Service {
 														self::check_active_headers( $active_headers );
 													}
 													$j                    = 0;
-													$total_mapping_fields = count( $mapping_fields[0] );
-													echo '<input type="hidden" name=wpsslc_total_mapping_fields value="' . esc_html( $total_mapping_fields ) . '">';
-													echo '<ul class="sheet-headers ui-sortable" id="sortable">';
-															
+																									
+
+												$saved_fields = array_keys( $mapping_fields[0] );
+
+												$newaddedfield       = array_values( array_diff( $form_fields, $saved_fields ) );
+												$newaddedfield_count = count( $newaddedfield );
+
+												for ( $i = 0; $i < $newaddedfield_count; $i++ ) {
+													$field                                     = ucwords( preg_replace( '/[^A-Za-z0-9\-]/', ' ', $newaddedfield[ $i ] ) );
+													$field                                     = ucwords( str_replace( '-', ' ', $field ) );
+													$mapping_fields[0][ $newaddedfield[ $i ] ] = $field;
+												}
+
+												$total_mapping_fields = count( $mapping_fields[0] );
+												echo '<input type="hidden" name=wpsslc_total_mapping_fields value="' . esc_html( $total_mapping_fields ) . '">';
+												echo '<ul class="sheet-headers ui-sortable" id="sortable">';
+
+
 													foreach ( $mapping_fields[0] as $shorcode => $header_title ) {
 
 														$is_active = '';
@@ -740,6 +755,8 @@ class WPSSLC_Service {
 															}
 														} else {
 															$is_active = 'checked'; }
+
+														
 											
 														?>
 													<li class="ui-state-default ui-sortable-handle">
