@@ -84,7 +84,7 @@ namespace ContactsheetsLite {
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-google-api-functions.php';
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-service.php';
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-plugin-settings.php';
-
+            require_once WPSSLC_PATH . '/includes/class-wpsslc-notifications.php';
 			require_once WPSSLC_PATH . '/feedback/users-feedback.php';
 		}
 	}
