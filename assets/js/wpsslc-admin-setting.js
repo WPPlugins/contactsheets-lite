@@ -273,19 +273,6 @@ jQuery( document ).ready(
 
 	}
 );
-/*jQuery( document ).ready(
-	function(){
-		var activetab = getParameterByName( 'tab' );
-		if ( activetab != null) {
-			woosheetstab( event, activetab );
-			var classnm = "button." + activetab;
-			jQuery( classnm ).addClass( 'active' );
-		} else {
-			var classnm = "button.googlesheet";
-			jQuery( classnm ).addClass( 'active' );
-		}
-	}
-);*/
 jQuery( document ).ready(
 	function ($) {
 		$( ".wpsslc-nav-dashboard" ).addClass( "active" );
@@ -534,23 +521,6 @@ function wpsslcCopy( id, targetid ) {
 		);
 	}
 }
-
-/*function wpsslctab(evt, tabName) {
-	"use strict";
-	var i, tabcontent, tablinks;
-	tabcontent           = document.getElementsByClassName( "wpsslc-googlesheet-box" );
-	var tabcontentlength = tabcontent.length;
-	for (i = 0; i < tabcontentlength; i++) {
-		tabcontent[i].style.display = "none";
-	}
-	tablinks           = document.getElementsByClassName( "tablinks" );
-	var tablinkslength = tablinks.length;
-	for (i = 0; i < tablinkslength; i++) {
-		tablinks[i].className = tablinks[i].className.replace( " active", "" );
-	}
-	document.getElementById( tabName ).style.display = "block";
-	evt.currentTarget.className                     += " active";
-}*/
 function wpsslcTab(evt, tabName) {
 	var i, tabContent, tabLinks;
 	tabContent    = document.getElementsByClassName( "tabcontent" );

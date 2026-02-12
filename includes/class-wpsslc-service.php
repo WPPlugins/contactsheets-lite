@@ -83,7 +83,7 @@ class WPSSLC_Service {
 	 * @return array
 	 */
 	public function wpsslc_editor_panels( $panels ) {
-		$panels['google_sheets'] = array(
+		$panels['google-sheets'] = array(
 			'title'    => __( 'WPSyncSheets Lite Settings', 'wpssc' ),
 			'callback' => array( $this, 'wpsslc_editor_panel_google_sheet' ),
 		);
@@ -286,16 +286,60 @@ class WPSSLC_Service {
 		}
 
 		if ( ! empty( $wpsslc_cf_sheet['spreadsheetname'] ) && ! empty( $wpsslc_cf_sheet['spreadsheetname'] ) ) {
-			$response = self::$instance_api->get_sheet_listing( $wpsslc_cf_sheet['spreadsheetname'] );
+			try {
 
-			foreach ( $response->getSheets() as $key => $value ) {
-				if ( $wpsslc_cf_sheet['sheetname'] === (string) $value['properties']['title'] ) {
-					$requestbody                    = self::$instance_api->freezeobject( $value['properties']['sheetId'], $freeze );
-					$requestobject                  = array();
-					$requestobject['spreadsheetid'] = $wpsslc_cf_sheet['spreadsheetname'];
-					$requestobject['requestbody']   = $requestbody;
-					self::$instance_api->formatsheet( $requestobject );
-				}
+			    $response = self::$instance_api->get_sheet_listing( $wpsslc_cf_sheet['spreadsheetname'] );
+
+			    // If Google API failed
+			    if ( empty($response) || !is_object($response) || !method_exists($response, 'getSheets') ) {
+			        return;
+			    }
+
+			    $googleSheets = $response->getSheets();
+
+			    if ( empty($googleSheets) || !is_array($googleSheets) ) {
+			        return;
+			    }
+
+			    foreach ( $googleSheets as $sheetObj ) {
+
+			        // Make sure we have a proper Google Sheet object
+			        if ( !is_object($sheetObj) || !method_exists($sheetObj, 'getProperties') ) {
+			            continue;
+			        }
+
+			        $properties = $sheetObj->getProperties();
+
+			        if ( !is_object($properties) ) {
+			            continue;
+			        }
+
+			        $title   = method_exists($properties, 'getTitle') ? (string) $properties->getTitle() : '';
+			        $sheetId = method_exists($properties, 'getSheetId') ? $properties->getSheetId() : null;
+
+			        // Compare safely
+			        if ( $title === (string) $wpsslc_cf_sheet['sheetname'] && $sheetId !== null ) {
+
+			            $requestbody = self::$instance_api->freezeobject( $sheetId, $freeze );
+
+			            $requestobject = array(
+			                'spreadsheetid' => $wpsslc_cf_sheet['spreadsheetname'],
+			                'requestbody'   => $requestbody,
+			            );
+
+			            // Prevent another fatal if Google fails again
+			            try {
+			                self::$instance_api->formatsheet( $requestobject );
+			            } catch (Throwable $e) {
+			                error_log('WPSyncSheets format error: ' . $e->getMessage());
+			            }
+
+			        }
+			    }
+
+			} catch (Throwable $e) {
+			    // This prevents Contact Form 7 editor or submission from crashing
+			    error_log('WPSyncSheets fatal prevented: ' . $e->getMessage());
 			}
 		}
 		if ( isset( $_POST['freeze_header'] ) ) {
@@ -632,35 +676,6 @@ class WPSSLC_Service {
 											<?php } ?>
 
 										</div>
-										<?php /*
-										if ( isset( $wpsslc_spreadsheetname ) && 'new' !== (string) $wpsslc_spreadsheetname && '' !== (string) $wpsslc_spreadsheetname ) {
-											?>
-										<div class="custom-sheet">
-											<input type="hidden" id="prev_selected_sheet" value="<?php echo esc_attr( $wpsslc_spreadsheetname ); ?>" />
-												
-												<select name="wpsslc[sheetname]" id="sheetname" >
-												<?php
-												if ( ! empty( $sheetname ) ) {
-													?>
-														<option value=""><?php echo esc_html( __( 'Select Sheet', 'wpssc' ) ); ?></option>
-														<?php
-														foreach ( $sheetname as $key => $val ) {
-															if ( isset( $wpsslc_sheetname ) && $wpsslc_sheetname === $val ) {
-																?>
-																<option value="<?php echo esc_attr( $val ); ?>" selected><?php echo esc_html( $val ); ?></option>
-																<?php
-															} else {
-																?>
-														<option value="<?php echo esc_attr( $val ); ?>"><?php echo esc_html( $val ); ?></option>
-																<?php
-															}
-														}
-												}
-												?>
-												</select>
-											</div>
-											<?php } */ 
-											?>
 											<div class="custom-new-sheet">
 												<input type="text" name="new_spreadsheetname" id="new_spreadsheetname" placeholder="Enter Spreadsheet name">
 											</div>
@@ -800,7 +815,6 @@ class WPSSLC_Service {
 													</li>
 												<?php $j++; } ?> </ul>
 												<?php } else { ?>
-												<!-- <ul class="sheet-headers"> -->
 												<ul class="sheet-headers ui-sortable" id="sortable">
 													<?php
 													$is_active         = 'checked';
@@ -924,10 +938,35 @@ class WPSSLC_Service {
 		if ( '' === $data[0]['spreadsheetname'] || 'new' === $data[0]['spreadsheetname'] ) {
 			return $choices;
 		}
-		// get worksheet name.
-		$response = self::$instance_api->get_sheet_listing( $data[0]['spreadsheetname'] );
-		foreach ( $response->getSheets() as $s ) {
-			$sheets[] = $s['properties']['title'];
+		$sheets = array();
+
+		try {
+		    $response = self::$instance_api->get_sheet_listing( $data[0]['spreadsheetname'] );
+		    // If Google failed or returned nothing
+		    if ( empty($response) || !is_object($response) ) {
+		        return array();
+		    }
+		    // If object exists but method not available
+		    if ( !method_exists($response, 'getSheets') ) {
+		        return array();
+		    }
+		    $googleSheets = $response->getSheets();
+		    if ( empty($googleSheets) || !is_array($googleSheets) ) {
+		        return array();
+		    }
+		    foreach ( $googleSheets as $s ) {
+		        // Google returns objects, not arrays
+		        if ( is_object($s) && method_exists($s, 'getProperties') ) {
+		            $properties = $s->getProperties();
+		            if ( is_object($properties) && method_exists($properties, 'getTitle') ) {
+		                $sheets[] = $properties->getTitle();
+		            }
+		        }
+		    }
+		} catch (Throwable $e) {
+		    // Prevent WordPress admin crash
+		    error_log('WPSyncSheets Google API error: ' . $e->getMessage());
+		    return array();
 		}
 		return $sheets;
 	}

@@ -374,11 +374,54 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 	 * @return array.
 	 */
 	public function get_sheet_list( $response_object ) {
-		$sheets = array();
-		foreach ( $response_object->getSheets() as $key => $value ) {
-			$sheets[ $value['properties']['title'] ] = $value['properties']['sheetId'];
-		}
-		return $sheets;
+
+	    $sheets = array();
+
+	    try {
+
+	        // If Google API failed or returned nothing
+	        if ( empty($response_object) || !is_object($response_object) ) {
+	            return array();
+	        }
+
+	        if ( !method_exists($response_object, 'getSheets') ) {
+	            return array();
+	        }
+
+	        $googleSheets = $response_object->getSheets();
+
+	        if ( empty($googleSheets) || !is_array($googleSheets) ) {
+	            return array();
+	        }
+
+	        foreach ( $googleSheets as $sheetObj ) {
+
+	            // Ensure valid Google Sheet object
+	            if ( !is_object($sheetObj) || !method_exists($sheetObj, 'getProperties') ) {
+	                continue;
+	            }
+
+	            $properties = $sheetObj->getProperties();
+
+	            if ( !is_object($properties) ) {
+	                continue;
+	            }
+
+	            $title   = method_exists($properties, 'getTitle') ? $properties->getTitle() : null;
+	            $sheetId = method_exists($properties, 'getSheetId') ? $properties->getSheetId() : null;
+
+	            if ( !empty($title) && $sheetId !== null ) {
+	                $sheets[(string)$title] = $sheetId;
+	            }
+	        }
+
+	    } catch (Throwable $e) {
+	        // Prevent WordPress fatal error
+	        error_log('WPSyncSheets get_sheet_list error: '.$e->getMessage());
+	        return array();
+	    }
+
+	    return $sheets;
 	}
 	/**
 	 * Create insertDimension Object.
