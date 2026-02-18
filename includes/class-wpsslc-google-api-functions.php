@@ -330,11 +330,13 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 		);
 		$results    = self::$instance_drive->files->listFiles( $opt_params );
 		if ( count( $results->getFiles() ) === 0 ) {
+			$sheetarray['new'] = __( 'Create New', 'wpssc' );
 		} else {
 			foreach ( $results->getFiles() as $file ) {
-			$sheetarray[ $file->getId() ] = $file->getName();
+				$sheetarray[ $file->getId() ] = $file->getName();
 			}
-		}	
+			$sheetarray['new'] = __( 'Create New Spreadsheet', 'wpssc' );
+		}
 		return $sheetarray;
 	}
 	/**

@@ -165,14 +165,14 @@ i.couponnotice {
 	bottom: 0px;
 }
 .vertical-tabs .tabcontent {
-	display: none;
+	/*display: none;*/
 	padding: 0px;
 	overflow: hidden;
 	min-height: 890px;
 }
-.vertical-tabs .tab + .tabcontent {
+/*.vertical-tabs .tab + .tabcontent {
 	display: block;
-}
+}*/
 .vertical-tabs .tabcontent h3 {
 	font-size: 24px;
 	font-weight: normal;
@@ -951,7 +951,7 @@ p.submit .processbar span {
 }
 #view_spreadsheet,
 .view_spreadsheet {
-	margin-left: 7px;
+	margin:0 0 0 7px;
 	text-decoration: none;
 	border: 1px solid;
 	border-radius: 4px;
@@ -1382,10 +1382,7 @@ tr.checkbox_margin .checkbox-switch {
 .wpsslc-main-wrap {
 	font-family: Inter, sans-serif;
 }
-#wpfooter {
-	background: #f8fafc;
-	margin-left: -20px;
-}
+
 .vertical-tabs .tab button.active::after {
 	border-left: 4px solid var(--primary-color);
 }
@@ -1719,7 +1716,8 @@ tr.checkbox_margin .checkbox-switch {
 	margin: 0 0 20px;
 	padding: 15px 0 0;
 }
-.wpsslc-tabs-main .googleSpreadsheet-section select {
+.wpsslc-tabs-main .googleSpreadsheet-section select,
+.wpsslc-tabs-main .googleSpreadsheet-section input[type="text"] {
 	width: 400px;
 	border-radius: 8px;
 	height: 44px;
@@ -2774,7 +2772,8 @@ a#custimportsync:hover {
 
 	.googleSpreadsheet-section .newsheetinput input.input-text,
 	.wpsslc-tabs-main .googleSpreadsheet-section select,
-	.generalSetting-section .export_newsheetinput input.input-text {
+	.generalSetting-section .export_newsheetinput input.input-text,
+.wpsslc-tabs-main .googleSpreadsheet-section input[type="text"] {
 	width: 320px;
 	}
 	.sync_todate_label,

@@ -305,17 +305,17 @@
 	background: var(--primary-color);
 	border-color: var(--primary-color);
 }
-#google-sheets #sortable {
+#sortable {
 	list-style-type: none;
 	margin: 10px 0px 5px 0px;
 	padding: 2px;
 	width: 100%;
 	border: 1px solid #ddd;
 }
-#google-sheets #sortable li:nth-child(3n+1) {
+#sortable li:nth-child(3n+1) {
 	clear: both;
 }
-#google-sheets #sortable li {
+#sortable li {
 	width: 21%;
 	position: relative;
 	margin: 4px 2px;
@@ -326,12 +326,12 @@
 	line-height: 19px;
     display: inline-block;
 }
-#google-sheets #sortable li span.ui-icon {
+#sortable li span.ui-icon {
 	position: absolute;
 	/*margin: 0px;
 	top: 16px; */
 }
-#google-sheets #sortable input[type="checkbox"] {
+#sortable input[type="checkbox"] {
 	opacity: 0;
 	width: 0px;
 	height: 0px;
@@ -339,13 +339,13 @@
 	min-width: 1px;
 	display: none;
 }
-#google-sheets #sortable input[type="checkbox"]:checked + .checkbox-switch-new {
+#sortable input[type="checkbox"]:checked + .checkbox-switch-new {
 	background-color: var(--secondary-color);
 }
 #google-sheets .checkbox-switch-new {
 	border-radius: 34px;
 }
-#google-sheets #sortable input[type="checkbox"] + .checkbox-switch-new {
+#sortable input[type="checkbox"] + .checkbox-switch-new {
 	position: relative;
 	cursor: pointer;
 	background-color: #ccc;
@@ -382,13 +382,14 @@
 }
 #google-sheets ul#sortable label {
 	margin: 0px;
-	width: 80%;
+	width: 100%;
 	float: none;
+	font-size: 14px;
 }
 #google-sheets ul#sortable label span.contacttextfield {
 	margin: 0px;
 }
-#google-sheets #sortable li.ui-state-default.ui-sortable-handle.custom {
+#sortable li.ui-state-default.ui-sortable-handle.custom {
 	padding: 9px 49px 9px 22px;
 }
 #google-sheets ul#sortable span.fieldsmap {
@@ -497,14 +498,14 @@
 .err-msg {
 	color: var(--primary-color);
 }
-#google-sheets #sortable li span.ui-icon-caret-2-n-s {
+#sortable li span.ui-icon-caret-2-n-s {
 	position: absolute;
 	margin: 0px;
 	/*left: 1px; 
 	top: 16px; */right: 5px;
     top: 28%;
 }
-#google-sheets #sortable li span.ui-icon.ui-icon-pencil,
+#sortable li span.ui-icon.ui-icon-pencil,
 #sortable li span.ui-icon.ui-icon-check {
 	left: 145px;
 	top: 17px;
@@ -1076,6 +1077,61 @@ p.mapfields {
     gap: 20px;
     justify-content: space-between;
 }
+
+.generalSetting-section .wpsslc-button-primary {
+
+	background: var(--primary-color);
+
+	border-color: var(--primary-color);
+
+	box-shadow: none;
+
+	color: #fff;
+
+	text-decoration: none;
+
+	text-shadow: none;
+
+	display: inline-block;
+
+	min-height: 28px;
+
+	margin: 0;
+
+	cursor: pointer;
+
+	border-width: 1px;
+
+	border-style: solid;
+
+	-webkit-appearance: none;
+
+	border-radius: 5px;
+
+	white-space: nowrap;
+
+	box-sizing: border-box;
+
+	text-align: center;
+
+	padding: 8px 16px;
+
+	line-height: 20px;
+
+	font-size: 14px;
+
+	font-weight: 500;
+
+}
+
+.generalSetting-section .wpsslc-button-primary:hover {
+
+	background: var(--hover-color);
+
+	border-color: var(--hover-color);
+
+}
+
 .generalSetting-section .selectall-btnset .wpsslc-button-primary {
     background: transparent;
     text-transform: capitalize;
@@ -1233,5 +1289,248 @@ button#selectall:hover, button#selectnone:hover {
 }
 #new_spreadsheetname, #spreadsheetid
 {
-	margin-bottom: 10px;
+	margin-bottom: 0px;
+}
+
+
+.view-icon {
+    display: inline-block;
+    width: 19px;
+    height: 14px;
+
+    background-color: #383E46;
+
+    -webkit-mask: url('../images/view-spreadsheet-icon.svg') no-repeat center;
+    mask: url('../images/view-spreadsheet-icon.svg') no-repeat center;
+
+    -webkit-mask-size: contain;
+    mask-size: contain;
+
+    transition: background-color 0.2s ease;
+}
+
+.sheet-btns a.wpss-button#view_spreadsheet:hover .view-icon,
+.sheet-btns a.wpss-button#clear_spreadsheet:hover .clear-icon,
+.sheet-btns a.wpss-button#down_spreadsheet:hover .download-icon,
+#sortable li span.ui-icon.ui-icon-pencil:hover .edit-pencil-icon,
+#sortable li span.ui-icon-caret-2-n-s:hover .drag-drop-icon
+ {
+    background-color: #4169e1;
+}
+
+.clear-icon {
+    display: inline-block;
+    width: 19px;
+    height: 19px;
+
+    background-color: #383E46;
+
+    -webkit-mask: url('../images/clear-spreadsheet-icon.svg') no-repeat center;
+    mask: url('../images/clear-spreadsheet-icon.svg') no-repeat center;
+
+    -webkit-mask-size: contain;
+    mask-size: contain;
+
+    transition: background-color 0.2s ease;
+}
+
+.download-icon {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+
+    background-color: #383E46;
+
+    -webkit-mask: url('../images/download-spreadsheet-icon.svg') no-repeat center;
+    mask: url('../images/download-spreadsheet-icon.svg') no-repeat center;
+
+    -webkit-mask-size: contain;
+    mask-size: contain;
+
+    transition: background-color 0.2s ease;
+}
+
+.edit-pencil-icon,
+.check-update-icon {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+
+    background-color: #383E46;
+
+    -webkit-mask: url('../images/edit-pencil-icon.svg') no-repeat center;
+    mask: url('../images/edit-pencil-icon.svg') no-repeat center;
+
+    -webkit-mask-size: contain;
+    mask-size: contain;
+
+    transition: background-color 0.2s ease;
+}
+.check-update-icon {
+    -webkit-mask: url('../images/check-update-icon.svg') no-repeat center;
+    mask: url('../images/check-update-icon.svg') no-repeat center;
+}
+
+.drag-drop-icon {
+    display: inline-block;
+    width: 8px;
+    height: 12px;
+
+    background-color: #383E46;
+
+    -webkit-mask: url('../images/drag-drop-icon.svg') no-repeat center;
+    mask: url('../images/drag-drop-icon.svg') no-repeat center;
+
+    -webkit-mask-size: contain;
+    mask-size: contain;
+
+    transition: background-color 0.2s ease;
+}
+
+
+
+.ui-sortable { display: grid;grid-template-columns: 1fr 1fr 1fr;gap: 15px;padding: 20px 0 0; }
+
+span.orderSheet-left { display: flex;justify-content: space-between;gap: 10px;align-items: center;color: #383e46; font-size: 14px; }
+
+span.orderSheet-right { display: flex;align-items: center;gap: 8px; min-width: 58px;justify-content: flex-end; }
+
+.vertical-tabs .ui-sortable input[type="checkbox"] + .checkbox-switch-new, .inside-checkbox input[type="checkbox"] + .checkbox-switch-new, .inside-checkbox input[type="checkbox"] + .checkbox-switch-new {
+
+	position: relative;  right: auto; left: auto; }
+
+.gs-fields span { margin: 0px 0 1px 0px; }
+
+#sortable .fieldsmap { font-size:11px;}
+
+
+
+#wpsslcform_spreadsheet_container{
+
+margin-bottom:10px;
+display: flex;
+}
+
+#wpsslcform_spreadsheet_container + .custom-sheet {
+
+	margin-bottom: 0;
+
+}
+
+p.wpsslc_error_setting {
+
+	color: #4169E1;
+
+	padding-left: 0 !important;
+
+	margin-top: 20px;
+
+}
+
+.default-form-sheet{
+
+	padding: 10px 15px;
+
+	box-shadow: 0px 1px 3px 0px rgba(23, 57, 97, 0.3);
+
+	border-radius: 5px;
+
+	display: flex;
+
+	justify-content: space-between;
+
+	align-items: center;
+
+}
+
+
+
+.ui-state-default .ui-icon-check,
+
+.default-form-sheet .ui-icon-check,
+
+.ui-state-default .ui-icon-pencil,
+
+.default-form-sheet .ui-icon-pencil {
+
+	border: 1px solid #dde2e8;
+
+	width: 24px;
+
+	height: 24px;
+
+	border-radius: 100%;
+
+	min-height: 24px;
+
+	min-width: 24px;
+
+	background: none;
+
+	text-indent: 0;
+
+	display: flex;
+
+	align-items: center;
+
+	justify-content: center;
+
+	overflow: visible;
+
+}
+
+
+
+.ui-state-default .ui-icon-check,
+
+.default-form-sheet .ui-icon-check,
+
+.ui-state-default .ui-icon-pencil:hover,
+
+.default-form-sheet .ui-icon-pencil:hover {
+
+	border-color: var(--primary-color);
+
+}
+
+
+
+.ui-sortable-handle .orderSheet-right .ui-icon-caret-2-n-s:hover svg path,
+
+.ui-state-default .ui-icon-check svg path,
+
+.default-form-sheet .ui-icon-check svg path,
+
+.ui-state-default .ui-icon-pencil:hover svg path,
+
+.default-form-sheet .ui-icon-pencil:hover svg path {
+
+	fill: var(--primary-color);
+
+}
+
+.orderSheet-left .contacttextfield {
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+}
+#sortable input[type="checkbox"] + .checkbox-switch-new {
+    position: relative;
+    right: auto;
+    left: auto;
+}
+.wpsslc-gs-fields {
+    background: #fff;
+    box-shadow: 0px 0px 3px rgba(0, 0, 0, 0.1);
+    border-radius: 0.375rem;
+    border: 0;
+}
+.wpsslc-gs-fields .generalSetting-section{
+	padding:2rem;
+}
+.vertical-tabs .generalSetting-section h4{
+    margin: 0 0 15px;
+    font-size: 18px;
+    color: #111827;
+    font-weight: 500;
 }
