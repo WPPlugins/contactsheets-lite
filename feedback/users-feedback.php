@@ -35,8 +35,8 @@ class WPSSLC_UsersFeedback {
 	function enqueue_feedback_scripts() {
 		$screen = get_current_screen();
 		if ( isset( $screen ) && $screen->id == 'plugins' ) {
-			wp_enqueue_script( $this->plugin_slug . '-feedback-script', WPSSLC_URL . 'feedback/js/admin-feedback.js?zaza', array( 'jquery' ), $this->plugin_version );
-			wp_enqueue_style( $this->plugin_slug . '-feedback-style', WPSSLC_URL . 'feedback/css/admin-feedback.css?szaa', null, $this->plugin_version );
+			wp_enqueue_script( $this->plugin_slug . '-feedback-script', WPSSLC_URL . 'feedback/js/admin-feedback.js', array( 'jquery' ), $this->plugin_version );
+			wp_enqueue_style( $this->plugin_slug . '-feedback-style', WPSSLC_URL . 'feedback/css/admin-feedback.css', null, $this->plugin_version );
 		}
 	}
 

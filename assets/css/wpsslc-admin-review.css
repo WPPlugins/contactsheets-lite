@@ -1,8 +1,8 @@
 .wpsslc-review-notice{
-	padding: 15px 15px 15px 0;
-	background-color: #fff;
+	padding: 15px 15px 15px 0 !important;
+	background-color: #fff !important;
 	border-radius: 3px;
-	margin: 20px 20px 0 0;
+	margin: 20px 20px 0 0 !important;
 	border-left: 4px solid transparent;
 }
 .wpsslc-review-notice:after{
@@ -51,4 +51,77 @@
 	position: absolute;
 	left: 0;
 	top: -2px;
+}
+.wpsslc-coming-soon-features-ul span{
+	color:#10738B;
+	margin-right: 5px;
+}
+.connect-review-btn .pramary-btn{
+	background: #4169e1;
+    border-radius: 7px;
+    padding: 0 30px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    display: block;
+    font-size: 16px;
+    min-width: 110px;
+    text-align: center;
+    height: 40px;
+    line-height: 1;
+    border: 1px solid #4169e1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: capitalize;
+}
+.connect-review-btn .pramary-btn:after {
+    content: "";
+    background: url(../images/right-arrow.svg) 0 0 no-repeat;
+    width: 14px;
+    height: 16px;
+    transform: rotate(46deg);
+    margin-left: 16px;
+}
+.connect-review-btn .pramary-btn:hover {
+    background: #547cf4;
+    color: #fff;
+    border-color: #547cf4;
+}
+.wpsslc-review-notice-div{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap:15px;
+}
+.wpsslc-review-notice-div .wpsslc-review-thumbnail{
+	margin-top: 0;
+}
+.wpsslc-review-notice-div .connect-review-btn{
+	width: 205px;
+}
+.wpsslc-review-notice-div .wpsslc-review-btn{
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	justify-content: center;
+	flex-direction: column;
+}
+.wpsslc-review-notice-div .wpsslc-review-text{
+	text-align: center;
+}
+.wpsslc-review-notice {
+    border: 1px solid #4169e1 !important;
+    border-left-width: 4px !important;
+    border-radius: 0;
+    margin:15px 0 !important;
+}
+.wpsslc-review-text h3{
+	font-size: 18px;
+}
+.wpsslc-review-text p{
+	font-size: 14px;
+}
+.wpsslc-review-notice-div .wpsslc-review-btn .dismiss-link{
+	color: #C3C4C7;
 }

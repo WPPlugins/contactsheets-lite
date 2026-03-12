@@ -443,7 +443,19 @@ jQuery( document ).ready(
 			}
 			var tokenError = $( "#token-error" ).val();
 
-			if(client_id == "" && 1 !== parseInt( tokenError )) {
+			var urlParams = new URLSearchParams(window.location.search);
+	        var view      = urlParams.get('view');
+	        var form_id   = urlParams.get('form_id');
+	        var page   	  = urlParams.get('page');
+	        var paged   	  = urlParams.get('paged');
+	        var s   = urlParams.get('s');
+
+			if ( (view === "entries" && form_id !== null) || (view === "forms" || view === "entry" ) || (page === "wpsyncsheets-contact-form-7" && paged !== null) ) {
+
+	            wpsslcNavTab(event, "wpssc-nav-forms");
+	            $(".wpssc-nav-forms").addClass("active");
+
+	        }else if(client_id == "" && 1 !== parseInt( tokenError )) {
 				$( ".wpsslc-nav-dashboard" ).addClass( "active" );
 		    } else if (client_token == "" || 1 === parseInt( tokenError )) {
 				wpsslcNavTab( event, "wpsslc-nav-googleapi" );
@@ -679,6 +691,78 @@ jQuery( document ).ready(
 				}
 			);
 		});
+
+		$(document).on('change', '.wpssc-toggle-status', function () {
+
+	        let checkbox = $(this);
+	        let form_id  = checkbox.data('id');
+	        let status   = checkbox.is(':checked') ? 'yes' : 'no';
+
+	        $.post(ajax_login_object.ajaxurl, {
+	            action: 'wpssc_toggle_form_status',
+	            nonce: ajax_login_object.nonce,
+	            form_id: form_id,
+	            status: status
+	        }).fail(function () {
+	            alert('Error updating status.');
+	            checkbox.prop('checked', !checkbox.is(':checked'));
+	        });
+
+	    });
+
+	    function toggleDbSection() {
+	        if ($('#wpssc_enable_db_save').is(':checked')) {
+	            $('#wpsscsynctr').slideDown(200);
+	        } else {
+	            $('#wpsscsynctr').slideUp(200);
+	        }
+	    }
+
+	    // Run on page load
+	    toggleDbSection();
+
+	    // Run when checkbox changes
+	    $('#wpssc_enable_db_save').on('change', function () {
+	        toggleDbSection();
+	    });
+
+
+	    $(document).on('change', '.wpssc-toggle-db-status', function () {
+
+	        let checkbox = $(this);
+	        let form_id  = checkbox.data('id');
+	        let status   = checkbox.is(':checked') ? 'yes' : 'no';
+
+	        updateStatusUI(checkbox);
+
+	        $.post(ajax_login_object.ajaxurl, {
+	            action: 'wpssc_toggle_db_status',
+	            nonce: ajax_login_object.nonce,
+	            form_id: form_id,
+	            status: status
+	        }).fail(function () {
+	            alert('Error updating status.');
+	            checkbox.prop('checked', !checkbox.is(':checked'));
+
+	            updateStatusUI(checkbox);
+	        });
+
+	    });
+
+	    function updateStatusUI(checkbox) {
+		    let label  = checkbox.closest('.wpssc-switch');
+		    let slider = label.find('.wpssc-slider');
+
+		    if (checkbox.is(':checked')) {
+		        label.removeClass('wpssc-toggle-db-status-inactive')
+		             .addClass('wpssc-toggle-db-status-active');
+		        slider.text('Active');
+		    } else {
+		        label.removeClass('wpssc-toggle-db-status-active')
+		             .addClass('wpssc-toggle-db-status-inactive');
+		        slider.text('Inactive');
+		    }
+		}
 	}
 
 );
@@ -735,25 +819,6 @@ function wpsslcTab(evt, tabName) {
 		evt.currentTarget.className += " active";
 	}
 }
-function wpsslcNavTab1(evt, tabName) {
-	"use strict";
-	var i, tabContent, tabLinks;
-	tabContent           = document.getElementsByClassName( "navtabcontent" );
-	var tabContentlength = tabContent.length;
-	for (i = 0; i < tabContentlength; i++) {
-		tabContent[i].style.display = "none";
-	}
-	tabLinks      = document.getElementsByClassName( "navtablinks" );
-	var tablength = tabLinks.length;
-	for (i = 0; i < tablength; i++) {
-		tabLinks[i].className = tabLinks[i].className.replace( " active", "" );
-	}
-	document.getElementById( tabName ).style.display = "block";
-	var type = typeof event;
-	if (type !== "undefined") {
-		evt.currentTarget.className += " active";
-	}
-}
 function wpsslcNavTab(evt, tabName) {
 	"use strict";
 	var i, tabContent, tabLinks;
@@ -784,6 +849,22 @@ function wpsslcNavTab(evt, tabName) {
 	var type = typeof event;
 	if (type !== "undefined") {
 		evt.currentTarget.className += " active";
+	}
+
+	/* --------------------------
+	   ADD view=forms SILENTLY
+	-------------------------- */
+
+	if (tabName === "wpssc-nav-forms") {
+
+		var url = new URL(window.location.href);
+
+		if (!url.searchParams.has("view")) {
+			url.searchParams.set("view", "forms");
+
+			// Update URL without reloading
+			window.history.replaceState({}, "", url.toString());
+		}
 	}
 }
 function wpsslcNavTabfreevspro(evt, tabName) {

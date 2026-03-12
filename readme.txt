@@ -1,70 +1,40 @@
-=== WPSyncSheets For Contact Form 7 - Contact Form 7 Google Sheets Connector & Auto Export Form Data ===
+=== WPSyncSheets For Contact Form 7 - CF7 Google Sheets Connector & Save to Database ===
 
 Contributors: creativewerkdesigns, arpitgshah
-Tags: contact form 7, cf7, google sheets, export, integration
+Tags: cf7, contact form 7, google sheets, cf7 database, cfdb7
 Requires at least: 5.3
-Tested up to: 6.8.2
-Requires PHP: 5.6
-Stable tag: 1.6.9.7
+Tested up to: 6.9.1
+Requires PHP: 7.4
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Contact Form 7 tested up to: 6.1.5
 
-Automatically save Contact Form 7 submissions to Google Sheets. Sync entries in real-time and eliminate manual data entry.
+Connect Contact Form 7 submissions to Google Sheets to sync your form entries and save all cf7 forms submitted data to the database.
 
 == Description ==
 
-<strong>Contact Form 7 Google Spreadsheet Addon </strong>- WPSyncSheets For Contact Form 7 plugin sync with your Contact Form 7 entries to single Google Spreadsheet. Automatically export and sync Contact Form 7 submissions to Google Sheets in real time. It can easily save all your entries in single spreadsheets with great features.
+**[WPSyncSheets For Contact Form 7](https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)** automatically exports and syncs your Contact Form 7(CF7) submissions to a single Google Sheet while securely saving every entry in your WordPress database. Contact Form 7 Google Sheets Connector helps you to get real-time Google Sheets integration with built-in database storage to prevent data loss. Manage all your Contact Form 7 database(CFDB7) entries in one place with powerful, reliable, and easy-to-use features.
 
-= 🚀 Key Features =
+If you are looking for **[Google Sheets and Database Addon for Contact Form 7](https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)** this addon is the best choice. It lets you save and manage form submissions directly in your WordPress database and sync Contact Form 7 entries to Google Sheets.
 
-🔄 Real-time Sync with Google Sheets
-✅ One-time setup
-🧩 Auto-creates Google Sheet headers based on form fields
-📥 View linked spreadsheet directly from the plugin settings
-🕒 Automatically include submission date and time with each entry
-🧊 Freeze header rows in Google Sheets for easy navigation
-⚙️ Compatible with Contact form 7, WordPress 6.8.2, and PHP 8.3
+[Demo](https://demo.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/) | [Sample Sheets](https://docs.google.com/spreadsheets/d/1JaU6HDX4AhYkMrCsDuOTds-KLlFoHW7S27Ojq9hJAFE/edit?gid=709624087#gid=709624087&range=A340) | [Docs](https://docs.wpsyncsheets.com/wpssc-introduction/) | [Support](https://wordpress.org/support/plugin/contactsheets-lite/) | [Pro](https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)
 
-= 💡 Why Use This Plugin? =
+### WPSyncSheets For Contact Form 7 Features
 
-* <strong>Collaboration ready:</strong> Easily share sheets with team members or stakeholders
-* <strong>Customizable sheets:</strong> Control what you export and how it's formatted
-* <strong>Reliable & Lightweight:</strong> It doesn’t slow down your website and works seamlessly with most WordPress themes and plugins.
-* <strong>Data Backup:</strong> Keep a live copy of your store data in Google Sheets
-* <strong>Real-time sync:</strong> No more manual exports — your sheets update automatically
+* **[Contact Form 7 to Google Sheets Integration](https://www.wpsyncsheets.com/contact-form-7-to-google-sheets-integration/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)**
+Connect Contact Form 7 with **Google Sheets** and save form entries to database in real time. CF7 Google Sheets Connector is also create a new sheet or select an existing one, add new tabs automatically, and map which form fields to save. WPSyncSheets For Contact Form 7 acts as a secure connector and can store data like name, email, IP address, page URL, and submission date. Data is synced instantly using secure Google authentication, and no Google account or Drive data is stored by the plugin author.
 
-= 📂 Download Sample Sheets =
+* **Save Form Submissions in Database**
+Database Addon for Contact Form 7 lets you save Contact Form 7 submissions to your WordPress database. It also stores all the form entries in a single optimized database table and Google Sheets. It has ability to displays the entry count for each form with search and filter options. Each contact form 7 submission has its own entry detail page to add notes, show submission date, shop page url and many more.
 
-[View Sample Exported Entries Sheet](https://docs.google.com/spreadsheets/d/1JaU6HDX4AhYkMrCsDuOTds-KLlFoHW7S27Ojq9hJAFE/edit?gid=709624087#gid=709624087&range=A340)
+* **Export Contact Form 7 Entries to Google Sheets, CSV & Excel**
+CF7 Google Sheet Connector is the bridge between WordPress plugin Contact Form 7 and Google Sheets. It can help you to **export all your form submissions to Excel and CSV** which has already stored within the WordPress database. WPSyncSheets For Contact Form 7 plugin has also ability to export entries with date filter (Today, Last 7 Days, This Month, Custom Range) option and form wise cf7 entries export.
 
+* **Modern & Elegant Dashboard for Easy CF7 Entry Management**  
+WPSyncSheets For Contact Form 7 includes a clean dashboard inside WordPress admin that shows all Contact Form 7 forms and their connection status with **Google Sheets** or **Save to Database**. You can manage all integrations from **CF7 → Google Sheets or Database**.
 
-= 🛠️ Save Contact Forms 7 Entries to Google Sheets =
-
-1. Install and activate Contact Form 7
-2. Connect to Google Drive via API (Client ID, Secret, and Token)
-3. Select or Create a Spreadsheet
-4. Choose the Contact Form to Sync
-5. Save Settings
-6. Check Your Google Sheet for Synced Data
-7. Form submissions Date will auto-export to Google Sheets in real-time
-
-=  ▶ How To's Video =
-
-### How to Export Contact Form 7 Entries?
-
-https://youtu.be/5XnB13DFqTA?si=s0DGbLF4hrcDXwqI
-
-🔗 [Live Demo – Click Here](https://demo.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/)
-
-= 🧪 Demo Testing Instructions =
-
-1. Fill out the sample form
-2. Submit your data
-3. Click the spreadsheet link to view real-time exported entries
-
-= 🔒 Upgrade to Pro =
-
-The [Pro version](https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description) unlocks powerful features:
+### Upgrade to [Pro Features](https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)
 
 <blockquote>
 
@@ -75,57 +45,31 @@ The [Pro version](https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/?
 
 </blockquote>
 
-= 📘 Documentation & Support =
-                                           
-* Check these [help docs](https://docs.wpsyncsheets.com/wpssc-introduction/)
-* Reach out to our [support team](https://wordpress.org/support/plugin/contactsheets-lite/)
+You can check out the **[user guide](https://docs.wpsyncsheets.com/wpssc-setup-guide/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)** to easily setup the plugin or watch the below video on **[How to Export Contact Form 7 Entries](https://www.wpsyncsheets.com/contact-form-7-to-google-sheets/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)**
 
-= 📣 Trusted by Over 10,000+ Customers =
+https://youtu.be/5XnB13DFqTA?si=s0DGbLF4hrcDXwqI
 
-WPSyncSheets For Contact Form 7 instantly syncs form entries to Google Sheets. A simple way to manage and track submissions without manual effort.
+###Related Import-Export Google Sheets Plugins###
 
-= 🔔 Stay Updated = 
+**[WPSyncSheets](https://www.wpsyncsheets.com/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)** connects WordPress and WooCommerce platforms with <strong>Google Sheets</strong>. Our mission is to help businesses automate data transfer, simplify operations, and reduce repetitive tasks through real-time, two-way data synchronization.
 
-Subscribe to the [WPSyncSheets Newsletter](https://www.wpsyncsheets.com/#newsletter) and get tips, updates, and exclusive discounts delivered straight to your inbox!
+&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-woocommerce/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For WooCommerce</a>: Import Export WooCommerce Orders, Products, Customers & Coupons.
 
-###Relevant Import-Export Google Sheets Plugins###
+&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-gravity-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Gravity Forms</a>: Send Gravity Forms submissions to Google Sheets in real-time.
 
-Other useful plugins from WPSyncSheets to import and export data from WordPress websites to Google Sheets. 
+&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-core/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Core</a>: Import, Export & Bulk Edit WordPress Posts and Pages via Google Sheets.
 
-<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-woocommerce/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For WooCommerce</a>:  Import Export for WooCommerce orders, products, customers, coupons, and events.
+&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-elementor/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Elementor</a>: Map & Sync Elementor Form Entries to Google Sheets in Real Time.
 
-<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-gravity-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Gravity Forms</a>: Sync Gravity Forms entries to Google Sheets allowing form data transfer to specified spreadsheet columns in real-time.
+&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-document-library-pro/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Document Library Pro</a>: Sync Document Library Pro documents with Google Sheets.
 
-<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-core/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Core</a>: Enables import export WordPress posts and pages to and from Google Sheets, allowing users to bulk edit content in the spreadsheet and sync changes back to WordPress.
+&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-wpforms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For WPForms</a>: Map & Sync WPForms Entries to Google Sheets.
 
-<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-elementor/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Elementor</a>: Migrates Elementor form entries to Google Sheets, maps form fields to the spreadsheet columns, and automatically updates sheets when form entries are submitted.
+&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-ninjaforms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Ninja Forms</a>: Automatically Sync Ninja Form Entries to Google Sheets.
 
-<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-document-library-pro/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Document Library Pro</a>: Sync Document Library Pro entries with Google Sheets allowing for two-way updates between the plugin entries and spreadsheet data. 
+&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-fluent-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Fluent Forms</a>: Sync Fluent Form Entries to Google Sheets in Real Time.
 
-<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-wpforms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For WPForms</a>: Adds WPForms entries to Google Sheets and transfers form data to specified spreadsheet columns when forms are submitted. 
-
-<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-ninjaforms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Ninja Forms</a>: Migrates Ninja Forms entries to Google Sheets, maps form fields to spreadsheet columns, and updates sheets in real-time. 
-
-<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-fluent-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Fluent Forms</a>: Sync Fluent Forms entries to Google Sheets, and automatically transfer form data to designated spreadsheet columns upon submission.
-
-<a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-formidable-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Formidable Forms</a>: Adds Formidable Forms entities to Google Sheets maps form fields to spreadsheet columns and automatically updates sheets when forms are submitted.
-
-= About WPSyncSheets =
-
-<a rel="nofollow" href="https://www.wpsyncsheets.com/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets</a> is a leading plugin suite built to connect WordPress and WooCommerce platforms with <strong>Google Sheets</strong>. Our mission is to help businesses automate data transfer, simplify operations, and reduce repetitive tasks through real-time, two-way data synchronization. 
-
-With over 9+ purpose-built plugins, WPSyncSheets enables:
-
-* Smooth export/import of WooCommerce and WordPress data
-* Bulk content updates through spreadsheets
-* Live syncing of form submissions across popular form plugins
-* Easy spreadsheet-based product management
-
-Whether you're running an eCommerce store, collecting leads, or managing blog content, WPSyncSheets lets you <strong>automate your workflow</strong>—no code required.
-
-👉 Learn more on our [Official Website](https://www.wpsyncsheets.com/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)
-📈 Upgrade to [WPSyncSheets Pro](https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description) for the full automation suite
-💬 Have questions? Contact Our [Support Team](https://www.wpsyncsheets.com/support-tickets/?utm_source=wp-repo&utm_campaign=contact-form-7&utm_medium=description)
+&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-formidable-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Formidable Forms</a>: Automatically Map and Sync Formidable Form Entries to Google Sheets.
 
 == Frequently Asked Questions ==
 
@@ -149,8 +93,27 @@ Yes, the Pro version offers conditional syncing based on completed payment statu
 = How does the plugin track when the form was submitted? =
 You can enable the Submission Date & Time option to record when each form entry is submitted.
 
+= How does the plugin record the form submission date and time? =
+You can enable the Submission Date & Time option to automatically include the exact date and time with each entry in Google Sheets and the database.
+
+= Does the plugin save Contact Form 7 submissions to the WordPress database? =
+Yes, the plugin automatically stores all Contact Form 7 entries securely in your WordPress database.
+
+= Can I enable database saving for specific forms only? =
+Yes, you can enable or disable database storage individually for each Contact Form 7 form.
+
+= Where can I view saved Contact Form 7 entries? =
+All saved entries can be viewed directly from the WPSyncSheets For Contact Form 7 plugin dashboard. You can filter, search, and manage entries form-wise.
+
+= Can I export saved Contact Form 7 entries? =
+Yes, you can export entries in CSV or Excel format with search and date filtering options.
+
+= Will my data be lost if Google Sheets sync fails? =
+No, even if Google Sheets sync fails, your form submissions are still safely stored in your WordPress database (if database saving is enabled).
+
 = Do I need coding knowledge to use this plugin? = 
 No, the plugin is user-friendly and designed for non-developers. All settings are managed via a simple interface.
+
 
 == Installation ==
 
@@ -163,13 +126,24 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 
 == Screenshots ==
 
-1. Google Sheets API Settings
-2. Create New Spreadsheet & Sheet
-3. WPSyncSheets For Contact Form 7 Settings
-4. Sheet Headers
-5. Google Spreadsheet View
+1. Connect Contact Form 7(CF7) to Google Sheets and save Contact Form 7 entries to database
+2. Contact Form 7(CF7) Google Sheets API settings configuration
+3. WPSyncSheets For Contact Form 7 Settings - Contact Form 7 and Google Sheets integration
+4. Map Contact Form 7 fields to Google Sheets columns
+5. GSheetConnector for CF7 entries
+6. Save Contact Form 7 entries to WordPress Database
+7. Export Contact Form 7 entries to CSV & Excel
+8. Contact Form 7 entry detail view
 
 == Changelog ==
+
+= 1.7.0 =
+
+* New: Added an option to enable or disable saving Contact Form 7 submissions to the WordPress database.
+* New: Added a dedicated “Save to DB” tab in the admin panel.
+* New: Introduced a separate form listing for forms with database storage enabled.
+* New: Added a dedicated entries page to view submissions stored in the database.
+* Improvement: Enhanced data reliability with optional dual storage (Google Sheets and Database).
 
 = 1.6.9.7 =
 

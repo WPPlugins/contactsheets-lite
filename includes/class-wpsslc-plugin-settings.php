@@ -45,6 +45,10 @@ class WPSSLC_Plugin_Settings {
 	public function __construct() {
 		register_activation_hook( WPSSLC_BASE_FILE, array( $this, 'wpsslc_activation' ) );
 		register_deactivation_hook( WPSSLC_BASE_FILE, array( $this, 'wpsslc_deactivation' ) );
+
+		register_activation_hook( WPSSLC_BASE_FILE, array( $this, 'wpssc_cf7_create_entry_table' ) );
+
+
 		add_action( 'admin_menu', array( $this, 'wpsslc_menu_page' ), 40 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'wpsslc_load_custom_wp_admin_style' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'wpsslc_selectively_enqueue_admin_script' ) );
@@ -53,6 +57,10 @@ class WPSSLC_Plugin_Settings {
 
 		// Dashboard Install & Active AJAX
 		add_action('wp_ajax_install_and_activate_plugin', array( $this, 'wpsslc_install_and_activate_plugin') );
+
+		add_action( 'wp_ajax_wpssc_toggle_form_status', array( $this, 'wp_ajax_wpssc_toggle_form_status' ) );
+		add_action('admin_init', array( $this, 'wpssc_handle_export') );
+		add_action('wp_ajax_wpssc_toggle_db_status', array( $this, 'wpssc_toggle_db_status') );
 	}
 	/**
 	 * Main WPSSLC_Plugin_Settings Instance.
@@ -137,8 +145,10 @@ class WPSSLC_Plugin_Settings {
 				array( 
 					'ajaxurl' => admin_url( 'admin-ajax.php' ),
 					'adminSettingsPageUrl' => admin_url( 'admin.php?page=wpsyncsheets-contact-form-7' ),
-					 ) 
-					);
+					'nonce'    => wp_create_nonce('wpssc_toggle_nonce'),
+				), 
+			);
+
 			if ( 'wpsyncsheets-contact-form-7' !== $page ) {
 				wp_enqueue_style( 'wpsslc-admin-setting', WPSSLC_URL . 'assets/css/wpsslc-admin-setting.css', WPSSLC_VERSION, true );
 			}
@@ -170,6 +180,429 @@ class WPSSLC_Plugin_Settings {
 	public function wpsslc_selectively_enqueue_admin_script() {
 		wp_enqueue_script( 'wpsslc-general-script', WPSSLC_URL . 'assets/js/wpsslc-general.js', WPSSLC_VERSION, true, false );
 	}
+	public static function wpssc_cf7_add_composite_index($table_name) {
+
+	    global $wpdb;
+
+	    $index_name = 'cf7_data_index';
+
+	    $exists = $wpdb->get_var(
+	        $wpdb->prepare(
+	            "SELECT COUNT(1)
+	             FROM INFORMATION_SCHEMA.STATISTICS
+	             WHERE table_schema = DATABASE()
+	             AND table_name = %s
+	             AND index_name = %s",
+	            $table_name,
+	            $index_name
+	        )
+	    );
+
+	    if (!$exists) {
+	        $wpdb->query("ALTER TABLE $table_name ADD INDEX $index_name (cf7_id, data_id)");
+	    }
+	}
+
+	public static function wp_ajax_wpssc_toggle_form_status() {
+
+	    if (!current_user_can('manage_options')) {
+	        wp_send_json_error(['message' => 'Permission denied']);
+	    }
+
+	    check_ajax_referer('wpssc_toggle_nonce', 'nonce');
+
+	    $form_id = intval($_POST['form_id']);
+
+	    if (!$form_id) {
+	        wp_send_json_error(['message' => 'Invalid form ID']);
+	    }
+
+	    $status = ($_POST['status'] === 'yes') ? 'yes' : 'no';
+
+	    update_post_meta($form_id, 'wpssc_all_settings', $status);
+
+	    wp_send_json_success();
+	}
+
+	public static function wpssc_toggle_db_status() {
+
+	    if (!current_user_can('manage_options')) {
+	        wp_send_json_error();
+	    }
+	    
+	    check_ajax_referer('wpssc_toggle_nonce', 'nonce');
+
+	    $form_id = isset($_POST['form_id']) ? intval($_POST['form_id']) : 0;
+	    if (!$form_id) {
+	        wp_send_json_error();
+	    }
+
+	    $current = get_post_meta($form_id, 'wpssc_enable_db_save', true);
+
+	    if ($current === 'yes') {
+	        update_post_meta($form_id, 'wpssc_enable_db_save', 'no');
+	        wp_send_json_success(['status' => 'no']);
+	    } else {
+	        update_post_meta($form_id, 'wpssc_enable_db_save', 'yes');
+	        wp_send_json_success(['status' => 'yes']);
+	    }
+	}
+	
+	public function wpssc_handle_export() {
+
+	    if (!is_admin()) return;
+
+	    if (
+        !isset($_POST['wpssc_do_export']) ||
+	        $_POST['wpssc_do_export'] != '1'
+	    ) {
+	        return; // stop immediately if not export
+	    }
+	    if (
+	        !isset($_GET['page']) ||
+	        $_GET['page'] !== 'wpsyncsheets-contact-form-7'
+	    ) return;
+
+	    if (
+	        !isset($_GET['view']) ||
+	        $_GET['view'] !== 'entries'
+	    ) return;
+
+	    if ( empty($_GET['form_id']) || empty($_POST['wpssc_export_mode']) ) {
+		    return;
+		}
+
+	    if (!current_user_can('manage_options')) {
+	        return;
+	    }
+
+	    if (
+	        empty($_REQUEST['wpssc_export_nonce_field']) ||
+	        !wp_verify_nonce($_REQUEST['wpssc_export_nonce_field'], 'wpssc_export_nonce')
+	    ) {
+	        wp_die('Security check failed.');
+	    }
+
+	    global $wpdb;
+
+	    $form_id = absint($_GET['form_id']);
+	    $mode    = sanitize_text_field($_REQUEST['wpssc_export_mode']);
+	    $search  = isset($_GET['s']) ? sanitize_text_field($_GET['s']) : '';
+
+	    $orderby = isset($_GET['orderby']) ? sanitize_text_field($_GET['orderby']) : 'data_id';
+	    $order   = isset($_GET['order']) ? strtoupper(sanitize_text_field($_GET['order'])) : 'DESC';
+	    $order   = $order === 'ASC' ? 'ASC' : 'DESC';
+
+	    $date_filter = isset($_GET['date_filter']) ? sanitize_text_field($_GET['date_filter']) : '';
+	    $date_from   = isset($_GET['date_from']) ? sanitize_text_field($_GET['date_from']) : '';
+	    $date_to     = isset($_GET['date_to']) ? sanitize_text_field($_GET['date_to']) : '';
+	    $type 		 = isset($_POST['wpssc_export_type']) ? sanitize_text_field($_POST['wpssc_export_type']) : 'csv';
+
+	    $table = $wpdb->prefix . 'wpssc_form_entry';
+
+	    // ==========================
+	    // BUILD WHERE
+	    // ==========================
+
+	    $where = $wpdb->prepare("WHERE t1.cf7_id = %d", $form_id);
+
+	    // SEARCH
+	    if ($mode !== 'all' && $search) {
+	        $where .= $wpdb->prepare(
+	            " AND t1.data_id IN (
+	                SELECT data_id FROM $table
+	                WHERE cf7_id=%d AND value LIKE %s
+	            )",
+	            $form_id,
+	            '%' . $wpdb->esc_like($search) . '%'
+	        );
+	    }
+
+	    // DATE FILTER
+	    if ($mode !== 'all' && $date_filter) {
+
+	        switch ($date_filter) {
+
+	            case 'today':
+	                $today = current_time('Y-m-d');
+	                $where .= $wpdb->prepare(
+	                    " AND t1.data_id IN (
+	                        SELECT data_id FROM $table
+	                        WHERE cf7_id=%d
+	                        AND name='submit_time'
+	                        AND DATE(value) = %s
+	                    )",
+	                    $form_id,
+	                    $today
+	                );
+	                break;
+
+	            case '7days':
+	                $from = date('Y-m-d', strtotime('-7 days'));
+	                $where .= $wpdb->prepare(
+	                    " AND t1.data_id IN (
+	                        SELECT data_id FROM $table
+	                        WHERE cf7_id=%d
+	                        AND name='submit_time'
+	                        AND DATE(value) >= %s
+	                    )",
+	                    $form_id,
+	                    $from
+	                );
+	                break;
+
+	            case 'month':
+	                $month = date('m');
+	                $year  = date('Y');
+	                $where .= $wpdb->prepare(
+	                    " AND t1.data_id IN (
+	                        SELECT data_id FROM $table
+	                        WHERE cf7_id=%d
+	                        AND name='submit_time'
+	                        AND MONTH(value)=%d
+	                        AND YEAR(value)=%d
+	                    )",
+	                    $form_id,
+	                    $month,
+	                    $year
+	                );
+	                break;
+
+	            case 'custom':
+	                if ($date_from && $date_to) {
+	                    $where .= $wpdb->prepare(
+	                        " AND t1.data_id IN (
+	                            SELECT data_id FROM $table
+	                            WHERE cf7_id=%d
+	                            AND name='submit_time'
+	                            AND DATE(value) BETWEEN %s AND %s
+	                        )",
+	                        $form_id,
+	                        $date_from,
+	                        $date_to
+	                    );
+	                }
+	                break;
+	        }
+	    }
+
+	    // SELECTED MODE
+	    if ($mode === 'selected') {
+
+	    	if (empty($_POST['entry'])) {
+
+		        wp_redirect(
+		            add_query_arg(
+		                [
+		                    'wpssc_export_error' => 'no_selection'
+		                ],
+		                wp_get_referer()
+		            )
+		        );
+		        exit;
+		    }
+
+	        $selected_ids = array_map('absint', $_POST['entry']);
+
+	        if (!empty($selected_ids)) {
+	            $placeholders = implode(',', array_fill(0, count($selected_ids), '%d'));
+	            $where .= $wpdb->prepare(
+	                " AND t1.data_id IN ($placeholders)",
+	                $selected_ids
+	            );
+	        }
+	    }
+
+	    // ==========================
+	    // GET DATA IDS
+	    // ==========================
+
+	    $data_ids = $wpdb->get_col("
+	        SELECT DISTINCT t1.data_id
+	        FROM $table t1
+	        $where
+	        ORDER BY t1.$orderby $order
+	    ");
+
+	    if (empty($data_ids)) {
+	        wp_die('No entries found.');
+	    }
+
+	    $placeholders = implode(',', array_fill(0, count($data_ids), '%d'));
+
+	    $rows = $wpdb->get_results(
+	        $wpdb->prepare(
+	            "SELECT data_id, name, value
+	             FROM $table
+	             WHERE cf7_id = %d
+	             AND data_id IN ($placeholders)
+	             ORDER BY data_id $order",
+	            array_merge([$form_id], $data_ids)
+	        ),
+	        ARRAY_A
+	    );
+	    // ==========================
+		// GROUP DATA
+		// ==========================
+
+		$grouped = [];
+
+		$skip_fields = [
+		    '_db_submission_speed_ms',
+		    '_google_submission_speed_ms',
+		    '_is_status'
+		];
+
+		
+		foreach ($rows as $row_key => $row) {
+
+			if (in_array($row['name'], $skip_fields, true)) {
+		        unset($rows[$row_key]);
+		        continue;
+		    }
+
+		    $data_id = $row['data_id'];
+
+		    if (!isset($grouped[$data_id])) {
+		        $grouped[$data_id] = ['data_id' => $data_id];
+		    }
+
+		    $value = maybe_unserialize($row['value']);
+
+		    if (is_array($value)) {
+		        $value = implode(', ', $value);
+		    }
+
+		    $grouped[$data_id][$row['name']] = $value;
+		}
+
+		// ==========================
+		// LOAD MANAGE COLUMN SETTINGS
+		// ==========================
+
+		$settings = get_option("wpssc_form_columns_{$form_id}", []);
+
+		$fields  = array_unique(array_column($rows, 'name'));
+		$fields = array_diff($fields, $skip_fields);
+		
+
+		$visible = $settings['wpssc_visible'] ?? $fields;
+		$labels  = $settings['wpssc_labels'] ?? [];
+		$order   = $settings['column_order'] ?? $fields;
+
+		// ensure new fields are added
+		$order = array_unique(array_merge($order, $fields));
+
+		// Build final column list
+		$header_keys   = ['data_id'];
+		$header_labels = ['Entry ID'];
+
+		foreach ($order as $field) {
+
+		    if ($field === 'data_id') {
+		        continue;
+		    }
+
+		    $header_keys[] = $field;
+
+		    $label = $labels[$field] ?? ucwords(str_replace(['-','_'], ' ', $field));
+
+		    $header_labels[] = $label;
+		}
+
+	    if (ob_get_length()) ob_end_clean();
+
+		$filename = 'cf7-entries-' . date('Y-m-d');
+
+		if ($type === 'excel') {
+
+		    // Excel (XLS format - opens in Excel perfectly)
+		    header("Content-Type: application/vnd.ms-excel");
+		    header("Content-Disposition: attachment; filename={$filename}.xls");
+		    header("Pragma: no-cache");
+		    header("Expires: 0");
+
+		    echo "\xEF\xBB\xBF"; // UTF-8 BOM
+
+		    echo "<table border='1'>";
+		    echo "<tr>";
+
+		    foreach ($header_labels as $label) {
+		        echo "<th>" . esc_html($label) . "</th>";
+		    }
+
+		    echo "</tr>";
+
+		    foreach ($grouped as $entry) {
+
+		        echo "<tr>";
+
+		        foreach ($header_keys as $key) {
+		            $value = isset($entry[$key]) ? $entry[$key] : '';
+		            echo "<td>" . esc_html($value) . "</td>";
+		        }
+
+		        echo "</tr>";
+		    }
+
+		    echo "</table>";
+
+		} else {
+
+		    // CSV (default)
+		    header('Content-Type: text/csv; charset=utf-8');
+		    header("Content-Disposition: attachment; filename={$filename}.csv");
+
+		    $output = fopen('php://output', 'w');
+
+		    fputcsv($output, $header_labels);
+
+		    foreach ($grouped as $entry) {
+
+		        $row = [];
+
+		        foreach ($header_keys as $key) {
+		            $row[] = isset($entry[$key]) ? $entry[$key] : '';
+		        }
+
+		        fputcsv($output, $row);
+		    }
+
+		    fclose($output);
+		}
+
+		exit;
+	}
+
+	public static function wpssc_cf7_create_entry_table() {
+		
+		if ( get_option('wpssc_table_created') )
+			return;
+		update_option('wpssc_table_created', 1);
+	    global $wpdb;
+
+	    $table_name = $wpdb->prefix . 'wpssc_form_entry';
+	    $charset_collate = $wpdb->get_charset_collate();
+
+	    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+	    $sql = "CREATE TABLE $table_name (
+	        id INT(11) NOT NULL AUTO_INCREMENT,
+	        cf7_id INT(11) NOT NULL,
+	        data_id INT(11) NOT NULL,
+	        name VARCHAR(250) NULL,
+	        value LONGTEXT NULL,
+	        PRIMARY KEY (id),
+	        KEY cf7_id (cf7_id),
+	        KEY data_id (data_id)
+	    ) $charset_collate;";
+
+	    dbDelta($sql);
+
+	    // Add composite index safely
+	    self::instance()->wpssc_cf7_add_composite_index($table_name);
+	}
+
 	/**
 	 * Show row meta on the plugin screen.
 	 *
@@ -285,6 +718,18 @@ class WPSSLC_Plugin_Settings {
 			$show_tab = 'api';
 		}
 
+		if ( isset($_GET['page']) && $_GET['page'] === 'wpsyncsheets-contact-form-7' ) {
+
+		    // If viewing entries
+		    if ( isset($_GET['view']) && in_array($_GET['view'], array('entry', 'entries', 'forms'), true) ) {
+		        $show_tab = 'forms';
+
+		    // If inside forms listing (example: search, pagination)
+		    } elseif ( isset($_GET['tab']) && $_GET['tab'] === 'forms' ) {
+		        $show_tab = 'forms';
+		    }
+		}
+
 		?>
 		<!-- .wrap -->
 		<div class="wpsslc-main-wrap">
@@ -328,6 +773,32 @@ class WPSSLC_Plugin_Settings {
 												<path d="M5.21777 19C3.83444 19 2.65527 18.5125 1.68027 17.5375C0.705273 16.5625 0.217773 15.3833 0.217773 14C0.217773 12.7833 0.59694 11.7208 1.35527 10.8125C2.11361 9.90417 3.06777 9.33333 4.21777 9.1V11.175C3.63444 11.375 3.15527 11.7333 2.78027 12.25C2.40527 12.7667 2.21777 13.35 2.21777 14C2.21777 14.8333 2.50944 15.5417 3.09277 16.125C3.67611 16.7083 4.38444 17 5.21777 17C6.05111 17 6.75944 16.7083 7.34277 16.125C7.92611 15.5417 8.21777 14.8333 8.21777 14V13H14.0928C14.2261 12.85 14.3886 12.7292 14.5803 12.6375C14.7719 12.5458 14.9844 12.5 15.2178 12.5C15.6344 12.5 15.9886 12.6458 16.2803 12.9375C16.5719 13.2292 16.7178 13.5833 16.7178 14C16.7178 14.4167 16.5719 14.7708 16.2803 15.0625C15.9886 15.3542 15.6344 15.5 15.2178 15.5C14.9844 15.5 14.7719 15.4542 14.5803 15.3625C14.3886 15.2708 14.2261 15.15 14.0928 15H10.1178C9.88444 16.15 9.31361 17.1042 8.40527 17.8625C7.49694 18.6208 6.43444 19 5.21777 19ZM15.2178 19C14.2844 19 13.4386 18.7708 12.6803 18.3125C11.9219 17.8542 11.3261 17.25 10.8928 16.5H13.5678C13.8011 16.6667 14.0594 16.7917 14.3428 16.875C14.6261 16.9583 14.9178 17 15.2178 17C16.0511 17 16.7594 16.7083 17.3428 16.125C17.9261 15.5417 18.2178 14.8333 18.2178 14C18.2178 13.1667 17.9261 12.4583 17.3428 11.875C16.7594 11.2917 16.0511 11 15.2178 11C14.8844 11 14.5761 11.0458 14.2928 11.1375C14.0094 11.2292 13.7428 11.3667 13.4928 11.55L10.4428 6.475C10.0928 6.40833 9.80111 6.24167 9.56777 5.975C9.33444 5.70833 9.21777 5.38333 9.21777 5C9.21777 4.58333 9.36361 4.22917 9.65527 3.9375C9.94694 3.64583 10.3011 3.5 10.7178 3.5C11.1344 3.5 11.4886 3.64583 11.7803 3.9375C12.0719 4.22917 12.2178 4.58333 12.2178 5V5.2125C12.2178 5.27083 12.2011 5.34167 12.1678 5.425L14.3428 9.075C14.4761 9.04167 14.6178 9.02083 14.7678 9.0125C14.9178 9.00417 15.0678 9 15.2178 9C16.6011 9 17.7803 9.4875 18.7553 10.4625C19.7303 11.4375 20.2178 12.6167 20.2178 14C20.2178 15.3833 19.7303 16.5625 18.7553 17.5375C17.7803 18.5125 16.6011 19 15.2178 19ZM5.21777 15.5C4.80111 15.5 4.44694 15.3542 4.15527 15.0625C3.86361 14.7708 3.71777 14.4167 3.71777 14C3.71777 13.6333 3.83444 13.3167 4.06777 13.05C4.30111 12.7833 4.58444 12.6083 4.91777 12.525L7.26777 8.625C6.78444 8.175 6.40527 7.6375 6.13027 7.0125C5.85527 6.3875 5.71777 5.71667 5.71777 5C5.71777 3.61667 6.20527 2.4375 7.18027 1.4625C8.15527 0.4875 9.33444 0 10.7178 0C12.1011 0 13.2803 0.4875 14.2553 1.4625C15.2303 2.4375 15.7178 3.61667 15.7178 5H13.7178C13.7178 4.16667 13.4261 3.45833 12.8428 2.875C12.2594 2.29167 11.5511 2 10.7178 2C9.88444 2 9.17611 2.29167 8.59277 2.875C8.00944 3.45833 7.71777 4.16667 7.71777 5C7.71777 5.71667 7.93444 6.34583 8.36777 6.8875C8.80111 7.42917 9.35111 7.775 10.0178 7.925L6.64277 13.55C6.67611 13.6333 6.69694 13.7083 6.70527 13.775C6.71361 13.8417 6.71777 13.9167 6.71777 14C6.71777 14.4167 6.57194 14.7708 6.28027 15.0625C5.98861 15.3542 5.63444 15.5 5.21777 15.5Z" fill="#64748B"/>
 											</svg>
 											API Integration
+										</button>
+									</li>
+									<li>
+										<button class="navtablinks wpssc-nav-forms <?php
+										if ( 'forms' === $show_tab ) {
+											echo " active"; 
+										}
+										?>"
+										onclick="wpsslcNavTab(event, 'wpssc-nav-forms')">
+											<svg width="21" height="19" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+												<g clip-path="url(#clip0_7_103)">
+													<path d="M8.00018 0.67627C9.47308 0.67627 10.961 0.831404 12.0851 1.13721C12.6461 1.28982 13.1265 1.48231 13.4699 1.71924C13.812 1.95532 14.0431 2.25357 14.0432 2.61768C14.0432 2.9818 13.812 3.28002 13.4699 3.51611C13.1265 3.75306 12.6462 3.9465 12.0851 4.09912C10.961 4.40491 9.47303 4.55908 8.00018 4.55908C6.52759 4.55906 5.0402 4.40482 3.9162 4.09912C3.35524 3.94652 2.87482 3.75301 2.53143 3.51611C2.18925 3.28001 1.95819 2.98184 1.95819 2.61768C1.95824 2.25357 2.18929 1.95532 2.53143 1.71924C2.87481 1.48238 3.35531 1.28979 3.9162 1.13721C5.04022 0.831472 6.5275 0.676291 8.00018 0.67627ZM8.00018 1.48389C6.36804 1.48391 5.03613 1.67246 4.11639 1.92334C3.65557 2.04906 3.30402 2.18903 3.07147 2.32471C2.95508 2.39263 2.87428 2.4559 2.8244 2.51123C2.77376 2.56744 2.76585 2.60277 2.76581 2.61768C2.76581 2.63251 2.77363 2.66776 2.8244 2.72412C2.87429 2.77951 2.95492 2.84362 3.07147 2.91162C3.30402 3.04727 3.65568 3.18632 4.11639 3.31201C5.03613 3.5629 6.368 3.75144 8.00018 3.75146C9.63262 3.75146 10.9651 3.56295 11.8849 3.31201C12.3457 3.1863 12.6973 3.04729 12.9299 2.91162C13.0464 2.84364 13.1271 2.77949 13.1769 2.72412C13.2276 2.66786 13.2355 2.63249 13.2355 2.61768C13.2355 2.60277 13.2275 2.56741 13.1769 2.51123C13.1271 2.45591 13.0462 2.39262 12.9299 2.32471C12.6973 2.18903 12.3457 2.04906 11.8849 1.92334C10.9651 1.6724 9.63262 1.48389 8.00018 1.48389Z" fill="#64748B" stroke="#64748B" stroke-width="0.294737"/>
+													<path d="M13.6386 9.39032C13.8614 9.39032 14.0417 9.57091 14.0419 9.79364V13.3825C14.0418 13.7465 13.8118 14.0449 13.4697 14.2809C13.1263 14.5179 12.6459 14.7104 12.0849 14.863C10.9608 15.1688 9.47282 15.3239 7.99994 15.3239C6.52728 15.3239 5.03997 15.1687 3.91595 14.863C3.3551 14.7104 2.87456 14.5178 2.53119 14.2809C2.1891 14.0449 1.95807 13.7465 1.95795 13.3825V9.79364C1.95818 9.57106 2.13868 9.39056 2.36127 9.39032C2.58405 9.39032 2.76533 9.57091 2.76556 9.79364V13.3825C2.76566 13.3975 2.77369 13.4329 2.82416 13.489C2.87406 13.5443 2.95486 13.6076 3.07123 13.6755C3.30378 13.8112 3.65532 13.9511 4.11615 14.0768C5.03589 14.3277 6.36782 14.5163 7.99994 14.5163C9.63238 14.5163 10.9649 14.3278 11.8847 14.0768C12.3455 13.9511 12.6971 13.8112 12.9296 13.6755C13.046 13.6076 13.1269 13.5443 13.1767 13.489C13.2272 13.4329 13.2352 13.3975 13.2353 13.3825V9.79364C13.2355 9.57095 13.4159 9.39039 13.6386 9.39032Z" fill="#64748B" stroke="#64748B" stroke-width="0.294737"/>
+													<path d="M13.6386 5.80219C13.8614 5.80219 14.0417 5.98278 14.0419 6.20551V9.79437C14.0418 10.1584 13.8118 10.4568 13.4697 10.6928C13.1263 10.9297 12.6459 11.1222 12.0849 11.2748C10.9608 11.5806 9.47282 11.7358 7.99994 11.7358C6.52728 11.7358 5.03997 11.5806 3.91595 11.2748C3.35509 11.1223 2.87456 10.9297 2.53119 10.6928C2.18909 10.4568 1.95806 10.1584 1.95795 9.79437V6.20551C1.95818 5.98292 2.13868 5.80242 2.36127 5.80219C2.58405 5.80219 2.76533 5.98278 2.76556 6.20551V9.79437C2.76566 9.80937 2.77369 9.8448 2.82416 9.90082C2.87406 9.95614 2.95486 10.0194 3.07123 10.0873C3.30378 10.223 3.65532 10.363 4.11615 10.4887C5.03589 10.7396 6.36782 10.9281 7.99994 10.9282C9.63238 10.9282 10.9649 10.7396 11.8847 10.4887C12.3455 10.363 12.6971 10.223 12.9296 10.0873C13.046 10.0194 13.1269 9.95614 13.1767 9.90082C13.2272 9.8448 13.2352 9.80937 13.2353 9.79437V6.20551C13.2355 5.98282 13.4159 5.80225 13.6386 5.80219Z" fill="#64748B" stroke="#64748B" stroke-width="0.294737"/>
+													<path d="M13.6386 2.21399C13.8614 2.21399 14.0417 2.39458 14.0419 2.61731V6.20618C14.0418 6.57021 13.8118 6.86857 13.4697 7.10461C13.1263 7.34153 12.6459 7.53403 12.0849 7.68665C10.9608 7.99245 9.47282 8.14758 7.99994 8.14758C6.52728 8.14756 5.03997 7.99238 3.91595 7.68665C3.35509 7.53407 2.87456 7.34146 2.53119 7.10461C2.18909 6.86856 1.95806 6.57022 1.95795 6.20618V2.61731C1.95818 2.39472 2.13868 2.21422 2.36127 2.21399C2.58405 2.21399 2.76533 2.39458 2.76556 2.61731V6.20618C2.76566 6.22118 2.77369 6.2566 2.82416 6.31262C2.87406 6.36795 2.95486 6.43124 3.07123 6.49915C3.30378 6.63483 3.65532 6.77479 4.11615 6.90051C5.03589 7.15139 6.36782 7.33994 7.99994 7.33997C9.63238 7.33997 10.9649 7.15145 11.8847 6.90051C12.3455 6.7748 12.6971 6.63482 12.9296 6.49915C13.046 6.43123 13.1269 6.36795 13.1767 6.31262C13.2272 6.2566 13.2352 6.22117 13.2353 6.20618V2.61731C13.2355 2.39462 13.4159 2.21406 13.6386 2.21399Z" fill="#64748B" stroke="#64748B" stroke-width="0.294737"/>
+													<path d="M11.7708 5.198C11.9936 5.198 12.1749 5.37858 12.1751 5.60132C12.1751 5.82426 11.9938 6.00562 11.7708 6.00562C11.5481 6.00538 11.3675 5.82411 11.3675 5.60132C11.3677 5.37873 11.5482 5.19823 11.7708 5.198Z" fill="#64748B" stroke="#64748B" stroke-width="0.294737"/>
+													<path d="M11.7708 8.78625C11.9936 8.78625 12.1749 8.96684 12.1751 9.18958C12.1751 9.41251 11.9938 9.59387 11.7708 9.59387C11.5481 9.59364 11.3675 9.41237 11.3675 9.18958C11.3677 8.96698 11.5482 8.78649 11.7708 8.78625Z" fill="#64748B" stroke="#64748B" stroke-width="0.294737"/>
+													<path d="M11.7708 12.3743C11.9936 12.3743 12.1749 12.5549 12.1751 12.7776C12.1751 13.0006 11.9938 13.1819 11.7708 13.1819C11.5481 13.1817 11.3675 13.0004 11.3675 12.7776C11.3677 12.5551 11.5482 12.3746 11.7708 12.3743Z" fill="#64748B" stroke="#64748B" stroke-width="0.294737"/>
+												</g>
+												<defs>
+													<clipPath id="clip0_7_103">
+														<rect width="16" height="16" fill="white"/>
+													</clipPath>
+												</defs>
+											</svg>
+											Save to DB
 										</button>
 									</li>
 									<li>
@@ -830,6 +1301,21 @@ class WPSSLC_Plugin_Settings {
 							</div>
 						</form>
 						<?php } ?>
+					</div>
+				</div>
+				<div id="wpssc-nav-forms" class="navtabcontent" 
+					<?php
+					if ( 'forms' !== $show_tab ) {
+						echo "style='display:none;'"; 
+					}else{
+						echo "style='display:block;'"; 
+					}
+					?>
+					>
+					<div id="forms-settings" class="forms-settings">
+						<?php 
+						require_once plugin_dir_path(__FILE__) . 'entry/class-wpssc-forms-page.php';
+						?>
 					</div>
 				</div>
 

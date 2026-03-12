@@ -485,13 +485,13 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 	 *
 	 * @return object.
 	 */
-	public function deleteDimensionrequests( $param = array() ) {
+	public function deleteDimensionrequests( $param = array(), $dimension = 'COLUMNS' ) {
 		$requests = new \Google_Service_Sheets_Request(
 			array(
 				'deleteDimension' => array(
 					'range' => array(
 						'sheetId'    => $param['sheetid'],
-						'dimension'  => 'COLUMNS',
+						'dimension'  => $dimension,
 						'startIndex' => $param['startindex'],
 						'endIndex'   => $param['endindex'],
 					),

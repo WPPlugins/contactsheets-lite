@@ -69,12 +69,182 @@ class WPSSLC_Service {
 		add_action( 'wpcf7_after_save', array( $this, 'wpsslc_save_settings' ) );
 		add_action( 'wpcf7_before_send_mail', array( $this, 'wpsslc_wpcf7_before_send_mail' ), 10 );
 		add_action( 'wpcf7_before_send_mail', array( $this, 'wpsslc_save_to_google_spreadsheets' ), 50, 1 );
+		add_action('wpcf7_before_send_mail', array( $this, 'wpssc_save_cf7_submission') );
+
 		add_action( 'wp_ajax_wpsslc_reset_settings', array( $this, 'wpsslc_reset_settings' ) );
 		add_action( 'wp_ajax_wpsslc_clear_sheet', array( $this, 'wpsslc_clear_sheet' ) );
 
 		add_action( 'wp_ajax_wpsslc_get_sheets_list', array( $this, 'wpsslc_get_sheetslist' ) );
 
 		$this->get_clientinstance();
+	}
+	public function wpssc_save_cf7_submission($contact_form) {
+
+		// Start timer immediately
+    	$start_time = microtime(true);
+
+		$form_id = $contact_form->id();
+
+		$db_enabled = get_post_meta($form_id, 'wpssc_enable_db_save', true);
+
+	    if ($db_enabled !== 'yes') {
+	        return;
+	    }
+
+	    global $wpdb;
+
+	    if (!$contact_form instanceof WPCF7_ContactForm) {
+	        return;
+	    }
+
+	    $submission = WPCF7_Submission::get_instance();
+	    $uploaded_files  = $submission ? $submission->uploaded_files() : [];
+
+	    if (!$submission) {
+	        return;
+	    }
+
+	    $posted_data = $submission->get_posted_data();
+
+	    if (empty($posted_data) || !is_array($posted_data)) {
+	        return;
+	    }
+
+	    $form_id = $contact_form->id();
+	    $table_name = $wpdb->prefix . 'wpssc_form_entry';
+
+	    // Generate next data_id per form
+	    $option_key = 'wpssc_form_entry_' . $form_id;
+
+		// Initialize counter only if not exists
+		if ( false === get_option( $option_key ) ) {
+		    update_option( $option_key, 1 );
+		}
+
+		// Get current counter
+		$data_id = (int) get_option( $option_key, 1 );
+		// Increment for next time
+		update_option( $option_key, $data_id + 1 );
+
+	    foreach ($posted_data as $field_name => $value) {
+
+	    	// Skip CF7 system fields
+		    if (strpos($field_name, '_') === 0) {
+		        continue;
+		    }
+		    
+		    // Handle file upload
+		    if (isset($uploaded_files[$field_name])) {
+
+			    $file = $uploaded_files[$field_name];
+
+			    // Handle multiple files
+			    if (is_array($file)) {
+
+			        $filenames = [];
+
+			        foreach ($file as $single_file) {
+
+			            if (is_string($single_file) && file_exists($single_file)) {
+			                $filenames[] = sanitize_file_name(basename($single_file));
+			            }
+
+			        }
+
+			        $value = !empty($filenames) ? implode(', ', $filenames) : '';
+
+			    } 
+			    // Handle single file
+			    elseif (is_string($file) && file_exists($file)) {
+
+			        $value = sanitize_file_name(basename($file));
+
+			    } else {
+
+			        $value = '';
+
+			    }
+
+			}else {
+
+		        // Handle arrays (checkbox)
+		        if (is_array($value)) {
+		            $value = implode(', ', array_map('sanitize_text_field', $value));
+		        } else {
+		            $value = sanitize_text_field($value);
+		        }
+		    }
+
+	        $wpdb->insert(
+	            $table_name,
+	            [
+	                'cf7_id' => $form_id,
+	                'data_id' => $data_id,
+	                'name'    => sanitize_key($field_name),
+	                'value'   => $value
+	            ],
+	            ['%d','%d','%s','%s']
+	        );
+	    }
+
+	    // Save submit time
+	    $wpdb->insert(
+	        $table_name,
+	        [
+	            'cf7_id' => $form_id,
+	            'data_id' => $data_id,
+	            'name' => 'submit_time',
+	            'value' => current_time('mysql')
+	        ],
+	        ['%d','%d','%s','%s']
+	    );
+	    // Save IP
+	    $wpdb->insert(
+	        $table_name,
+	        [
+	            'cf7_id' => $form_id,
+	            'data_id' => $data_id,
+	            'name' => 'submit_ip',
+	            'value' => sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? '')
+	        ],
+	        ['%d','%d','%s','%s']
+	    );
+	    // Save User Agent
+	    $wpdb->insert(
+	        $table_name,
+	        [
+	            'cf7_id' => $form_id,
+	            'data_id' => $data_id,
+	            'name' => 'user_agent',
+	            'value' => sanitize_text_field($_SERVER['HTTP_USER_AGENT'] ?? '')
+	        ],
+	        ['%d','%d','%s','%s']
+	    );
+	    // Save Page URL
+	    $wpdb->insert(
+	        $table_name,
+	        [
+	            'cf7_id' => $form_id,
+	            'data_id' => $data_id,
+	            'name' => 'page_url',
+	            'value' => sanitize_text_field($_SERVER['HTTP_REFERER'] ?? '')
+	        ],
+	        ['%d','%d','%s','%s']
+	    );
+	    
+	    $submission_speed_ms = round((microtime(true) - $start_time) * 1000, 2);
+
+	    // Save _db_submission_speed_ms
+	    $wpdb->insert(
+	        $table_name,
+	        [
+	            'cf7_id' => $form_id,
+	            'data_id' => $data_id,
+	            'name' => '_db_submission_speed_ms',
+	            'value' => $submission_speed_ms
+	        ],
+	        ['%d','%d','%s','%s']
+	    );
 	}
 
 	/**
@@ -127,6 +297,26 @@ class WPSSLC_Service {
 		$form_fields     = self::single_array( $post_data );
 		$wpsslc_cf_sheet = array();
 		$active_header   = array();
+
+		$entry_id_in_current_headers = false;
+
+		if ( isset( $_POST['header_shortcode_0'] ) ) {
+			$shortcode = sanitize_text_field( wp_unslash( $_POST[ 'header_shortcode_' . $i ] ) );
+			if ( 'entry-id' === $shortcode ) {
+				$entry_id_in_current_headers = true;
+			}
+		}
+
+		$db_enabled = isset( $_POST['wpssc_enable_db_save'] ) 
+			? sanitize_text_field( wp_unslash( $_POST['wpssc_enable_db_save'] ) ) 
+			: '';
+		update_post_meta( $post->id(), 'wpssc_enable_db_save', $db_enabled );
+
+		if ( 'yes' === (string) $db_enabled || $entry_id_in_current_headers ) {
+			if ( ! in_array( 'entry-id', $form_fields, true ) ) {
+				array_unshift( $form_fields, 'entry-id' );
+			}
+		}
 
 		array_push( $form_fields, 'IP-address' );
 		array_push( $form_fields, 'page-URL' );
@@ -382,6 +572,122 @@ class WPSSLC_Service {
 		}
 
 	}
+	public function wpssc_is_sheet_sync_active( $form_id ) {
+
+		if ( 'no' === (string) get_post_meta( $form_id, 'wpssc_all_settings', true ) ) {
+			return;
+		}
+
+		if ( ! self::$instance_api->checkcredenatials() ) {
+			return;
+		}
+		if ( ! self::$instance_api->getClient() ) {
+			return;
+		}
+
+	    $db_enabled = get_post_meta( $form_id, 'wpssc_enable_db_save', true );
+
+	    $settings = self::$instance_api->wpsslc_option(
+	        'wpssc_cf_settings',
+	        '',
+	        $form_id
+	    );
+
+	    $sheet_enabled = (
+	        ! empty( $settings[0]['spreadsheetname'] ) &&
+	        ! empty( $settings[0]['sheetname'] )
+	    );
+
+	    return ( 'yes' === $db_enabled && $sheet_enabled );
+	}
+
+	public function wpssc_delete_entries_from_sheet( $form_id, $data_ids = array() ) {
+
+	    if ( empty( $data_ids ) ) {
+	        return;
+	    }
+	    $active_headers = get_post_meta( $form_id, 'wpssc_active_headers' );
+		if( empty($active_headers) || !is_array($active_headers)){
+			$active_headers = array();
+		}
+		if ( ! isset( $active_headers[0] ) || ! is_array( $active_headers[0] ) ) {
+		    $active_headers[0] = array();
+		}
+		if ( ! array_key_exists( 'entry-id', $active_headers[0] ) ) {
+			return;
+		}
+
+	    $form_data = self::$instance_api->wpsslc_option( 'wpssc_cf_settings', '', $form_id );
+
+	    if ( empty( $form_data[0]['spreadsheetname'] ) || empty( $form_data[0]['sheetname'] ) ) {
+	        return;
+	    }
+
+	    $spreadsheet_id = $form_data[0]['spreadsheetname'];
+	    $sheet_name     = $form_data[0]['sheetname'];
+
+	    // Get sheet listing to find sheet ID
+	    $response = self::$instance_api->get_sheet_listing( $spreadsheet_id );
+	    $sheets   = self::$instance_api->get_sheet_list( $response );
+
+	    if ( ! isset( $sheets[ $sheet_name ] ) ) {
+	        return;
+	    }
+
+	    $sheet_id = $sheets[ $sheet_name ];
+
+	    // Get all rows
+	    $rows_data = self::$instance_api->get_row_list( $spreadsheet_id, $sheet_name );
+	    $rows      = $rows_data->getValues();
+
+	    if ( empty( $rows ) ) {
+	        return;
+	    }
+
+	    $delete_requests = array();
+	    $row_indexes     = array();
+
+	    foreach ( $rows as $index => $row ) {
+
+	        // Skip header row
+	        if ( $index === 0 ) {
+	            continue;
+	        }
+
+	        // Assuming Entry ID is first column
+	        if ( isset( $row[0] ) && in_array( (int) $row[0], $data_ids, true ) ) {
+	            $row_indexes[] = $index;
+	        }
+	    }
+
+	    if ( empty( $row_indexes ) ) {
+	        return;
+	    }
+
+	    // VERY IMPORTANT: delete from bottom to top
+	    rsort( $row_indexes );
+
+	    foreach ( $row_indexes as $row_index ) {
+
+	        $param = array(
+	            'sheetid'    => $sheet_id,
+	            'startindex' => $row_index,
+	            'endindex'   => $row_index + 1,
+	        );
+
+	        $delete_requests[] = self::$instance_api->deleteDimensionrequests( $param, 'ROWS' );
+	    }
+
+
+	    if ( ! empty( $delete_requests ) ) {
+
+	        $batch_param = array(
+	            'spreadsheetid' => $spreadsheet_id,
+	            'requestarray'  => $delete_requests,
+	        );
+	        self::$instance_api->updatebachrequests( $batch_param );
+	    }
+	}
 	/**
 	 * Function - Run before sending mail.
 	 *
@@ -397,140 +703,246 @@ class WPSSLC_Service {
 	 * @since 1.0
 	 */
 	public function wpsslc_save_to_google_spreadsheets( $form ) {
+		
+		// Start timer immediately
+    	$start_time = microtime(true);
+
 		// get form data.
 		$form_id = $form->id();
+		
+		$update_and_return = false;
+
+		global $wpdb;
+		
+		$db_enabled = get_post_meta($form_id, 'wpssc_enable_db_save', true);
+		$current_id = '';
+
+		if ($db_enabled === 'yes') {
+
+			$option_key = 'wpssc_form_entry_' . $form_id;
+
+	        // Get current sequential number (default 1)
+	        $current_id = (int) get_option( $option_key, 1 );
+
+	        // Use this as entry id
+	        if( $current_id > 1 ){
+	        	$current_id--;
+	        }
+	    }
+
 		if ( 'no' === (string) get_post_meta( $form_id, 'wpssc_all_settings', true ) ) {
-			return;
+			$update_and_return = true;
 		}
 
-		if ( ! self::$instance_api->checkcredenatials() ) {
-			return;
+		if ( !$update_and_return && ! self::$instance_api->checkcredenatials() ) {
+			$update_and_return = true;
 		}
-		if ( ! self::$instance_api->getClient() ) {
-			return;
+		if ( !$update_and_return && ! self::$instance_api->getClient() ) {
+			$update_and_return = true;
 		}
-		$submission = WPCF7_Submission::get_instance();
+		if($update_and_return){
+			if ($db_enabled === 'yes' && !empty($current_id)) {
+		        $this->wpssc_update_submission_status($form_id,$current_id, $start_time, 'skipped');
+		    }
+		    return;
+		}
+		try {
+			$submission = WPCF7_Submission::get_instance();
 
-		$form_data      = self::$instance_api->wpsslc_option( 'wpssc_cf_settings', '', $form_id );
-		$mapping_data   = get_post_meta( $form_id, 'field_mapping_settings' );
-		$active_headers = self::$instance_api->wpsslc_option( 'wpssc_active_headers', '', $form_id );
-		$data           = array();
-		//self::check_mapping_fields( $mapping_data );
-		//self::check_active_headers( $active_headers );
-		$sheetarray = self::wpsslc_list_googlespreedsheet();
-		if ( isset( $form_data[0]['spreadsheetname'] ) && ! empty( $form_data[0]['spreadsheetname'] ) && ! array_key_exists( $form_data[0]['spreadsheetname'], $sheetarray ) ) {
-			$form_data[0]['spreadsheetname'] = '';
-			$form_data[0]['sheetname']       = '';
-		} elseif ( isset( $form_data[0]['spreadsheetname'] ) && ! empty( $form_data[0]['spreadsheetname'] ) ) {
-			$sheetname = self::sheet_for_form_setting( $form_data );
-			if ( isset( $form_data[0]['sheetname'] ) && ! empty( $form_data[0]['sheetname'] ) && ! in_array( $form_data[0]['sheetname'], $sheetname, true ) ) {
+			$form_data      = self::$instance_api->wpsslc_option( 'wpssc_cf_settings', '', $form_id );
+			$mapping_data   = get_post_meta( $form_id, 'field_mapping_settings' );
+			$active_headers = self::$instance_api->wpsslc_option( 'wpssc_active_headers', '', $form_id );
+			if( empty($mapping_data) || !is_array($mapping_data)){
+				$mapping_data = array();
+			}
+			if( empty($active_headers) || !is_array($active_headers)){
+				$active_headers = array();
+			}
+			if ( ! isset( $active_headers[0] ) || ! is_array( $active_headers[0] ) ) {
+			    $active_headers[0] = array();
+			}
+			$data           = array();
+			
+			$sheetarray = self::wpsslc_list_googlespreedsheet();
+			if ( isset( $form_data[0]['spreadsheetname'] ) && ! empty( $form_data[0]['spreadsheetname'] ) && ! array_key_exists( $form_data[0]['spreadsheetname'], $sheetarray ) ) {
 				$form_data[0]['spreadsheetname'] = '';
 				$form_data[0]['sheetname']       = '';
-			}
-		}
-		// if contact form sheet name and tab name is not empty than send data to spreedsheet.
-		if ( $submission && ( ! empty( $form_data[0]['spreadsheetname'] ) ) && ( ! empty( $form_data[0]['sheetname'] ) ) && ! empty( array_filter( $mapping_data ) ) ) {
-			$posted_data = $submission->get_posted_data();
-			$file_data   = $submission->uploaded_files();
-			$field_data  = self::get_form_data( $form_id );
-
-			if ( ! function_exists( 'wp_handle_upload' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/file.php';
-			}
-			global $input_quiz_array;
-			$input_quiz_array = array();
-			array_walk_recursive(
-				$field_data,
-				function( $value, $key ) {
-					global $input_quiz_array;
-					if ( 'quiz' === (string) $key ) {
-						$input_quiz_array[] = $value;
-					}
+			} elseif ( isset( $form_data[0]['spreadsheetname'] ) && ! empty( $form_data[0]['spreadsheetname'] ) ) {
+				$sheetname = self::sheet_for_form_setting( $form_data );
+				if ( isset( $form_data[0]['sheetname'] ) && ! empty( $form_data[0]['sheetname'] ) && ! in_array( $form_data[0]['sheetname'], $sheetname, true ) ) {
+					$form_data[0]['spreadsheetname'] = '';
+					$form_data[0]['sheetname']       = '';
 				}
-			);
+			}
+			// if contact form sheet name and tab name is not empty than send data to spreedsheet.
+			if ( $submission && ( ! empty( $form_data[0]['spreadsheetname'] ) ) && ( ! empty( $form_data[0]['sheetname'] ) ) && ! empty( array_filter( $mapping_data ) ) ) {
+				$posted_data = $submission->get_posted_data();
+				$file_data   = $submission->uploaded_files();
+				$field_data  = self::get_form_data( $form_id );
 
-			foreach ( $mapping_data[0] as $key => $val ) {
-				if ( $active_headers ) {
-					if ( ! array_key_exists( $key, $active_headers[0] ) ) {
+				if ( ! function_exists( 'wp_handle_upload' ) ) {
+					require_once ABSPATH . 'wp-admin/includes/file.php';
+				}
+				global $input_quiz_array;
+				$input_quiz_array = array();
+				array_walk_recursive(
+					$field_data,
+					function( $value, $key ) {
+						global $input_quiz_array;
+						if ( 'quiz' === (string) $key ) {
+							$input_quiz_array[] = $value;
+						}
+					}
+				);
+
+				foreach ( $mapping_data[0] as $key => $val ) {
+					if ( $active_headers ) {
+						if ( ! array_key_exists( $key, $active_headers[0] ) ) {
+							continue;
+						}
+					}
+					if( 'entry-id' === (string) $key ){
+						if ($db_enabled === 'yes') {
+					        $data[] = $current_id;
+					    }else{
+					    	$data[] = '';
+					    }
+					    continue;
+					}
+					if ( 'IP-address' === (string) $key ) {
+
+						if ( isset( $_SERVER['HTTP_CLIENT_IP'] ) && ! empty( sanitize_text_field( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ) ) ) ) {
+							$data[] = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ) );
+						} elseif ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) && ! empty( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) ) ) {
+							$data[] = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) );
+						} else {
+							$data[] = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+						}
 						continue;
 					}
-				}
-				if ( 'IP-address' === (string) $key ) {
-
-					if ( isset( $_SERVER['HTTP_CLIENT_IP'] ) && ! empty( sanitize_text_field( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ) ) ) ) {
-						$data[] = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ) );
-					} elseif ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) && ! empty( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) ) ) {
-						$data[] = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) );
-					} else {
-						$data[] = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+					if ( 'page-URL' === (string) $key ) {
+						$data[] = isset( $_SERVER['HTTP_REFERER'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
+						continue;
 					}
-					continue;
-				}
-				if ( 'page-URL' === (string) $key ) {
-					$data[] = isset( $_SERVER['HTTP_REFERER'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
-					continue;
-				}
 
-				if ( 'submission-date' === (string) $key ) {
-					$data[] = date_i18n( get_option( 'date_format' ) );
-					continue;
-				}
-				if ( 'submission-time' === (string) $key ) {
-					$data[] = date_i18n( get_option( 'time_format' ) );
-					continue;
-				}
-
-				if ( in_array( $key, $input_quiz_array, true ) ) {
-					// @codingStandardsIgnoreStart.
-					if ( isset( $_POST[ $key ] ) ) {
-						$data[] = sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
-					// @codingStandardsIgnoreEnd.
-					} else {
-						$data[] = '';
+					if ( 'submission-date' === (string) $key ) {
+						$data[] = date_i18n( get_option( 'date_format' ) );
+						continue;
 					}
-					continue;
-				}
+					if ( 'submission-time' === (string) $key ) {
+						$data[] = date_i18n( get_option( 'time_format' ) );
+						continue;
+					}
 
-				if ( ! isset( $posted_data[ $key ] ) ) {
-					$data[] = '';
-					continue;
-				}
-
-				if ( is_array( $posted_data[ $key ] ) ) {
-					$data[] .= implode( ',', $posted_data[ $key ] );
-				} else {
-					$field_type = self::search_forkey( $key, $field_data );
-					if ( 'file' === (string) $field_type ) {
-						if ( ! empty( $file_data[ $key ] ) ) {
-							$data[] = basename( $file_data[ $key ][0] );
+					if ( in_array( $key, $input_quiz_array, true ) ) {
+						// @codingStandardsIgnoreStart.
+						if ( isset( $_POST[ $key ] ) ) {
+							$data[] = sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
+						// @codingStandardsIgnoreEnd.
 						} else {
 							$data[] = '';
 						}
 						continue;
 					}
-					if ( 'acceptance' === (string) $field_type ) {
-						if ( 1 === (int) $posted_data[ $key ] ) {
-							$data[] = 'Yes';
-						} else {
-							$data[] = 'No';
-						}
+
+					if ( ! isset( $posted_data[ $key ] ) ) {
+						$data[] = '';
 						continue;
 					}
-					$data[] = $posted_data[ $key ];
+
+					if ( is_array( $posted_data[ $key ] ) ) {
+						$data[] .= implode( ',', $posted_data[ $key ] );
+					} else {
+						$field_type = self::search_forkey( $key, $field_data );
+						if ( 'file' === (string) $field_type ) {
+							if ( ! empty( $file_data[ $key ] ) ) {
+								$data[] = basename( $file_data[ $key ][0] );
+							} else {
+								$data[] = '';
+							}
+							continue;
+						}
+						if ( 'acceptance' === (string) $field_type ) {
+							if ( 1 === (int) $posted_data[ $key ] ) {
+								$data[] = 'Yes';
+							} else {
+								$data[] = 'No';
+							}
+							continue;
+						}
+						$data[] = $posted_data[ $key ];
+					}
 				}
+				
+
+				$values      = array( $data );
+				$requestbody = self::$instance_api->valuerangeobject( $values );
+				$params      = array(
+					'valueInputOption' => 'USER_ENTERED',
+				);
+				$param       = self::$instance_api->setparamater( $form_data[0]['spreadsheetname'], $form_data[0]['sheetname'], $requestbody, $params );
+
+				$response = self::$instance_api->appendentry( $param );
+
+				if ($db_enabled === 'yes' && !empty($current_id)) {
+					    
+			        $success = ( ! empty( $response ) && ! is_wp_error( $response ) );
+
+					if ( $success ) {
+					    $this->wpssc_update_submission_status( $form_id, $current_id, $start_time, 'success' );
+					} else {
+					    $this->wpssc_update_submission_status( $form_id, $current_id, $start_time, 'failed' );
+					}
+
+			    } 
+
+			}else{
+				if ($db_enabled === 'yes' && !empty($current_id)) {
+			        $this->wpssc_update_submission_status($form_id,$current_id, $start_time, 'skipped');
+			    }	
 			}
-			
+		}catch ( Exception $e ) {
+			if ($db_enabled === 'yes' && !empty($current_id)) {
+				$this->wpssc_update_submission_status( $form_id, $current_id, $start_time, 'failed' );
+		    }
+	    }
+	}
+	public function wpssc_update_submission_status( $form_id, $data_id, $start_time, $status ) {
 
-			$values      = array( $data );
-			$requestbody = self::$instance_api->valuerangeobject( $values );
-			$params      = array(
-				'valueInputOption' => 'USER_ENTERED',
-			);
-			$param       = self::$instance_api->setparamater( $form_data[0]['spreadsheetname'], $form_data[0]['sheetname'], $requestbody, $params );
+	    if ( empty( $data_id ) ) {
+	        return;
+	    }
 
-			$response = self::$instance_api->appendentry( $param );
+	    global $wpdb;
 
-		}
+	    $table_name = $wpdb->prefix . 'wpssc_form_entry';
+
+	    // Calculate time in ms
+	    $submission_speed_ms = round( ( microtime(true) - $start_time ) * 1000, 2 );
+
+	    // Save status
+	    $wpdb->insert(
+	        $table_name,
+	        array(
+	            'cf7_id'  => $form_id,
+	            'data_id' => $data_id,
+	            'name'    => '_is_status',
+	            'value'   => $status
+	        ),
+	        array('%d','%d','%s','%s')
+	    );
+
+	    // Save Google submission speed
+	    $wpdb->insert(
+	        $table_name,
+	        array(
+	            'cf7_id'  => $form_id,
+	            'data_id' => $data_id,
+	            'name'    => '_google_submission_speed_ms',
+	            'value'   => $submission_speed_ms
+	        ),
+	        array('%d','%d','%s','%s')
+	    );
 	}
 
 	/**
@@ -588,11 +1000,15 @@ class WPSSLC_Service {
 						}
 					}
 				} else {
-					echo '<strong class="err-msg">' . esc_html__( 'Please genearate authentication code from', 'wpssc' ) . '</strong>';
-					?>
-					<?php echo esc_html__( 'Google API Settings', 'wpssc' ); ?><strong>
+					echo '<div class="gs-fields wpssc-gs-fields vertical-tabs">
+					<div class="generalSetting-section">
+						<p class="wpssc-save-settings-message">';
+					echo '<strong class="err-msg">' . esc_html__( 'Please genearate authentication code from', 'wpssc' ) . '</strong>'; ?> <?php echo esc_html__( 'Google API Settings', 'wpssc' ); ?><strong>
 						<a href='<?php echo esc_url( 'admin.php?page=wpsyncsheets-contact-form-7' ); ?>'> <?php echo esc_html__( 'Click here', 'wpssc' ); ?></a></strong>
 					<?php
+					echo '</p>
+						</div>
+					</div>';
 					return;
 				}
 				if ( ! empty( $wpsslc_error ) ) {
@@ -625,6 +1041,8 @@ class WPSSLC_Service {
 						$wpsslc_sheetname = '';
 					}
 				}
+
+				$db_enabled = get_post_meta($form_id, 'wpssc_enable_db_save', true);
 				?>
 				<form method="post" id="googlesetting">
 					<?php wp_nonce_field( 'save_sheet_settings', 'wpsslc_sheet_settings' );
@@ -774,20 +1192,37 @@ class WPSSLC_Service {
 												$post_data = isset( $_GET['post'] ) ? self::get_form_data( $_GET['post'] ) : array(); 
 												$form_fields    = self::single_array( $post_data );
 												$mapping_fields = get_post_meta( $form_id, 'field_mapping_settings', true );
-												if( empty($mapping_fields) || ! is_array($mapping_fields ) ){
-													$mapping_fields = array();
-												}
 												$active_headers = get_post_meta( $form_id, 'wpssc_active_headers' );
-												if( empty($active_headers) || ! is_array($active_headers ) ){
-													$active_headers = array();
-												}
 												$freeze       = get_post_meta( $form_id, 'freeze_header', true );
 												$new_headers  = array();
+
+												if( empty($active_headers) || !is_array($active_headers)){
+													$active_headers = array();
+												}
+												if ( ! isset( $active_headers[0] ) || ! is_array( $active_headers[0] ) ) {
+												    $active_headers[0] = array();
+												}
+												if(empty($mapping_fields) || !is_array($mapping_fields)){
+													$mapping_fields = array();
+												}
+												if ( 'yes' === (string) $db_enabled || empty($mapping_fields) ) {
+													array_unshift( $form_fields, 'entry-id' );
+													if ( ! array_key_exists( 'entry-id', $active_headers[0] ) ) {
+														$active_headers[0]['entry-id'] = '1';
+													}
+													if ( ! array_key_exists( 'entry-id', $mapping_fields ) ) {
+														$mapping_fields = array( 'entry-id' => 'Entry ID' ) + $mapping_fields;
+													}
+												}else{
+													if ( array_key_exists( 'entry-id', $active_headers[0] ) ) {
+														array_unshift( $form_fields, 'entry-id' );
+													}
+												}
 
 
 												if ( ! empty( $mapping_fields ) ) {
 													foreach ( $mapping_fields as $key => $value ) {
-														if ( in_array( $key, array('IP-address', 'page-URL', 'submission-date', 'submission-time' ), true ) ){
+														if ( in_array( $key, array('entry-id','IP-address', 'page-URL', 'submission-date', 'submission-time' ), true ) ){
 															continue;
 														}
 														if ( ! in_array( $key, $form_fields, true ) ) {
@@ -810,13 +1245,12 @@ class WPSSLC_Service {
 												array_push( $form_fields, 'submission-date' );
 												array_push( $form_fields, 'submission-time' );
 
-												if ( ! empty( $mapping_fields ) ) {
-													//self::check_mapping_fields( $mapping_fields );
-													if ( $active_headers ) {
-													//	self::check_active_headers( $active_headers );
-													}
-																								
+												$class = array_key_exists( 'entry-id', $active_headers[0] ) 
+												    ? 'wpssc-ui-entryid-sortable' 
+												    : 'wpssc-ui-no-entryid-sortable';
 
+												if ( ! empty( $mapping_fields ) ) {
+												
 													$saved_fields = array_keys( $mapping_fields );
 
 													$newaddedfield       = array_values( array_diff( $form_fields, $saved_fields ) );
@@ -832,7 +1266,7 @@ class WPSSLC_Service {
 														
 													$total_mapping_fields = count( $mapping_fields );
 													echo '<input type="hidden" name=wpsslc_total_mapping_fields value="' . esc_html( $total_mapping_fields ) . '">';
-													echo '<ul class="sheet-headers ui-sortable wpsslc-ui-sortable" id="sortable">';
+													echo '<ul class="sheet-headers ui-sortable wpsslc-ui-sortable ' . $class . '" id="sortable">';
 
 
 													foreach ( $mapping_fields as $shorcode => $header_title ) {
@@ -851,21 +1285,26 @@ class WPSSLC_Service {
 															<span class="orderSheet-left">
 																<span class="contacttextfield">
 																	<?php echo esc_html( $header_title ); ?>
-																</span>						
+																</span>
+																<?php if( 'entry-id' !== $shorcode){ ?>						
 																<span class="ui-icon ui-icon-pencil wpss-tooltio-link disabled-pro-version">
 																	<span class="pencil-icon">
 																		<span class="edit-pencil-icon"></span>
 																	</span>
 																	<span class="tooltip-text edit-tooltip">Upgrade To Pro</span>
 																</span>
+																<?php } ?>
 															</span>
 															<span class="orderSheet-right">
-																<input type="checkbox" class="wpsslc_active" id="c_<?php echo esc_attr( $j ); ?>" name="active_header_value_<?php echo esc_attr( $j ); ?>" value="1" <?php echo esc_attr( $is_active ); ?> >
+																<input type="checkbox" class="<?php if( 'entry-id' !== $shorcode){ echo 'wpsslc_active'; } ?>" id="c_<?php echo esc_attr( $j ); ?>" name="active_header_value_<?php echo esc_attr( $j ); ?>" value="1" <?php echo esc_attr( $is_active ); ?> >
+																<?php if( 'entry-id' !== $shorcode){ ?>
 																<span class="checkbox-switch-new"></span>
+																
 																<span class="ui-icon ui-icon-caret-2-n-s wpss-tooltio-link disabled-pro-version">
 																	<span class="drag-drop-icon"></span>
 																	<span class="tooltip-text">Upgrade To Pro</span>
 																</span>
+																<?php } ?>
 																<input type="hidden" class="header_shortcode" name="header_shortcode_<?php echo esc_attr( $j ); ?>" value="<?php echo esc_attr( $shorcode ); ?>"/>
 																<input type="hidden" class="header_value" name="header_value_<?php echo esc_attr( $j ); ?>" value="<?php echo esc_attr( $header_title ); ?>"/>
 															</span>
@@ -880,7 +1319,7 @@ class WPSSLC_Service {
 												} ?> 
 												</ul>
 												<?php } else { ?>
-												<ul class="sheet-headers ui-sortable wpsslc-ui-sortable" id="sortable">
+												<ul class="sheet-headers ui-sortable wpsslc-ui-sortable <?php echo $class; ?>" id="sortable">
 													<?php
 													$is_active         = 'checked';
 													$form_fields_count = count( $form_fields );
@@ -921,6 +1360,23 @@ class WPSSLC_Service {
 												}
 												?>
 										</div>
+									</div>
+								</div>
+								<div class="generalSetting-section">
+									<div class="generalSetting-left">
+										<h4><?php echo esc_html__( 'Save to DB', 'wpssc' ); ?></h4>
+										<p><?php echo esc_html__( 'Enable this option to store form entries in the database. Once enabled, each submission will be saved securely and can be synchronized or accessed later as needed.', 'wpssc' ); ?></p>
+									</div>
+									<div class="generalSetting-right">
+										<label for="wpssc_enable_db_save">
+											<input name="wpssc_enable_db_save" id="wpssc_enable_db_save" type="checkbox" class="" value="yes" 
+											<?php
+											if ( 'yes' === (string) $db_enabled ) {
+												echo 'checked=checked';
+											}
+											?>
+											><span class="checkbox-switch"></span>
+										</label>
 									</div>
 								</div>
 											
@@ -1123,6 +1579,9 @@ class WPSSLC_Service {
 	 * @param array $mapping_fields .
 	 */
 	public function check_mapping_fields( $mapping_fields ) {
+		if(!is_array($mapping_fields)){
+			$mapping_fields = array();
+		}
 		if ( $mapping_fields && is_array( $mapping_fields ) ) {
 			if ( ! array_key_exists( 'IP-address', $mapping_fields ) ) {
 				$mapping_fields['IP-address'] = 'IP Address';
@@ -1136,6 +1595,9 @@ class WPSSLC_Service {
 			if ( ! array_key_exists( 'submission-time', $mapping_fields ) ) {
 				$mapping_fields['submission-time'] = 'Submission Time';
 			}
+			if ( ! array_key_exists( 'entry-id', $mapping_fields ) ) {
+				$mapping_fields['entry-id'] = 'Entry ID';
+			}
 		}
 	}
 
@@ -1145,6 +1607,12 @@ class WPSSLC_Service {
 	 * @param array $active_headers .
 	 */
 	public function check_active_headers( $active_headers ) {
+		if(!is_array($active_headers)){
+			$active_headers = array();
+		}
+		if ( ! isset( $active_headers[0] ) || ! is_array( $active_headers[0] ) ) {
+		    $active_headers[0] = array();
+		}
 		if ( $active_headers && is_array( $active_headers ) ) {
 			if ( ! array_key_exists( 'IP-address', $active_headers[0] ) ) {
 				$active_headers[0]['IP-address'] = '1';
@@ -1157,6 +1625,9 @@ class WPSSLC_Service {
 			}
 			if ( ! array_key_exists( 'submission-time', $active_headers[0] ) ) {
 				$active_headers[0]['submission-time'] = '1';
+			}
+			if ( ! array_key_exists( 'entry-id', $active_headers[0] ) ) {
+				$active_headers[0]['entry-id'] = '1';
 			}
 		}
 	}
