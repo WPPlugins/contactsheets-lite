@@ -1,222 +1,384 @@
-# Copyright (C) 2024 Creative Werk Designs
-# This file is distributed under the same license as the WPSyncSheets Lite For Contact Form 7 plugin.
+# Copyright (C) 2026 Creative Werk Designs
+# This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPSyncSheets Lite For Contact Form 7 1.5.1\n"
+"Project-Id-Version: WPSyncSheets Lite For Contact Form 7 1.7.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/contactsheets-lite\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2024-08-10T08:06:37+02:00\n"
+"POT-Creation-Date: 2026-03-17T12:47:44+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.5.0\n"
-"X-Domain: wpssc\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: contactsheets-lite\n"
 
 #. Plugin Name of the plugin
+#: wpsyncsheets-lite-contact-form-7.php
 msgid "WPSyncSheets Lite For Contact Form 7"
 msgstr ""
 
 #. Plugin URI of the plugin
+#: wpsyncsheets-lite-contact-form-7.php
 msgid "https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/"
 msgstr ""
 
 #. Description of the plugin
+#: wpsyncsheets-lite-contact-form-7.php
 msgid "Send your Contact Form 7 data to your Google Sheets spreadsheet."
 msgstr ""
 
 #. Author of the plugin
+#: wpsyncsheets-lite-contact-form-7.php
 msgid "Creative Werk Designs"
 msgstr ""
 
 #. Author URI of the plugin
-msgid "http://www.creativewerkdesigns.com/"
+#: wpsyncsheets-lite-contact-form-7.php
+msgid "https://www.creativewerkdesigns.com/"
 msgstr ""
 
-#: includes/class-wpsslc-google-api-functions.php:313
+#: feedback/class-wpsslc-usersfeedback.php:78
+msgid "Header Logo"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:79
+msgid "Quick Feedback"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:94
+msgid "If you have a moment, please share why you are deactivating this plugin."
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:125
+msgid "I consent to WPSyncSheets plugins collecting all the information I submit through this form and using it to respond to my inquiry."
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:127
+msgid "We value your feedback and do not collect personal data."
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:127
+msgid "Privacy Policy"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:132
+msgid "Submit and Deactivate"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:133
+msgid "Skip and Deactivate"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:184
+msgid "The plugin didn't work as expected"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:185
+msgid "What did you expect?"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:188
+msgid "I found a better plugin"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:189
+msgid "Please share which plugin"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:192
+msgid "The plugin is not working"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:193
+msgid "Please share your issue. So we can fix that for other users."
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:196
+msgid "It's a temporary deactivation"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:200
+msgid "Other"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:201
+msgid "Please share the reason"
+msgstr ""
+
+#: includes/class-wpsslc-google-api-functions.php:333
 msgid "Create New"
 msgstr ""
 
-#: includes/class-wpsslc-google-api-functions.php:318
+#: includes/class-wpsslc-google-api-functions.php:338
 msgid "Create New Spreadsheet"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:97
+#: includes/class-wpsslc-notification.php:153
+msgid "Leave A Review?"
+msgstr ""
+
+#: includes/class-wpsslc-notification.php:154
+msgid "We hope you've enjoyed using Inline WPSyncSheets Lite For Contact Form 7! Would you consider leaving us a review on WordPress.org?"
+msgstr ""
+
+#: includes/class-wpsslc-notification.php:156
+msgid "Sure! I'd love to!"
+msgstr ""
+
+#: includes/class-wpsslc-notification.php:157
+msgid "I've already left a review"
+msgstr ""
+
+#: includes/class-wpsslc-notification.php:158
+msgid "Maybe Later"
+msgstr ""
+
+#: includes/class-wpsslc-notification.php:159
+msgid "Never show again"
+msgstr ""
+
+#: includes/class-wpsslc-notification.php:277
+msgid "New Feature: Save Contact Form 7 submissions directly to your WordPress database."
+msgstr ""
+
+#: includes/class-wpsslc-notification.php:278
+msgid "Enable it from the Save to DB tab and start managing entries from your dashboard."
+msgstr ""
+
+#: includes/class-wpsslc-notification.php:284
+msgid "Dismiss"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:117
 msgid "WPSyncSheets Lite"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:182
+#: includes/class-wpsslc-plugin-settings.php:682
 msgid "View Documentation"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:368
-#: includes/class-wpsslc-service.php:497
+#: includes/class-wpsslc-plugin-settings.php:1281
+#: includes/class-wpsslc-service.php:1025
+#: includes/class-wpsslc-service.php:1780
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1290
+#: includes/class-wpsslc-service.php:1060
 msgid "Google API Settings"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:369
+#: includes/class-wpsslc-plugin-settings.php:1291
 msgid "Google APIs allow you to embed Google Services in your online site. To connect Google Drive and Google Sheets with your WordPress website, you need to generate dedicated API keys. To begin the process, kindly log in to your Gmail Account and follow the link to initiate the setup "
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:369
+#: includes/class-wpsslc-plugin-settings.php:1291
 msgid "click here"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:380
+#: includes/class-wpsslc-plugin-settings.php:1302
 msgid "Client ID"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:392
+#: includes/class-wpsslc-plugin-settings.php:1314
 msgid "Client Secret Key"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:408
+#: includes/class-wpsslc-plugin-settings.php:1330
 msgid "Client Token"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:415
+#: includes/class-wpsslc-plugin-settings.php:1337
 msgid "Click here to generate an Authentication Token"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:465
+#: includes/class-wpsslc-plugin-settings.php:1393
 msgid "Authorized Domain : "
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:476
+#: includes/class-wpsslc-plugin-settings.php:1404
 msgid "Authorised redirect URIs : "
 msgstr ""
 
-#: includes/class-wpsslc-service.php:87
+#: includes/class-wpsslc-service.php:278
 msgid "WPSyncSheets Lite Settings"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:104
-#: includes/class-wpsslc-service.php:987
-msgid "Sorry, your nonce did not verify."
-msgstr ""
-
-#: includes/class-wpsslc-service.php:458
+#: includes/class-wpsslc-service.php:1011
 msgid "Edit Sheet Headers"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:459
+#: includes/class-wpsslc-service.php:1012
 msgid "Sorting Sheet Headers"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:460
+#: includes/class-wpsslc-service.php:1013
 msgid "User Agent & Submission Time Sheet Headers"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:461
+#: includes/class-wpsslc-service.php:1014
 msgid "Special Mail Tags Options"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:462
+#: includes/class-wpsslc-service.php:1015
 msgid "6+ Third Party Plugins Compatibility"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:466
+#: includes/class-wpsslc-service.php:1019
 msgid "Upgrade To Pro"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:486
+#: includes/class-wpsslc-service.php:1046
 msgid "Error: Invalid Token - "
 msgstr ""
 
-#: includes/class-wpsslc-service.php:486
+#: includes/class-wpsslc-service.php:1046
 msgid "Click here</a> to check more information."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:495
+#: includes/class-wpsslc-service.php:1060
 msgid "Please genearate authentication code from"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:498
+#: includes/class-wpsslc-service.php:1061
 msgid "Click here"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:536
-msgid "WPSyncSheets Lite For Contact Form 7 Settings"
+#: includes/class-wpsslc-service.php:1114
+msgid "WPSyncSheets Settings"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:538
-msgid "All Settings"
+#: includes/class-wpsslc-service.php:1116
+msgid "Enable this option to automatically create customized spreadsheets and sheets for efficient entry management & seamless functionality."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:552
-msgid "Select Google Spreadsheet"
+#: includes/class-wpsslc-service.php:1136
+msgid "Google Spreadsheet Settings"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:571
-msgid "View Spreadsheet"
+#: includes/class-wpsslc-service.php:1137
+msgid "Upon assigning a Google Spreadsheet, it will automatically generate the sheet, populated with specified sheet headers. Additionally, whenever form is submitted, WPSyncSheets add new rows dynamically to keep everything up to date."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:572
-msgid "Download Spreadsheet"
-msgstr ""
-
-#: includes/class-wpsslc-service.php:580
-msgid "Select Sheet Name"
-msgstr ""
-
-#: includes/class-wpsslc-service.php:585
+#: includes/class-wpsslc-service.php:1203
 msgid "Select Sheet"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:604
-msgid "Enter Spreadsheet name"
+#: includes/class-wpsslc-service.php:1220
+msgid "Create New Sheet"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:608
+#: includes/class-wpsslc-service.php:1225
+msgid "Enter Spreadsheet Name"
+msgstr ""
+
+#: includes/class-wpsslc-service.php:1228
 msgid "Enter Sheet name"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:615
+#: includes/class-wpsslc-service.php:1240
 msgid "Sheet Headers"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:682
-#: includes/class-wpsslc-service.php:704
-msgid "Map Field : "
+#: includes/class-wpsslc-service.php:1241
+msgid "Any disabled sheet headers will be automatically removed from the current spreadsheet. Re-enable the desired headers, save the settings, and your spreadsheet will be updated with the latest headers."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:713
+#: includes/class-wpsslc-service.php:1245
 msgid "Select All"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:714
+#: includes/class-wpsslc-service.php:1246
 msgid "Select None"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:716
+#: includes/class-wpsslc-service.php:1379
+#: includes/class-wpsslc-service.php:1420
+msgid "Map Field : "
+msgstr ""
+
+#: includes/class-wpsslc-service.php:1435
+msgid "Save to DB"
+msgstr ""
+
+#: includes/class-wpsslc-service.php:1436
+msgid "Enable this option to store form entries in the database. Once enabled, each submission will be saved securely and can be synchronized or accessed later as needed."
+msgstr ""
+
+#: includes/class-wpsslc-service.php:1454
 msgid "Freeze Header"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:727
-msgid "Submission Date"
+#: includes/class-wpsslc-service.php:1456
+msgid "By enabling this feature, the first row containing the header (or title) information will remain fixed at the top of the sheet even while scrolling down, providing easy access to essential details."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:739
-msgid "Clear Spreadsheet"
+#: includes/class-wpsslc-service.php:1474
+msgid "Row Input Format Option"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:741
-msgid "Click to Clear"
+#: includes/class-wpsslc-service.php:1478
+msgid "This option allows you to specify how the input data should be interpreted. For further information, refer to the provided Link for more details, "
 msgstr ""
 
-#: includes/class-wpsslc-service.php:755
+#: includes/class-wpsslc-service.php:1490
 msgid "Please save your newly created form for WPSyncSheets Lite For Contact Form 7 settings."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:767
+#: includes/class-wpsslc-service.php:1509
 msgid "Select Google Spreeadsheet List"
+msgstr ""
+
+#: includes/class-wpsslc-service.php:1784
+msgid "Sorry, your nonce did not verifyy."
+msgstr ""
+
+#: includes/class-wpsslc-service.php:1813
+msgid "Sorry, your nonce did not verify."
 msgstr ""
 
 #: includes/class-wpsslc-utility.php:70
 msgid "There's something wrong with your code..."
 msgstr ""
 
-#: wpsyncsheets-lite-contact-form-7.php:53
+#: includes/entry/class-wpsslc-cf7-entries-table.php:40
+msgid "Entry ID"
+msgstr ""
+
+#: includes/entry/class-wpsslc-cf7-entries-table.php:78
+msgid "Submitted On"
+msgstr ""
+
+#: includes/entry/class-wpsslc-cf7-entries-table.php:97
+msgid "Delete"
+msgstr ""
+
+#: includes/entry/class-wpsslc-forms-page.php:28
+msgid "Form Entries"
+msgstr ""
+
+#: includes/entry/class-wpsslc-forms-page.php:29
+msgid "View and manage all submissions for the selected Contact Form 7 form. Filter, search, and export entries in CSV or Excel format with ease."
+msgstr ""
+
+#: includes/entry/class-wpsslc-forms-page.php:35
+msgid "Entry Details"
+msgstr ""
+
+#: includes/entry/class-wpsslc-forms-page.php:36
+msgid "View complete submission data including form fields and tracking information. Access metadata like IP address, user agent, and submission time."
+msgstr ""
+
+#: includes/entry/class-wpsslc-forms-page.php:40
+msgid "Contact Form 7 Database Settings"
+msgstr ""
+
+#: includes/entry/class-wpsslc-forms-page.php:41
+msgid "Automatically store all Contact Form 7 entries securely inside your WordPress database & Google Spreadsheets. View, manage, and access submissions anytime directly from your dashboard."
+msgstr ""
+
+#: wpsyncsheets-lite-contact-form-7.php:107
 msgid "Settings"
 msgstr ""

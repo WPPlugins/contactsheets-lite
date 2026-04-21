@@ -450,14 +450,16 @@ jQuery( document ).ready(
 	        var paged   	  = urlParams.get('paged');
 	        var s   = urlParams.get('s');
 
-			if ( (view === "entries" && form_id !== null) || (view === "forms" || view === "entry" ) || (page === "wpsyncsheets-contact-form-7" && paged !== null) ) {
+	        var tab   = urlParams.get('tab');
+		       
+			if ( (view === "entries" && form_id !== null) || (view === "forms" || view === "entry" ) || (page === "wpsyncsheets-for-contact-form-7" && paged !== null) ) {
 
 	            wpsslcNavTab(event, "wpssc-nav-forms");
 	            $(".wpssc-nav-forms").addClass("active");
 
-	        }else if(client_id == "" && 1 !== parseInt( tokenError )) {
+	        }else if(client_id == "" || tab === 'wpsslc-nav-dashboard') {
 				$( ".wpsslc-nav-dashboard" ).addClass( "active" );
-		    } else if (client_token == "" || 1 === parseInt( tokenError )) {
+		    } else if (client_token == "" || 1 === parseInt( tokenError ) || tab === 'wpsslc-nav-googleapi') {
 				wpsslcNavTab( event, "wpsslc-nav-googleapi" );
 				$( ".wpsslc-nav-googleapi" ).addClass( "active" );
 			}else {
@@ -907,8 +909,7 @@ function wpsslcNavTabLetsBegin(evt, tabName) {
 	var tablength = tabLinks.length;
 	for (i = 0; i < tablength; i++) {
 		tabLinks[i].className = tabLinks[i].className.replace( " active", "" );
-		if(tabLinks[i].className == 'navtablinks wpsslc-nav-googleapi')
-		{
+		if (tabLinks[i].classList.contains( 'wpsslc-nav-googleapi' )) {
 			tabLinks[i].className += " active";
 		}
 	}

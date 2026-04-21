@@ -1,19 +1,25 @@
 <?php
-	/**
-	 * Main ContactsheetsLite namespace.
-	 *
-	 * @since 1.0.0
-	 * @package contactsheets-lite
-	 */
+/**
+ * Main ContactsheetsLite namespace.
+ *
+ * @since 1.0.0
+ * @package contactsheets-lite
+ */
+
 
 namespace ContactsheetsLite {
+
+	if (!defined('ABSPATH')) {
+		exit; // Exit if accessed directly
+	}
 	/**
 	 * Main ContactsheetsLite class.
 	 *
 	 * @since 1.0.0
 	 * @package contactsheets-lite
 	 */
-	final class ContactsheetsLite {
+	final class ContactsheetsLite
+	{
 		/**
 		 * One is the loneliest number that you'll ever do.
 		 *
@@ -40,12 +46,13 @@ namespace ContactsheetsLite {
 		 *
 		 * @return ContactsheetsLite
 		 */
-		public static function instance() {
-			if ( null === self::$instance || ! self::$instance instanceof self ) {
+		public static function instance()
+		{
+			if (null === self::$instance || !self::$instance instanceof self) {
 				self::$instance = new self();
 				self::$instance->constants();
 				self::$instance->includes();
-				add_action( 'init', array( self::$instance, 'load_textdomain' ), 10 );
+				add_action('init', array(self::$instance, 'load_textdomain'), 10);
 			}
 			return self::$instance;
 		}
@@ -55,7 +62,8 @@ namespace ContactsheetsLite {
 		 *
 		 * @since 1.0.0
 		 */
-		private function constants() {
+		private function constants()
+		{
 			$this->version = WPSSLC_VERSION;
 		}
 		/**
@@ -63,29 +71,32 @@ namespace ContactsheetsLite {
 		 *
 		 * @since 1.0.0
 		 */
-		public function load_textdomain() {
+		public function load_textdomain()
+		{
 			// If the user is logged in, unset the current text-domains before loading our text domain.
 			// This feels hacky, but this way a user's set language in their profile will be used,
 			// rather than the site-specific language.
-			if ( is_user_logged_in() ) {
-				unload_textdomain( 'wpssc' );
+			if (is_user_logged_in()) {
+				unload_textdomain('wpssc');
 			}
-			load_plugin_textdomain( 'wpssc', false, WPSSLC_DIRECTORY . '/languages/' );
+			// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
+			load_plugin_textdomain('wpssc', false, WPSSLC_DIRECTORY . '/languages/');
 		}
 		/**
 		 * Include files.
 		 *
 		 * @since 1.0.0
 		 */
-		private function includes() {
+		private function includes()
+		{
 			// Global Includes.
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-google-api.php';
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-utility.php';
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-google-api-functions.php';
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-service.php';
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-plugin-settings.php';
-            require_once WPSSLC_PATH . '/includes/class-wpsslc-notifications.php';
-			require_once WPSSLC_PATH . '/feedback/users-feedback.php';
+			require_once WPSSLC_PATH . '/includes/class-wpsslc-notification.php';
+			require_once WPSSLC_PATH . '/feedback/class-wpsslc-usersfeedback.php';
 		}
 	}
 }
@@ -98,8 +109,9 @@ namespace {
 	 *
 	 * @return WPSSLC\wpsslc
 	 */
-	function wpsslc() {
+	function wpsslc()
+	{
 		return ContactsheetsLite\ContactsheetsLite::instance();
 	}
-	class_alias( 'ContactsheetsLite\ContactsheetsLite', 'ContactsheetsLite' );
+	class_alias('ContactsheetsLite\ContactsheetsLite', 'ContactsheetsLite');
 }

@@ -3,9 +3,9 @@
 Contributors: creativewerkdesigns, arpitgshah
 Tags: cf7, contact form 7, google sheets, cf7 database, cfdb7
 Requires at least: 5.3
-Tested up to: 6.9.1
+Tested up to: 6.9.4
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Contact Form 7 tested up to: 6.1.5
@@ -47,7 +47,7 @@ WPSyncSheets For Contact Form 7 includes a clean dashboard inside WordPress admi
 
 You can check out the **[user guide](https://docs.wpsyncsheets.com/wpssc-setup-guide/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)** to easily setup the plugin or watch the below video on **[How to Export Contact Form 7 Entries](https://www.wpsyncsheets.com/contact-form-7-to-google-sheets/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)**
 
-https://youtu.be/5XnB13DFqTA?si=s0DGbLF4hrcDXwqI
+https://www.youtube.com/watch?v=DLkh2J6lbqE
 
 ###Related Import-Export Google Sheets Plugins###
 
@@ -136,6 +136,10 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 8. Contact Form 7 entry detail view
 
 == Changelog ==
+
+= 1.7.1 - Tuesday, 18th March 2026 =
+* Changed: Updated plugin text domain from wpssc to contactsheets-lite to match the plugin slug.
+* Changed: Regenerated translation template (.pot) file.
 
 = 1.7.0 =
 

@@ -230,7 +230,7 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 		$client->addScope( \Google_Service_Sheets::SPREADSHEETS );
 		$client->setClientId( $clientid );
 		$client->setClientSecret( $clientsecert );
-		$client->setRedirectUri( esc_html( admin_url( 'admin.php?page=wpsyncsheets-contact-form-7' ) ) );
+		$client->setRedirectUri( esc_html( admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7' ) ) );
 		$client->setAccessType( 'offline' );
 		$client->setPrompt('consent');
 		// Load previously authorized credentials from a database.
@@ -330,12 +330,12 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 		);
 		$results    = self::$instance_drive->files->listFiles( $opt_params );
 		if ( count( $results->getFiles() ) === 0 ) {
-			$sheetarray['new'] = __( 'Create New', 'wpssc' );
+			$sheetarray['new'] = __( 'Create New', 'contactsheets-lite' );
 		} else {
 			foreach ( $results->getFiles() as $file ) {
 				$sheetarray[ $file->getId() ] = $file->getName();
 			}
-			$sheetarray['new'] = __( 'Create New Spreadsheet', 'wpssc' );
+			$sheetarray['new'] = __( 'Create New Spreadsheet', 'contactsheets-lite' );
 		}
 		return $sheetarray;
 	}
@@ -390,36 +390,36 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 	            return array();
 	        }
 
-	        $googleSheets = $response_object->getSheets();
+	        $google_sheets = $response_object->getSheets();
 
-	        if ( empty($googleSheets) || !is_array($googleSheets) ) {
+	        if ( empty($google_sheets) || !is_array($google_sheets) ) {
 	            return array();
 	        }
 
-	        foreach ( $googleSheets as $sheetObj ) {
+	        foreach ( $google_sheets as $sheet_obj ) {
 
 	            // Ensure valid Google Sheet object
-	            if ( !is_object($sheetObj) || !method_exists($sheetObj, 'getProperties') ) {
+	            if ( !is_object($sheet_obj) || !method_exists($sheet_obj, 'getProperties') ) {
 	                continue;
 	            }
 
-	            $properties = $sheetObj->getProperties();
+	            $properties = $sheet_obj->getProperties();
 
 	            if ( !is_object($properties) ) {
 	                continue;
 	            }
 
 	            $title   = method_exists($properties, 'getTitle') ? $properties->getTitle() : null;
-	            $sheetId = method_exists($properties, 'getSheetId') ? $properties->getSheetId() : null;
+	            $sheet_id = method_exists($properties, 'getSheetId') ? $properties->getSheetId() : null;
 
-	            if ( !empty($title) && $sheetId !== null ) {
-	                $sheets[(string)$title] = $sheetId;
+	            if ( !empty($title) && null !== $sheet_id ) {
+	                $sheets[(string)$title] = $sheet_id;
 	            }
 	        }
 
 	    } catch (Throwable $e) {
 	        // Prevent WordPress fatal error
-	        error_log('WPSyncSheets get_sheet_list error: '.$e->getMessage());
+	        error_log('WPSyncSheets get_sheet_list error: '.$e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 	        return array();
 	    }
 

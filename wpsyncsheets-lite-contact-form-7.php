@@ -3,23 +3,28 @@
  * Plugin Name: WPSyncSheets Lite For Contact Form 7
  * Plugin URI: https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/
  * Description: Send your Contact Form 7 data to your Google Sheets spreadsheet.
- * Version: 1.7.0
+ * Version: 1.7.1
  * Author: Creative Werk Designs
  * Author URI: https://www.creativewerkdesigns.com/
- * Text Domain: wpssc
+ * Text Domain: contactsheets-lite
  * Domain Path: /languages
+ * License: GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
  * @package     contactsheets-lite
  * @author      Creative Werk Designs
  * @Category    Plugin
  * @copyright   Copyright (c) 2025 Creative Werk Designs
  */
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Exit if accessed directly
+}
 if ( ! function_exists( 'is_plugin_active' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/plugin.php';
 }
 if ( ! get_option( 'active_wpsyncsheets_contactform7' ) && ! is_plugin_active( 'wpsyncsheets-for-contact-form-7/wpsyncsheets-for-contact-form-7.php' )) {
 	// Plugin version.
-	define( 'WPSSLC_VERSION', '1.7.0' );
+	define( 'WPSSLC_VERSION', '1.7.1' );
 	define( 'WPSSLC_DB_VERSION', '1.0' );
 	define( 'WPSSLC_PLUGIN_ITEM_ID', '1390' );
 	define( 'WPSSLC_DIR', plugin_dir_path( __FILE__ ) );
@@ -99,7 +104,7 @@ if ( ! get_option( 'active_wpsyncsheets_contactform7' ) && ! is_plugin_active( '
 		 */
 		function wpsslc_add_action_links( $links ) {
 			$mylinks = array(
-				'<a href="' . esc_url( admin_url( 'admin.php?page=wpsyncsheets-contact-form-7' ) ) . '">' . esc_html__( 'Settings', 'wpssc' ) . '</a>',
+				'<a href="' . esc_url( admin_url( 'admin.php?page=wpsyncsheets-contact-form-7' ) ) . '">' . esc_html__( 'Settings', 'contactsheets-lite' ) . '</a>',
 				'<a style="font-weight:bold; color: #0040ff;" target="_blank" href="' . WPSSLC_PRO_VERSION_BUY_URL . '">Upgrade to Pro</a>',
 			);
 			return array_merge( $links,$mylinks);

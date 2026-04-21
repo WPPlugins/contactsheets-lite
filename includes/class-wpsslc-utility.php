@@ -67,7 +67,7 @@ class WPSSLC_Utility {
 				$admin_notice = '<div id="message" class="update-nag">';
 				break;
 			default:
-				$message      = __( 'There\'s something wrong with your code...', 'wpssc' );
+				$message      = __( 'There\'s something wrong with your code...', 'contactsheets-lite' );
 				$admin_notice = "<div id=\"message\" class=\"error\">\n";
 				break;
 		}
