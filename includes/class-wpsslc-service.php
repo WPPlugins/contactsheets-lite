@@ -37,7 +37,7 @@ class WPSSLC_Service
 	 *
 	 * @var $allowed_tags.
 	 */
-	private $allowed_tags = array('text', 'email', 'url', 'file', 'tel', 'number', 'range', 'date', 'textarea', 'select', 'checkbox', 'radio', 'acceptance', 'quiz');
+	private $allowed_tags = array('text', 'email', 'url', 'file', 'tel', 'number', 'range', 'date', 'textarea', 'select', 'checkbox', 'radio', 'acceptance', 'quiz', 'hidden' );
 	/**
 	 * Get an instance of this class.
 	 *
