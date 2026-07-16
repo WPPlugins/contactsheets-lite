@@ -95,16 +95,21 @@ class WPSSLC_UsersFeedback
 							<div id="<?php echo esc_attr($this->plugin_slug); ?>-deactivate-feedback-dialog-form-body">
 								<?php
 		$reason_key_arr = array('didnt_work_as_expected', 'found_a_better_plugin', 'couldnt_get_the_plugin_to_work');
+		$is_first = true;
 		foreach ($deactivate_reasons as $reason_key => $reason):
 ?>
 									<div class="<?php echo esc_attr($this->plugin_slug); ?>-deactivate-feedback-dialog-input-wrapper">
 										<input id="<?php echo esc_attr($this->plugin_slug . '-deactivate-feedback-' . $reason_key); ?>"
 											class="<?php echo esc_attr($this->plugin_slug); ?>-deactivate-feedback-dialog-input"
-											type="radio" name="reason_key" value="<?php echo esc_attr($reason_key); ?>" />
+											type="radio"
+											name="reason_key" 
+											value="<?php echo esc_attr($reason_key); ?>"
+											 <?php checked($is_first); ?>
+											  />
 										<label for="<?php echo esc_attr($this->plugin_slug . '-deactivate-feedback-' . $reason_key); ?>" class="<?php echo esc_attr($this->plugin_slug); ?>-deactivate-feedback-dialog-label"><?php echo esc_html($reason['title']); ?></label>
 										<?php if (!empty($reason['input_placeholder'])): ?>
 											<textarea class="<?php echo esc_attr($this->plugin_slug); ?>-feedback-text"
-												name="reason_<?php echo esc_attr($reason_key); ?>"
+												name="<?php echo esc_attr($this->plugin_slug); ?>_reason_<?php echo esc_attr($reason_key); ?>"
 												placeholder="<?php echo esc_attr($reason['input_placeholder']); ?>"></textarea>
 											<?php
 				if (in_array($reason_key, $reason_key_arr, true)) {
@@ -118,6 +123,7 @@ class WPSSLC_UsersFeedback
 			endif; ?>
 									</div>
 								<?php
+		                        $is_first = false;  
 		endforeach; ?>
 								<input class="<?php echo esc_attr($this->plugin_slug); ?>-GDPR-data-notice"
 									id="<?php echo esc_attr($this->plugin_slug); ?>-GDPR-data-notice"

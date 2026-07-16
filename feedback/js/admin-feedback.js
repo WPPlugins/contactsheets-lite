@@ -61,19 +61,20 @@
             let nonce = $("input[name='"+ plugin_slug +"-wpnonce']").val();
             let reason = $('.' + plugin_slug + '-deactivate-feedback-dialog-input:checked').val();
             let errormessage = '';
+			let custommessage = '';
             if(reason == undefined){
                 //errormessage = '<p class="">Please choose a reason to deactivate the plugin.</p>';
             }
             let message = '';            
 
-            if (reason != undefined && reason.length > 0 && $('textarea[name="reason_' + reason + '"]').length > 0) {
-                if ($('textarea.wpssc-feedback-text[name="reason_' + reason + '"]').val() == '') {
-                    //errormessage += '<p class="">Please provide some extra information!</p>';
-                } else {
-                    message = $('textarea.wpssc-feedback-text[name="reason_' + reason + '"]').val();
-                }
-            }
-
+            if (reason != undefined && reason.length > 0 && 'temporary_deactivation' != reason ) {
+				let message = $('textarea[name="'+ plugin_slug +'_reason_' + reason + '"]');
+				if ($.trim(message.val()) === '') {
+					errormessage += '<p class="">Please provide some extra information!</p>';
+				}
+				 custommessage = message.val();
+			}
+			
             if (! $('#' + plugin_slug + '-GDPR-data-notice').is(":checked") ){
                 errormessage += '<p class="">Please provide your consent to proceed.</p>';
             }
@@ -90,7 +91,7 @@
                     'action': plugin_slug + '_submit_deactivation_response',
                     '_wpnonce': nonce,
                     'reason': reason,
-                    'message': message,
+                    'message': custommessage,
                 },
                 beforeSend: function(data) {
                     $('#' + plugin_slug + '-plugin-submitNdeactivate').text('Deactivating...');

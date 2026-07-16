@@ -5,7 +5,7 @@ Tags: cf7, contact form 7, google sheets, cf7 database, cfdb7
 Requires at least: 5.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.7.3
+Stable tag: 1.7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Contact Form 7 tested up to: 6.1.5
@@ -136,6 +136,9 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 8. Contact Form 7 entry detail view
 
 == Changelog ==
+
+= 1.7.4 – Thursday, 16th July 2026
+* Improved: Code optimizations.
 
 = 1.7.3 - Tuesday, 23rd June 2026 =
 * Fix: Hidden field type (CF7 [hidden] tag) is now detected and listed in the Sheet header mapping panel.
