@@ -128,9 +128,9 @@ class WPSSLC_UsersFeedback
 								<input class="<?php echo esc_attr($this->plugin_slug); ?>-GDPR-data-notice"
 									id="<?php echo esc_attr($this->plugin_slug); ?>-GDPR-data-notice"
 									type="checkbox">
-								<label for="<?php echo esc_attr($this->plugin_slug); ?>-GDPR-data-notice"><?php echo esc_html__('I consent to WPSyncSheets plugins collecting all the information I submit through this form and using it to respond to my inquiry.', 'contactsheets-lite'); ?></label>
+								<label for="<?php echo esc_attr($this->plugin_slug); ?>-GDPR-data-notice"><?php echo esc_html__('I consent to WPSyncSheets collecting the information I submit through this form, along with my site URL and administrator email address, and using it to respond to my inquiry.', 'contactsheets-lite'); ?></label>
 								<div class="<?php echo esc_attr($this->plugin_slug); ?>-uninstall-feedback-privacy-policy">
-									<?php echo esc_html__('We value your feedback and do not collect personal data.', 'contactsheets-lite'); ?> <a href="<?php echo esc_url('https://www.wpsyncsheets.com/privacy-policy/'); ?>" target="_blank"><?php echo esc_html__('Privacy Policy', 'contactsheets-lite'); ?></a>
+									<?php echo esc_html__('Submitting this form sends your selected reason and comments to WPSyncSheets, together with this site\'s URL and administrator email address, so we can follow up. Nothing is sent if you skip the form.', 'contactsheets-lite'); ?> <a href="<?php echo esc_url('https://www.wpsyncsheets.com/privacy-policy/'); ?>" target="_blank"><?php echo esc_html__('Privacy Policy', 'contactsheets-lite'); ?></a>
 								</div>
 								<div class="<?php echo esc_attr($this->plugin_slug); ?>-required-field-messages"></div>
 							</div>
@@ -150,6 +150,14 @@ class WPSSLC_UsersFeedback
 	{
 		if (!isset($_POST['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'wpss_deactivate_feedback_nonce')) {
 			wp_send_json_error();
+		}
+		elseif (!current_user_can('activate_plugins')) {
+			wp_send_json_error(array('message' => esc_html__('Permission denied.', 'contactsheets-lite')));
+		}
+		// The consent checkbox is also enforced in the browser, but nothing leaves
+		// the site until it is confirmed here as well.
+		elseif (empty($_POST['consent'])) {
+			wp_send_json_error(array('message' => esc_html__('Consent is required before feedback can be sent.', 'contactsheets-lite')));
 		}
 		else {
 			$reason = isset($_POST['reason']) ? sanitize_text_field(wp_unslash($_POST['reason'])) : '';

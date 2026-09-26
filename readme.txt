@@ -3,9 +3,9 @@
 Contributors: creativewerkdesigns, arpitgshah
 Tags: cf7, contact form 7, google sheets, cf7 database, cfdb7
 Requires at least: 5.3
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.7.4
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Contact Form 7 tested up to: 6.1.5
@@ -24,6 +24,9 @@ If you are looking for **[Google Sheets and Database Addon for Contact Form 7](h
 
 * **[Contact Form 7 to Google Sheets Integration](https://www.wpsyncsheets.com/contact-form-7-to-google-sheets-integration/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)**
 Connect Contact Form 7 with **Google Sheets** and save form entries to database in real time. CF7 Google Sheets Connector is also create a new sheet or select an existing one, add new tabs automatically, and map which form fields to save. WPSyncSheets For Contact Form 7 acts as a secure connector and can store data like name, email, IP address, page URL, and submission date. Data is synced instantly using secure Google authentication, and no Google account or Drive data is stored by the plugin author.
+
+* **One-Click Google Sheets Connection & Setup Wizard**
+Connect Contact Form 7 to Google Sheets in one click, with no Google Cloud project, API keys, or Client ID setup required. A guided Setup Wizard walks you through connecting your account, choosing a spreadsheet, mapping your form fields, and running a test entry. Prefer to use your own Google API credentials? That option is still available.
 
 * **Save Form Submissions in Database**
 Database Addon for Contact Form 7 lets you save Contact Form 7 submissions to your WordPress database. It also stores all the form entries in a single optimized database table and Google Sheets. It has ability to displays the entry count for each form with search and filter options. Each contact form 7 submission has its own entry detail page to add notes, show submission date, shop page url and many more.
@@ -49,7 +52,7 @@ You can check out the **[user guide](https://docs.wpsyncsheets.com/wpssc-setup-g
 
 https://www.youtube.com/watch?v=DLkh2J6lbqE
 
-###Related Import-Export Google Sheets Plugins###
+### Related Import-Export Google Sheets Plugins ###
 
 **[WPSyncSheets](https://www.wpsyncsheets.com/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description)** connects WordPress and WooCommerce platforms with <strong>Google Sheets</strong>. Our mission is to help businesses automate data transfer, simplify operations, and reduce repetitive tasks through real-time, two-way data synchronization.
 
@@ -63,13 +66,58 @@ https://www.youtube.com/watch?v=DLkh2J6lbqE
 
 &#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-document-library-pro/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Document Library Pro</a>: Sync Document Library Pro documents with Google Sheets.
 
-&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-wpforms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For WPForms</a>: Map & Sync WPForms Entries to Google Sheets.
+&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-wpforms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For WPForms</a>: Map & Sync WPForms Entries to Google Sheets.
 
-&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-ninjaforms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Ninja Forms</a>: Automatically Sync Ninja Form Entries to Google Sheets.
+&#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-ninja-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Ninja Forms</a>: Automatically Sync Ninja Form Entries to Google Sheets.
 
 &#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-fluent-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Fluent Forms</a>: Sync Fluent Form Entries to Google Sheets in Real Time.
 
 &#128312; <a rel="nofollow" href="https://www.wpsyncsheets.com/wpsyncsheets-for-formidable-forms/?utm_source=wp-repo&utm_campaign=wpsyncsheets-for-contact-form-7&utm_medium=description">WPSyncSheets For Formidable Forms</a>: Automatically Map and Sync Formidable Form Entries to Google Sheets.
+
+== External services ==
+
+This plugin relies on the following third-party services. Nothing is sent to any of them until you connect the plugin or explicitly opt in.
+
+= Google Sheets and Google Drive =
+
+Connecting a Google account is what makes the plugin work: your Contact Form 7 entries are written to a spreadsheet in your own Google Drive.
+
+What is sent, and when:
+
+* When you connect your account, the plugin requests a single read of your Google account email address (via the Google OAuth userinfo endpoint) so it can show which account is connected.
+* When you pick a spreadsheet, the plugin reads the names and IDs of spreadsheets in your Drive, and the sheet/tab names inside the spreadsheet you select.
+* When a Contact Form 7 form is submitted, the mapped field values for that submission are written to your chosen spreadsheet. Only the fields you map are sent.
+
+The requested Google permissions are limited to Google Sheets access and read-only Google Drive metadata. This service is provided by Google.
+
+* Terms of service: https://policies.google.com/terms
+* Google APIs terms of service: https://developers.google.com/terms
+* Privacy policy: https://policies.google.com/privacy
+
+= WPSyncSheets connection service (api.wpsyncsheets.com) =
+
+Used only if you choose the **One-Click connection** option instead of entering your own Google API Client ID and Secret. In that mode a service operated by WPSyncSheets performs the Google OAuth handshake on your behalf, so you do not have to create your own Google Cloud project. If you connect using your own Client ID and Secret, this service is not contacted at all.
+
+What is sent, and when:
+
+* When you start a one-click connection: your site URL, home URL, plugin version, plugin identifier, and a randomly generated installation identifier.
+* When the connection completes: the installation identifier and the one-time authorisation code returned by Google.
+* When an access token expires and is renewed: the installation identifier and the refresh token.
+* When you disconnect the account: the installation identifier.
+
+Your form entries are never routed through this service; form data always goes directly from your site to Google.
+
+* Terms of service: https://www.wpsyncsheets.com/terms-and-conditions/
+* Privacy policy: https://www.wpsyncsheets.com/privacy-policy/
+
+= WPSyncSheets feedback service (feedback.wpsyncsheets.com) =
+
+Used only if you deactivate the plugin, fill in the optional feedback form, and tick the consent checkbox. Choosing "Skip and Deactivate", or deactivating without consenting, sends nothing.
+
+What is sent, and when: the deactivation reason you select, any comments you type, the plugin name, version and type, your site URL, and your site's administrator email address. This is sent once, at the moment you submit the form.
+
+* Terms of service: https://www.wpsyncsheets.com/terms-and-conditions/
+* Privacy policy: https://www.wpsyncsheets.com/privacy-policy/
 
 == Frequently Asked Questions ==
 
@@ -78,20 +126,19 @@ Yes, each form can be connected to a separate spreadsheet or sheet tab based on 
 
 = Why form data isn't sent to Google Spreadsheet or just spinning? =
 
-Sometimes it will take some time to add data into the google spreadsheet but if data never show up then, there are following ways to resolved this error:
+Adding data to the spreadsheet can take a few moments, but if entries never show up, try the following:
 
-1. Revoke token at WPSyncSheets Lite For Contact Form 7 Settings Page.
-2. Check the Google Sheets & Google Drive API must be Enable.
+1. Disconnect and reconnect your Google account from the plugin settings page.
+2. Make sure the selected spreadsheet and sheet tab still exist and have not been renamed or deleted.
+3. Avoid naming a sheet tab something that looks like a cell reference (for example "CF7" or "A1"), as Google Sheets can interpret those as a cell address.
+4. If you connected using your own Google API credentials, confirm that both the Google Sheets API and the Google Drive API are enabled in your Google Cloud project.
 
 = Can I reorder/add/edit the sheets header columns in Google Spreadsheets? =
 
-Save Contact Form 7 data to Google Sheet- [Pro Version](https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/)
+Renaming and reordering spreadsheet columns from the plugin settings is available in the [Pro version](https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/). In the free version you can choose which mapped fields are active, and the sheet headers are generated from that selection.
 
 = Is it possible to sync data only after a successful payment (PayPal/Stripe)? =
 Yes, the Pro version offers conditional syncing based on completed payment status.
-
-= How does the plugin track when the form was submitted? =
-You can enable the Submission Date & Time option to record when each form entry is submitted.
 
 = How does the plugin record the form submission date and time? =
 You can enable the Submission Date & Time option to automatically include the exact date and time with each entry in Google Sheets and the database.
@@ -111,7 +158,13 @@ Yes, you can export entries in CSV or Excel format with search and date filterin
 = Will my data be lost if Google Sheets sync fails? =
 No, even if Google Sheets sync fails, your form submissions are still safely stored in your WordPress database (if database saving is enabled).
 
-= Do I need coding knowledge to use this plugin? = 
+= Do I need to create a Google Cloud project or API keys? =
+No. The One-Click connection handles the Google authorisation for you, so no Google Cloud project, Client ID, or Client Secret is needed. If you would rather use your own Google API credentials, that option is still available on the settings page.
+
+= Can I run the Setup Wizard again later? =
+Yes. The Setup Wizard can be restarted at any time from the plugin settings page if you want to reconnect your account or reconfigure a form.
+
+= Do I need coding knowledge to use this plugin? =
 No, the plugin is user-friendly and designed for non-developers. All settings are managed via a simple interface.
 
 
@@ -137,16 +190,21 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 
 == Changelog ==
 
-= 1.7.4 – Thursday, 16th July 2026
+= 1.8.0 – Wednesday, 16th September 2026 =
+* Added: Interactive Setup Wizard for guided onboarding and initial setup.
+* Added: One-Click direct connection to Google Sheets.
+* Added: Streamlined form selection and configuration workflow.
+
+= 1.7.4 – Thursday, 16th July 2026 =
 * Improved: Code optimizations.
 
-= 1.7.3 - Tuesday, 23rd June 2026 =
+= 1.7.3 – Tuesday, 23rd June 2026 =
 * Fix: Hidden field type (CF7 [hidden] tag) is now detected and listed in the Sheet header mapping panel.
 
-= 1.7.2 - Saturday, 30th May 2026 =
+= 1.7.2 – Saturday, 30th May 2026 =
 * Tested with WordPress 7.0.
 
-= 1.7.1 - Tuesday, 18th March 2026 =
+= 1.7.1 – Tuesday, 18th March 2026 =
 * Changed: Updated plugin text domain from wpssc to contactsheets-lite to match the plugin slug.
 * Changed: Regenerated translation template (.pot) file.
 
@@ -280,3 +338,8 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 = 1.0 =
 
 * Initial Version
+
+== Upgrade Notice ==
+
+= 1.8.0 =
+Adds a guided Setup Wizard and One-Click Google Sheets connection, so no Google Cloud project or API keys are required. Existing connections and form mappings are preserved.

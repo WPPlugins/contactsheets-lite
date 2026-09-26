@@ -3,7 +3,9 @@
  * Plugin Name: WPSyncSheets Lite For Contact Form 7
  * Plugin URI: https://www.wpsyncsheets.com/wpsyncsheets-for-contact-form-7/
  * Description: Send your Contact Form 7 data to your Google Sheets spreadsheet.
- * Version: 1.7.4
+ * Version: 1.8.0
+ * Requires at least: 5.3
+ * Requires PHP: 7.4
  * Author: Creative Werk Designs
  * Author URI: https://www.creativewerkdesigns.com/
  * Text Domain: contactsheets-lite
@@ -24,7 +26,7 @@ if ( ! function_exists( 'is_plugin_active' ) ) {
 }
 if ( ! get_option( 'active_wpsyncsheets_contactform7' ) && ! is_plugin_active( 'wpsyncsheets-for-contact-form-7/wpsyncsheets-for-contact-form-7.php' )) {
 	// Plugin version.
-	define( 'WPSSLC_VERSION', '1.7.4' );
+	define( 'WPSSLC_VERSION', '1.8.0' );
 	define( 'WPSSLC_DB_VERSION', '1.0' );
 	define( 'WPSSLC_PLUGIN_ITEM_ID', '1390' );
 	define( 'WPSSLC_DIR', plugin_dir_path( __FILE__ ) );
@@ -94,6 +96,30 @@ if ( ! get_option( 'active_wpsyncsheets_contactform7' ) && ! is_plugin_active( '
 		register_activation_hook( __FILE__, 'wpsslc_add_custom_capability_to_specific_roles' );
 		add_action( 'init', 'wpsslc_add_custom_capability_to_specific_roles' );
 
+		/**
+		 * Set transient to trigger setup wizard redirect on activation for fresh installations only
+		 */
+		function wpsslc_setup_wizard_activation() {
+			wpsslc_add_custom_capability_to_specific_roles();
+			update_option( 'active_wpsslc', 1 );
+
+			if ( ! class_exists( 'WPSSLC_Setup_Wizard_State' ) ) {
+				require_once plugin_dir_path( __FILE__ ) . 'setup-wizard/class-wpsslc-setup-wizard-state.php';
+			}
+
+			// If existing user setup exists, mark wizard completed and do NOT redirect
+			if ( WPSSLC_Setup_Wizard_State::has_existing_setup() ) {
+				WPSSLC_Setup_Wizard_State::mark_completed();
+				delete_transient( 'wpsslc_setup_wizard_redirect' );
+				return;
+			}
+
+			// Fresh install: reset wizard and queue redirect
+			WPSSLC_Setup_Wizard_State::reset();
+			set_transient( 'wpsslc_setup_wizard_redirect', true, 60 );
+		}
+		register_activation_hook( __FILE__, 'wpsslc_setup_wizard_activation' );
+
 		// Add methods if Contact Form 7 is active.
 		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'wpsslc_add_action_links' );
 		/**
@@ -104,7 +130,7 @@ if ( ! get_option( 'active_wpsyncsheets_contactform7' ) && ! is_plugin_active( '
 		 */
 		function wpsslc_add_action_links( $links ) {
 			$mylinks = array(
-				'<a href="' . esc_url( admin_url( 'admin.php?page=wpsyncsheets-contact-form-7' ) ) . '">' . esc_html__( 'Settings', 'contactsheets-lite' ) . '</a>',
+				'<a href="' . esc_url( admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7' ) ) . '">' . esc_html__( 'Settings', 'contactsheets-lite' ) . '</a>',
 				'<a style="font-weight:bold; color: #0040ff;" target="_blank" href="' . WPSSLC_PRO_VERSION_BUY_URL . '">Upgrade to Pro</a>',
 			);
 			return array_merge( $links,$mylinks);

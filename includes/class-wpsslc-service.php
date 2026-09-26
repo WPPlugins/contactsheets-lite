@@ -94,7 +94,7 @@ class WPSSLC_Service
 
 		$db_enabled = get_post_meta($form_id, 'wpssc_enable_db_save', true);
 
-		if ('yes' !== $db_enabled) {
+		if ('no' === (string)$db_enabled) {
 			return;
 		}
 
@@ -329,10 +329,10 @@ class WPSSLC_Service
 
 		$db_enabled = isset($_POST['wpssc_enable_db_save'])
 			? sanitize_text_field(wp_unslash($_POST['wpssc_enable_db_save']))
-			: '';
+			: 'no';
 		update_post_meta($post->id(), 'wpssc_enable_db_save', $db_enabled);
 
-		if ('yes' === (string)$db_enabled || $entry_id_in_current_headers) {
+		if ('no' !== (string)$db_enabled || $entry_id_in_current_headers) {
 			if (!in_array('entry-id', $form_fields, true)) {
 				array_unshift($form_fields, 'entry-id');
 			}
@@ -388,7 +388,7 @@ class WPSSLC_Service
 			$wpsslc_existingsheets = array();
 			$response = self::$wpsslc_instance_api->get_sheet_listing($spreadsheetname);
 			$wpsslc_existingsheets = self::$wpsslc_instance_api->get_sheet_list($response);
-			$range = trim($sheetname) . '!A1';
+			$range = ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_quote_sheet_name($sheetname) . '!A1';
 			$wpsslc_sheetid = isset($wpsslc_existingsheets[$sheetname]) ? $wpsslc_existingsheets[$sheetname] : '';
 
 			if (!empty($wpsslc_sheetid)) {
@@ -508,7 +508,7 @@ class WPSSLC_Service
 					}
 				}
 
-				$range = trim($sheetname) . '!A1';
+				$range = ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_quote_sheet_name($sheetname) . '!A1';
 				$values = array($headers);
 				$requestbody = self::$wpsslc_instance_api->valuerangeobject($values);
 				$params = array(
@@ -592,7 +592,9 @@ class WPSSLC_Service
 			catch (Throwable $e) {
 				if (defined('WP_DEBUG') && WP_DEBUG) {
 					// This prevents Contact Form 7 editor or submission from crashing
-					error_log('WPSyncSheets fatal prevented: ' . $e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+					if (defined('WP_DEBUG') && WP_DEBUG) {
+						error_log('WPSyncSheets fatal prevented: ' . $e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+					}
 				}
 			}
 		}
@@ -631,7 +633,7 @@ class WPSSLC_Service
 			!empty($settings[0]['sheetname'])
 			);
 
-		return ('yes' === $db_enabled && $sheet_enabled);
+		return ('no' !== (string)$db_enabled && $sheet_enabled);
 	}
 
 	public function wpssc_delete_entries_from_sheet($form_id, $data_ids = array())
@@ -671,7 +673,7 @@ class WPSSLC_Service
 		$sheet_id = $sheets[$sheet_name];
 
 		// Get all rows
-		$rows_data = self::$wpsslc_instance_api->get_row_list($spreadsheet_id, $sheet_name);
+		$rows_data = self::$wpsslc_instance_api->get_row_list($spreadsheet_id, ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_quote_sheet_name($sheet_name));
 		$rows = $rows_data->getValues();
 
 		if (empty($rows)) {
@@ -753,7 +755,7 @@ class WPSSLC_Service
 		$db_enabled = get_post_meta($form_id, 'wpssc_enable_db_save', true);
 		$current_id = '';
 
-		if ('yes' === $db_enabled) {
+		if ('no' !== (string)$db_enabled) {
 
 			$option_key = 'wpssc_form_entry_' . $form_id;
 
@@ -924,7 +926,8 @@ class WPSSLC_Service
 				$params = array(
 					'valueInputOption' => 'USER_ENTERED',
 				);
-				$param = self::$wpsslc_instance_api->setparamater($form_data[0]['spreadsheetname'], $form_data[0]['sheetname'], $requestbody, $params);
+				$append_range = ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_quote_sheet_name($form_data[0]['sheetname']);
+				$param = self::$wpsslc_instance_api->setparamater($form_data[0]['spreadsheetname'], $append_range, $requestbody, $params);
 
 				$response = self::$wpsslc_instance_api->appendentry($param);
 
@@ -1038,7 +1041,15 @@ class WPSSLC_Service
 
 				$wpsslc_error = '';
 
-				if (isset($wpsslc_google_settings_value[2]) && !empty($wpsslc_google_settings_value[2])) {
+				$wpsslc_oauth_mode = ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_get_oauth_mode();
+				$wpsslc_has_token  = false;
+				if ( 'direct' === $wpsslc_oauth_mode ) {
+					$wpsslc_has_token = ! empty( self::$wpsslc_instance_api->wpsslc_option( 'wpssc_google_accessToken' ) );
+				} else {
+					$wpsslc_has_token = isset( $wpsslc_google_settings_value[2] ) && ! empty( $wpsslc_google_settings_value[2] );
+				}
+
+				if ( $wpsslc_has_token ) {
 					if (!self::$wpsslc_instance_api->getClient()) {
 						$wpsslc_error = self::$wpsslc_instance_api->getClient(1);
 						if ('Invalid token format' === (string)$wpsslc_error) {
@@ -1439,7 +1450,7 @@ class WPSSLC_Service
 										<label for="wpssc_enable_db_save">
 											<input name="wpssc_enable_db_save" id="wpssc_enable_db_save" type="checkbox" class="" value="yes" 
 											<?php
-				if ('yes' === (string)$db_enabled) {
+				if ('no' !== (string)$db_enabled) {
 					echo 'checked=checked';
 				}
 ?>
@@ -1459,7 +1470,7 @@ class WPSSLC_Service
 										<label>
 											<input type="checkbox" name="freeze_header" value="yes" 
 											<?php
-				if (isset($freeze) && 'yes' === (string)$freeze) {
+				if ( isset( $freeze ) && ( 'yes' === (string) $freeze || '1' === (string) $freeze || 1 === $freeze ) ) {
 					echo 'checked=checked';
 				}
 ?>
@@ -1558,7 +1569,9 @@ class WPSSLC_Service
 		catch (Throwable $e) {
 			if (defined('WP_DEBUG') && WP_DEBUG) {
 				// Prevent WordPress admin crash
-				error_log('WPSyncSheets Google API error: ' . $e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+				if (defined('WP_DEBUG') && WP_DEBUG) {
+					error_log('WPSyncSheets Google API error: ' . $e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+				}
 			}
 			return array();
 		}
@@ -1754,7 +1767,7 @@ class WPSSLC_Service
 		if ((!empty($form_data[0]['spreadsheetname'])) && (!empty($form_data[0]['sheetname']))) {
 
 			$spreadsheetid = $form_data[0]['spreadsheetname'];
-			$spredsheet = $form_data[0]['sheetname'] . '!A1:Z1';
+			$spredsheet = ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_quote_sheet_name($form_data[0]['sheetname']) . '!A1:Z1';
 
 			$response = self::$wpsslc_instance_api->get_row_list($spreadsheetid, $spredsheet);
 			$values = $response->getValues();
@@ -1821,7 +1834,7 @@ class WPSSLC_Service
 		$sheetname = $form_data[0]['sheetname'];
 
 		$total_headers = count($wpsslc_active_headers[0]);
-		$r = self::$wpsslc_instance_api->get_row_list($wpsslc_spreadsheetid, $sheetname);
+		$r = self::$wpsslc_instance_api->get_row_list($wpsslc_spreadsheetid, ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_quote_sheet_name($sheetname));
 
 		foreach ($r['values'][0] as $data_value) {
 			if ('Submission Date' === (string)$data_value) {
@@ -1839,7 +1852,7 @@ class WPSSLC_Service
 
 		$last_column = self::get_column_index($total_headers);
 		try {
-			$range = $sheetname . '!A2:' . $last_column . '100000';
+			$range = ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_quote_sheet_name($sheetname) . '!A2:' . $last_column . '100000';
 			$requestbody = self::$wpsslc_instance_api->clearobject();
 			$param = array();
 			$param['spreadsheetid'] = $wpsslc_spreadsheetid;

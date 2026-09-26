@@ -92,6 +92,7 @@
                     '_wpnonce': nonce,
                     'reason': reason,
                     'message': custommessage,
+                    'consent': 1,
                 },
                 beforeSend: function(data) {
                     $('#' + plugin_slug + '-plugin-submitNdeactivate').text('Deactivating...');

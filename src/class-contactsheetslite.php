@@ -52,7 +52,6 @@ namespace ContactsheetsLite {
 				self::$instance = new self();
 				self::$instance->constants();
 				self::$instance->includes();
-				add_action('init', array(self::$instance, 'load_textdomain'), 10);
 			}
 			return self::$instance;
 		}
@@ -65,22 +64,6 @@ namespace ContactsheetsLite {
 		private function constants()
 		{
 			$this->version = WPSSLC_VERSION;
-		}
-		/**
-		 * Load the plugin language files.
-		 *
-		 * @since 1.0.0
-		 */
-		public function load_textdomain()
-		{
-			// If the user is logged in, unset the current text-domains before loading our text domain.
-			// This feels hacky, but this way a user's set language in their profile will be used,
-			// rather than the site-specific language.
-			if (is_user_logged_in()) {
-				unload_textdomain('wpssc');
-			}
-			// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
-			load_plugin_textdomain('wpssc', false, WPSSLC_DIRECTORY . '/languages/');
 		}
 		/**
 		 * Include files.
@@ -97,6 +80,9 @@ namespace ContactsheetsLite {
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-plugin-settings.php';
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-notification.php';
 			require_once WPSSLC_PATH . '/feedback/class-wpsslc-usersfeedback.php';
+
+			// Setup Wizard.
+			require_once WPSSLC_PATH . '/setup-wizard/class-wpsslc-setup-wizard.php';
 		}
 	}
 }

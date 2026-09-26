@@ -5,7 +5,7 @@
  */
 
 jQuery( document ).ready(
-	function () {
+	function ($) {
 
 		/**
 		* Verify the api code
@@ -108,6 +108,9 @@ jQuery( document ).ready(
 			"change",
 			".wpsslc_active",
 			function () {
+				if ( jQuery( '#wpsslc-step-mapping' ).length > 0 || jQuery( '.wpsslc-wizard-wrap' ).length > 0 || window.location.search.indexOf( 'step=' ) !== -1 ) {
+					return;
+				}
 				if (jQuery( this ).prop( "checked" ) == false) {
 					var i = window.confirm(
 						"Are you sure? you want to inactive map fields settings which maps sheet headers and fields headers, then the data which belongs to that column will deleted completely."
@@ -452,19 +455,49 @@ jQuery( document ).ready(
 
 	        var tab   = urlParams.get('tab');
 		       
-			if ( (view === "entries" && form_id !== null) || (view === "forms" || view === "entry" ) || (page === "wpsyncsheets-for-contact-form-7" && paged !== null) ) {
-
-	            wpsslcNavTab(event, "wpssc-nav-forms");
-	            $(".wpssc-nav-forms").addClass("active");
-
-	        }else if(client_id == "" || tab === 'wpsslc-nav-dashboard') {
-				$( ".wpsslc-nav-dashboard" ).addClass( "active" );
-		    } else if (client_token == "" || 1 === parseInt( tokenError ) || tab === 'wpsslc-nav-googleapi') {
-				wpsslcNavTab( event, "wpsslc-nav-googleapi" );
-				$( ".wpsslc-nav-googleapi" ).addClass( "active" );
-			}else {
-				wpsslcNavTab( event, "wpsslc-nav-dashboard" );
-				$( ".wpsslc-nav-dashboard" ).addClass( "active" );
+			if ( tab ) {
+				if ( tab === 'wpsslc-nav-googleapi' || tab === 'api' || tab === 'googleapi' ) {
+					wpsslcNavTab( null, "wpsslc-nav-googleapi" );
+					$( ".navtablinks" ).removeClass( "active" );
+					$( ".wpsslc-nav-googleapi" ).addClass( "active" );
+				} else if ( tab === 'wpssc-nav-forms' || tab === 'forms' ) {
+					wpsslcNavTab( null, "wpssc-nav-forms" );
+					$( ".navtablinks" ).removeClass( "active" );
+					$( ".wpssc-nav-forms" ).addClass( "active" );
+				} else if ( tab === 'wpsslc-nav-freevspro' || tab === 'freevspro' ) {
+					wpsslcNavTab( null, "wpsslc-nav-freevspro" );
+					$( ".navtablinks" ).removeClass( "active" );
+					$( ".wpsslc-nav-freevspro" ).addClass( "active" );
+				} else if ( tab === 'wpsslc-nav-dashboard' || tab === 'dashboard' ) {
+					wpsslcNavTab( null, "wpsslc-nav-dashboard" );
+					$( ".navtablinks" ).removeClass( "active" );
+					$( ".wpsslc-nav-dashboard" ).addClass( "active" );
+				}
+			} else if ( (view === "entries" && form_id !== null) || view === "entry" || (page === "wpsyncsheets-for-contact-form-7" && paged !== null) ) {
+				wpsslcNavTab( null, "wpssc-nav-forms" );
+				$( ".navtablinks" ).removeClass( "active" );
+				$( ".wpssc-nav-forms" ).addClass( "active" );
+			} else {
+				var savedTab = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('wpssc_active_tab')) ? sessionStorage.getItem('wpssc_active_tab') : ((typeof localStorage !== 'undefined') ? localStorage.getItem('wpssc_active_tab') : null);
+				if (savedTab && document.getElementById(savedTab)) {
+					wpsslcNavTab( null, savedTab );
+					$( ".navtablinks" ).removeClass( "active" );
+					$( "." + savedTab ).addClass( "active" );
+				} else {
+					var activeBtn = $( ".navtablinks.active" );
+					if ( activeBtn.length > 0 ) {
+						var match = activeBtn.attr( "class" ).match( /wpssl?c-nav-[a-z0-9_-]+/ );
+						if ( match && match[0] && document.getElementById( match[0] ) ) {
+							wpsslcNavTab( null, match[0] );
+						}
+					} else if ( client_token == "" || 1 === parseInt( tokenError ) ) {
+						wpsslcNavTab( null, "wpsslc-nav-googleapi" );
+						$( ".wpsslc-nav-googleapi" ).addClass( "active" );
+					} else {
+						wpsslcNavTab( null, "wpsslc-nav-dashboard" );
+						$( ".wpsslc-nav-dashboard" ).addClass( "active" );
+					}
+				}
 			}
 			if ($( "#error-message" ).length > 0) {
 				var message = $( "#error-message" ).val();
@@ -742,10 +775,15 @@ jQuery( document ).ready(
 	            nonce: ajax_login_object.nonce,
 	            form_id: form_id,
 	            status: status
+	        }, function (response) {
+	            if (!response || !response.success) {
+	                alert('Error updating status.');
+	                checkbox.prop('checked', !checkbox.is(':checked'));
+	                updateStatusUI(checkbox);
+	            }
 	        }).fail(function () {
 	            alert('Error updating status.');
 	            checkbox.prop('checked', !checkbox.is(':checked'));
-
 	            updateStatusUI(checkbox);
 	        });
 
@@ -783,6 +821,141 @@ jQuery( document ).ready(
 				jQuery('#contact-form-editor .contact-form-editor-panel.active').removeAttr('hidden');
 			}
 		}
+
+		// ----------------------------------------------------
+		// GOOGLE API INTEGRATION: SETTINGS TAB
+		// ----------------------------------------------------
+		// Tab toggling
+		jQuery(document).on('click', '#wpsslc-toggle-to-manual, #wpsslwp-toggle-to-manual', function(e) {
+			e.preventDefault();
+			jQuery('#wpsslc-direct-setup-section, #wpsslwp-direct-setup-section').hide();
+			jQuery('#wpsslc-manual-setup-section, #wpsslwp-manual-setup-section').show();
+		});
+
+		jQuery(document).on('click', '#wpsslc-toggle-to-direct, #wpsslwp-toggle-to-direct', function(e) {
+			e.preventDefault();
+			jQuery('#wpsslc-manual-setup-section, #wpsslwp-manual-setup-section').hide();
+			jQuery('#wpsslc-direct-setup-section, #wpsslwp-direct-setup-section').show();
+		});
+
+		// Helper: Show alert banner on settings page
+		function showSettingsAlert(type, message) {
+			jQuery('.wpsslc-wizard-alert, .wpsslwp-wizard-alert').remove();
+			var iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+			if (type === 'success' || type === 'updated' || type === 'passed') {
+				iconSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
+			}
+			var alertHtml = '<div class="wpsslc-wizard-alert wpsslwp-wizard-alert ' + type + '">' +
+				'<span class="wpsslc-alert-icon">' + iconSvg + '</span>' +
+				'<span class="wpsslc-wizard-alert-text">' + message + '</span>' +
+				'<button type="button" class="wpsslc-wizard-alert-close" aria-label="Dismiss alert">&times;</button>' +
+			'</div>';
+			jQuery('.wpsslwp-settings-connection-container, .wpsslc-settings-connection-container').prepend(alertHtml);
+		}
+
+		// Dismiss alert handler on settings page
+		jQuery(document).on('click', '.wpsslc-wizard-alert-close', function(e) {
+			e.preventDefault();
+			jQuery(this).closest('.wpsslc-wizard-alert, .wpsslwp-wizard-alert').slideUp(200, function() {
+				jQuery(this).remove();
+			});
+		});
+
+		// Direct OAuth setup handler
+		jQuery(document).on('click', '#wpsslc-api-connect-direct, #wpsslwp-api-connect-direct', function(e) {
+			e.preventDefault();
+			var btn = jQuery(this);
+			btn.prop('disabled', true).text('Connecting...');
+
+			jQuery.ajax({
+				url: ajax_login_object.ajaxurl,
+				type: 'POST',
+				data: {
+					action: 'wpsslc_setup_wizard_save_api_direct',
+					nonce: ajax_login_object.wizard_nonce,
+					from_settings: 1
+				},
+				success: function(response) {
+					if (response.success && response.data.auth_url) {
+						window.location.href = response.data.auth_url;
+					} else {
+						showSettingsAlert('error', (response.data && response.data.message) ? response.data.message : 'Failed to connect with Google.');
+						btn.prop('disabled', false).text('Connect with Google');
+					}
+				},
+				error: function() {
+					showSettingsAlert('error', 'Failed to connect to direct auth service. Please try again.');
+					btn.prop('disabled', false).text('Connect with Google');
+				}
+			});
+		});
+
+		// Manual setup submit handler
+		jQuery(document).on('submit', '#wpsslc-api-form, #wpsslwp-api-form', function(e) {
+			e.preventDefault();
+			var clientId = jQuery('#client_id').val();
+			var clientSecret = jQuery('#client_secret').val();
+			var btn = jQuery(this).find('button[type="submit"]');
+
+			btn.prop('disabled', true).text('Saving credentials...');
+
+			jQuery.ajax({
+				url: ajax_login_object.ajaxurl,
+				type: 'POST',
+				data: {
+					action: 'wpsslc_setup_wizard_save_api',
+					nonce: ajax_login_object.wizard_nonce,
+					client_id: clientId,
+					client_secret: clientSecret,
+					from_settings: 1
+				},
+				success: function(response) {
+					if (response.success && response.data.auth_url) {
+						window.location.href = response.data.auth_url;
+					} else {
+						showSettingsAlert('error', (response.data && response.data.message) ? response.data.message : 'Error saving credentials.');
+						btn.prop('disabled', false).text('Authorize & Connect');
+					}
+				},
+				error: function() {
+					showSettingsAlert('error', 'An unexpected connection error occurred. Please try again.');
+					btn.prop('disabled', false).text('Authorize & Connect');
+				}
+			});
+		});
+
+		// Reset / Disconnect handler
+		jQuery(document).on('click', '#wpsslc-api-reset, #wpsslwp-api-reset, #wpsslc-api-reset-manual, #wpsslwp-api-reset-manual', function(e) {
+			e.preventDefault();
+			if (!confirm('Are you sure you want to disconnect Google Sheets? This will clear current credentials.')) {
+				return;
+			}
+
+			var btn = jQuery(this);
+			btn.prop('disabled', true).text('Disconnecting...');
+
+			jQuery.ajax({
+				url: ajax_login_object.ajaxurl,
+				type: 'POST',
+				data: {
+					action: 'wpsslc_setup_wizard_reset_api',
+					nonce: ajax_login_object.wizard_nonce,
+					from_settings: 1
+				},
+				success: function(response) {
+					if (response.success) {
+						window.location.href = ajax_login_object.adminSettingsPageUrl + '&tab=wpsslc-nav-googleapi';
+					} else {
+						showSettingsAlert('error', response.data.message);
+						btn.prop('disabled', false).text('Disconnect');
+					}
+				},
+				error: function() {
+					showSettingsAlert('error', 'Failed to disconnect. Please try again.');
+					btn.prop('disabled', false).text('Disconnect');
+				}
+			});
+		});
 	}
 );
 function wpsslcCopy( id, targetid ) {
@@ -821,6 +994,29 @@ function wpsslcTab(evt, tabName) {
 		evt.currentTarget.className += " active";
 	}
 }
+function wpsslcUpdateTabUrl(tabName) {
+	if (!tabName) {
+		return;
+	}
+	if (typeof sessionStorage !== 'undefined') {
+		sessionStorage.setItem('wpssc_active_tab', tabName);
+	}
+	if (typeof localStorage !== 'undefined') {
+		localStorage.setItem('wpssc_active_tab', tabName);
+	}
+	if (window.history && window.history.replaceState) {
+		var publicTabName = tabName.replace('wpsslc-nav-', '').replace('wpssc-nav-', '');
+		var url = new URL(window.location.href);
+		url.searchParams.set('tab', publicTabName);
+		url.searchParams.delete('view');
+		url.searchParams.delete('form_id');
+		url.searchParams.delete('entryid');
+		url.searchParams.delete('paged');
+		url.searchParams.delete('s');
+		window.history.replaceState(null, '', url.toString());
+	}
+}
+
 function wpsslcNavTab(evt, tabName) {
 	"use strict";
 	var i, tabContent, tabLinks;
@@ -840,6 +1036,7 @@ function wpsslcNavTab(evt, tabName) {
 		// Skip currently active link.
 		if (
 			typeof evt !== "undefined" &&
+			evt &&
 			tabLinks[i] === evt.currentTarget &&
 			tabLinks[i].className.indexOf(" active") !== -1
 		) {
@@ -848,26 +1045,16 @@ function wpsslcNavTab(evt, tabName) {
 		tabLinks[i].className = tabLinks[i].className.replace( " active", "" );
 	}
 	document.getElementById( tabName ).style.display = "block";
-	var type = typeof event;
-	if (type !== "undefined") {
+	if (evt && evt.currentTarget) {
 		evt.currentTarget.className += " active";
-	}
-
-	/* --------------------------
-	   ADD view=forms SILENTLY
-	-------------------------- */
-
-	if (tabName === "wpssc-nav-forms") {
-
-		var url = new URL(window.location.href);
-
-		if (!url.searchParams.has("view")) {
-			url.searchParams.set("view", "forms");
-
-			// Update URL without reloading
-			window.history.replaceState({}, "", url.toString());
+	} else {
+		var activeBtn = document.querySelector(".navtablinks." + tabName);
+		if (activeBtn) {
+			activeBtn.className += " active";
 		}
 	}
+
+	wpsslcUpdateTabUrl(tabName);
 }
 function wpsslcNavTabfreevspro(evt, tabName) {
 	"use strict";
@@ -887,10 +1074,15 @@ function wpsslcNavTabfreevspro(evt, tabName) {
 		}
 	}
 	document.getElementById( tabName ).style.display = "block";
-	var type = typeof evt;
-	if (type !== "undefined") {
+	if (evt && evt.currentTarget) {
 		evt.currentTarget.className += " active";
+	} else {
+		var activeBtn = document.querySelector(".navtablinks." + tabName);
+		if (activeBtn) {
+			activeBtn.className += " active";
+		}
 	}
+	wpsslcUpdateTabUrl(tabName);
 	window.scrollTo({
 		top: 0,
 		behavior: 'smooth' // Optional for smooth animation
@@ -914,10 +1106,15 @@ function wpsslcNavTabLetsBegin(evt, tabName) {
 		}
 	}
 	document.getElementById( tabName ).style.display = "block";
-	var type = typeof evt;
-	if (type !== "undefined") {
+	if (evt && evt.currentTarget) {
 		evt.currentTarget.className += " active";
+	} else {
+		var activeBtn = document.querySelector(".navtablinks." + tabName);
+		if (activeBtn) {
+			activeBtn.className += " active";
+		}
 	}
+	wpsslcUpdateTabUrl('wpsslc-nav-googleapi');
 	window.scrollTo({
 		top: 0,
 		behavior: 'smooth' // Optional for smooth animation

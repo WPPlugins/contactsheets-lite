@@ -2,16 +2,15 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPSyncSheets Lite For Contact Form 7 1.7.1\n"
+"Project-Id-Version: WPSyncSheets Lite For Contact Form 7 1.8.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/contactsheets-lite\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-03-17T12:47:44+00:00\n"
+"POT-Creation-Date: 2026-09-16T10:18:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: contactsheets-lite\n"
 
 #. Plugin Name of the plugin
@@ -51,67 +50,77 @@ msgstr ""
 msgid "If you have a moment, please share why you are deactivating this plugin."
 msgstr ""
 
-#: feedback/class-wpsslc-usersfeedback.php:125
-msgid "I consent to WPSyncSheets plugins collecting all the information I submit through this form and using it to respond to my inquiry."
-msgstr ""
-
-#: feedback/class-wpsslc-usersfeedback.php:127
-msgid "We value your feedback and do not collect personal data."
-msgstr ""
-
-#: feedback/class-wpsslc-usersfeedback.php:127
-msgid "Privacy Policy"
-msgstr ""
-
-#: feedback/class-wpsslc-usersfeedback.php:132
-msgid "Submit and Deactivate"
+#: feedback/class-wpsslc-usersfeedback.php:131
+msgid "I consent to WPSyncSheets collecting the information I submit through this form, along with my site URL and administrator email address, and using it to respond to my inquiry."
 msgstr ""
 
 #: feedback/class-wpsslc-usersfeedback.php:133
+msgid "Submitting this form sends your selected reason and comments to WPSyncSheets, together with this site's URL and administrator email address, so we can follow up. Nothing is sent if you skip the form."
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:133
+msgid "Privacy Policy"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:138
+msgid "Submit and Deactivate"
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:139
 msgid "Skip and Deactivate"
 msgstr ""
 
-#: feedback/class-wpsslc-usersfeedback.php:184
+#: feedback/class-wpsslc-usersfeedback.php:155
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:46
+msgid "Permission denied."
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:160
+msgid "Consent is required before feedback can be sent."
+msgstr ""
+
+#: feedback/class-wpsslc-usersfeedback.php:198
 msgid "The plugin didn't work as expected"
 msgstr ""
 
-#: feedback/class-wpsslc-usersfeedback.php:185
+#: feedback/class-wpsslc-usersfeedback.php:199
 msgid "What did you expect?"
 msgstr ""
 
-#: feedback/class-wpsslc-usersfeedback.php:188
+#: feedback/class-wpsslc-usersfeedback.php:202
 msgid "I found a better plugin"
 msgstr ""
 
-#: feedback/class-wpsslc-usersfeedback.php:189
+#: feedback/class-wpsslc-usersfeedback.php:203
 msgid "Please share which plugin"
 msgstr ""
 
-#: feedback/class-wpsslc-usersfeedback.php:192
+#: feedback/class-wpsslc-usersfeedback.php:206
 msgid "The plugin is not working"
 msgstr ""
 
-#: feedback/class-wpsslc-usersfeedback.php:193
+#: feedback/class-wpsslc-usersfeedback.php:207
 msgid "Please share your issue. So we can fix that for other users."
 msgstr ""
 
-#: feedback/class-wpsslc-usersfeedback.php:196
+#: feedback/class-wpsslc-usersfeedback.php:210
 msgid "It's a temporary deactivation"
 msgstr ""
 
-#: feedback/class-wpsslc-usersfeedback.php:200
+#: feedback/class-wpsslc-usersfeedback.php:214
 msgid "Other"
 msgstr ""
 
-#: feedback/class-wpsslc-usersfeedback.php:201
+#: feedback/class-wpsslc-usersfeedback.php:215
 msgid "Please share the reason"
 msgstr ""
 
-#: includes/class-wpsslc-google-api-functions.php:333
+#: includes/class-wpsslc-google-api-functions.php:551
 msgid "Create New"
 msgstr ""
 
-#: includes/class-wpsslc-google-api-functions.php:338
+#: includes/class-wpsslc-google-api-functions.php:556
+#: setup-wizard/views/step-form.php:126
 msgid "Create New Spreadsheet"
 msgstr ""
 
@@ -155,50 +164,156 @@ msgstr ""
 msgid "WPSyncSheets Lite"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:682
+#: includes/class-wpsslc-plugin-settings.php:702
 msgid "View Documentation"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:1281
-#: includes/class-wpsslc-service.php:1025
-#: includes/class-wpsslc-service.php:1780
+#: includes/class-wpsslc-plugin-settings.php:1398
+#: includes/class-wpsslc-service.php:1027
+#: includes/class-wpsslc-service.php:1792
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:1290
-#: includes/class-wpsslc-service.php:1060
-msgid "Google API Settings"
+#: includes/class-wpsslc-plugin-settings.php:1413
+#: includes/class-wpsslc-plugin-settings.php:1418
+#: includes/class-wpsslc-plugin-settings.php:1421
+#: setup-wizard/views/step-api.php:24
+#: setup-wizard/views/step-api.php:29
+#: setup-wizard/views/step-api.php:32
+msgid "Connection Error:"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:1291
-msgid "Google APIs allow you to embed Google Services in your online site. To connect Google Drive and Google Sheets with your WordPress website, you need to generate dedicated API keys. To begin the process, kindly log in to your Gmail Account and follow the link to initiate the setup "
+#: includes/class-wpsslc-plugin-settings.php:1415
+#: setup-wizard/views/step-api.php:26
+#: setup-wizard/views/wizard.php:144
+msgid "Connection Cancelled:"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:1291
-msgid "click here"
+#: includes/class-wpsslc-plugin-settings.php:1416
+#: setup-wizard/views/step-api.php:27
+#: setup-wizard/views/wizard.php:145
+msgid "The Google Sheets connection was cancelled. Click \"Connect with Google\" to try again."
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:1302
-msgid "Client ID"
+#: includes/class-wpsslc-plugin-settings.php:1419
+#: setup-wizard/views/step-api.php:30
+msgid "The authorization code is invalid or has expired. Please try connecting again."
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:1314
-msgid "Client Secret Key"
+#: includes/class-wpsslc-plugin-settings.php:1433
+#: setup-wizard/views/step-api.php:37
+msgid "Connect Google Sheets API"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:1330
-msgid "Client Token"
+#: includes/class-wpsslc-plugin-settings.php:1434
+#: setup-wizard/views/step-api.php:38
+msgid "Connect your WordPress site to Google Sheets to enable automated form submission synchronization."
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:1337
-msgid "Click here to generate an Authentication Token"
+#: includes/class-wpsslc-plugin-settings.php:1444
+#: setup-wizard/views/step-api.php:48
+#: setup-wizard/views/wizard.php:157
+msgid "Dismiss alert"
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:1393
+#: includes/class-wpsslc-plugin-settings.php:1453
+msgid "Google Sheets Connected"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1459
+#: setup-wizard/views/step-api.php:67
+#: setup-wizard/views/step-api.php:112
+msgid "Connected Account:"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1468
+#: setup-wizard/views/step-api.php:78
+#: setup-wizard/views/step-api.php:134
+msgid "Disconnect"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1476
+#: setup-wizard/views/step-api.php:60
+msgid "Ready to connect"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1482
+#: setup-wizard/views/step-api.php:81
+msgid "Connect with Google"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1487
+#: setup-wizard/views/step-api.php:88
+msgid "Advanced Setup"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1488
+#: setup-wizard/views/step-api.php:89
+msgid "For users who already have their own Google OAuth credentials."
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1490
+#: setup-wizard/views/step-api.php:91
+msgid "Use Manual Setup"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1499
+#: setup-wizard/views/step-api.php:105
+msgid "Not Connected"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1505
+#: setup-wizard/views/step-api.php:122
+msgid "Google Client ID"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1506
+#: setup-wizard/views/step-api.php:123
+msgid "Enter your Google Client ID"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1510
+#: setup-wizard/views/step-api.php:127
+msgid "Google Client Secret"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1511
+#: setup-wizard/views/step-api.php:128
+msgid "Enter your Google Client Secret"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1516
+#: setup-wizard/views/step-api.php:137
+msgid "← Use One-Click Setup"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1519
+#: setup-wizard/views/step-api.php:140
+msgid "Authorize & Connect"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1527
+#: setup-wizard/views/step-api.php:149
+msgid "Need help obtaining Google API credentials?"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1530
+#: setup-wizard/views/step-api.php:152
+msgid "Please follow our step-by-step <a href=\"%s\" target=\"_blank\">Google Sheets API Setup Documentation</a> to create your OAuth 2.0 Client Credentials in Google Cloud Console."
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1539
 msgid "Authorized Domain : "
 msgstr ""
 
-#: includes/class-wpsslc-plugin-settings.php:1404
+#: includes/class-wpsslc-plugin-settings.php:1546
+#: includes/class-wpsslc-plugin-settings.php:1564
+#: setup-wizard/views/step-api.php:168
+#: setup-wizard/views/step-api.php:186
+msgid "Copied"
+msgstr ""
+
+#: includes/class-wpsslc-plugin-settings.php:1551
 msgid "Authorised redirect URIs : "
 msgstr ""
 
@@ -206,136 +321,149 @@ msgstr ""
 msgid "WPSyncSheets Lite Settings"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1011
+#: includes/class-wpsslc-service.php:1013
 msgid "Edit Sheet Headers"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1012
+#: includes/class-wpsslc-service.php:1014
 msgid "Sorting Sheet Headers"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1013
+#: includes/class-wpsslc-service.php:1015
 msgid "User Agent & Submission Time Sheet Headers"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1014
+#: includes/class-wpsslc-service.php:1016
 msgid "Special Mail Tags Options"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1015
+#: includes/class-wpsslc-service.php:1017
 msgid "6+ Third Party Plugins Compatibility"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1019
+#: includes/class-wpsslc-service.php:1021
+#: setup-wizard/views/step-mapping.php:133
+#: setup-wizard/views/step-mapping.php:143
 msgid "Upgrade To Pro"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1046
+#: includes/class-wpsslc-service.php:1056
 msgid "Error: Invalid Token - "
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1046
+#: includes/class-wpsslc-service.php:1056
 msgid "Click here</a> to check more information."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1060
+#: includes/class-wpsslc-service.php:1070
 msgid "Please genearate authentication code from"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1061
+#: includes/class-wpsslc-service.php:1070
+msgid "Google API Settings"
+msgstr ""
+
+#: includes/class-wpsslc-service.php:1071
 msgid "Click here"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1114
+#: includes/class-wpsslc-service.php:1124
 msgid "WPSyncSheets Settings"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1116
+#: includes/class-wpsslc-service.php:1126
 msgid "Enable this option to automatically create customized spreadsheets and sheets for efficient entry management & seamless functionality."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1136
+#: includes/class-wpsslc-service.php:1146
 msgid "Google Spreadsheet Settings"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1137
+#: includes/class-wpsslc-service.php:1147
 msgid "Upon assigning a Google Spreadsheet, it will automatically generate the sheet, populated with specified sheet headers. Additionally, whenever form is submitted, WPSyncSheets add new rows dynamically to keep everything up to date."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1203
+#: includes/class-wpsslc-service.php:1213
+#: setup-wizard/views/step-form.php:232
 msgid "Select Sheet"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1220
+#: includes/class-wpsslc-service.php:1230
 msgid "Create New Sheet"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1225
+#: includes/class-wpsslc-service.php:1235
+#: setup-wizard/views/step-form.php:171
 msgid "Enter Spreadsheet Name"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1228
+#: includes/class-wpsslc-service.php:1238
 msgid "Enter Sheet name"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1240
+#: includes/class-wpsslc-service.php:1250
+#: setup-wizard/views/step-mapping.php:99
 msgid "Sheet Headers"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1241
+#: includes/class-wpsslc-service.php:1251
+#: setup-wizard/views/step-mapping.php:100
 msgid "Any disabled sheet headers will be automatically removed from the current spreadsheet. Re-enable the desired headers, save the settings, and your spreadsheet will be updated with the latest headers."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1245
+#: includes/class-wpsslc-service.php:1255
+#: setup-wizard/views/step-mapping.php:104
 msgid "Select All"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1246
+#: includes/class-wpsslc-service.php:1256
+#: setup-wizard/views/step-mapping.php:105
 msgid "Select None"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1379
-#: includes/class-wpsslc-service.php:1420
+#: includes/class-wpsslc-service.php:1389
+#: includes/class-wpsslc-service.php:1430
+#: setup-wizard/views/step-mapping.php:122
 msgid "Map Field : "
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1435
+#: includes/class-wpsslc-service.php:1445
 msgid "Save to DB"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1436
+#: includes/class-wpsslc-service.php:1446
 msgid "Enable this option to store form entries in the database. Once enabled, each submission will be saved securely and can be synchronized or accessed later as needed."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1454
+#: includes/class-wpsslc-service.php:1464
 msgid "Freeze Header"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1456
+#: includes/class-wpsslc-service.php:1466
 msgid "By enabling this feature, the first row containing the header (or title) information will remain fixed at the top of the sheet even while scrolling down, providing easy access to essential details."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1474
+#: includes/class-wpsslc-service.php:1484
 msgid "Row Input Format Option"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1478
+#: includes/class-wpsslc-service.php:1488
 msgid "This option allows you to specify how the input data should be interpreted. For further information, refer to the provided Link for more details, "
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1490
+#: includes/class-wpsslc-service.php:1500
 msgid "Please save your newly created form for WPSyncSheets Lite For Contact Form 7 settings."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1509
+#: includes/class-wpsslc-service.php:1519
 msgid "Select Google Spreeadsheet List"
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1784
+#: includes/class-wpsslc-service.php:1796
 msgid "Sorry, your nonce did not verifyy."
 msgstr ""
 
-#: includes/class-wpsslc-service.php:1813
+#: includes/class-wpsslc-service.php:1825
 msgid "Sorry, your nonce did not verify."
 msgstr ""
 
@@ -344,6 +472,7 @@ msgid "There's something wrong with your code..."
 msgstr ""
 
 #: includes/entry/class-wpsslc-cf7-entries-table.php:40
+#: setup-wizard/views/step-mapping.php:70
 msgid "Entry ID"
 msgstr ""
 
@@ -379,6 +508,439 @@ msgstr ""
 msgid "Automatically store all Contact Form 7 entries securely inside your WordPress database & Google Spreadsheets. View, manage, and access submissions anytime directly from your dashboard."
 msgstr ""
 
-#: wpsyncsheets-lite-contact-form-7.php:107
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:61
+msgid "Client ID and Client Secret are required."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:101
+msgid "Failed to generate Google auth URL. Please check your credentials."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:150
+msgid "Failed to generate Google direct auth URL."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:189
+msgid "Credentials reset successfully."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:216
+msgid "Database configured successfully!"
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:221
+msgid "Failed to create database tables. Please verify database permissions."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:265
+msgid "Spreadsheet ID is required."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:288
+msgid "The selected Google Spreadsheet could not be found. Please select a valid spreadsheet from your Google Drive."
+msgstr ""
+
+#. translators: %s: Google Sheets API settings documentation link
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:297
+msgid "Error: Access not Configured - Please enable Google Sheets API and Google Drive API. Follow the %s to enable APIs."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:299
+msgid "Google Sheets API Settings documentation"
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:329
+msgid "Please select a valid form."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:337
+msgid "New spreadsheet name and sheet name are required."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:347
+msgid "Failed to create a new spreadsheet. Please try again."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:354
+msgid "New sheet name is required."
+msgstr ""
+
+#. translators: %s: sheet tab name
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:367
+msgid "A sheet tab named \"%s\" already exists in this spreadsheet. Please enter another name or select it from the \"Select Sheet Tab\" dropdown above."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:379
+msgid "Spreadsheet and Sheet must be configured."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:399
+msgid "Form configuration saved successfully!"
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:433
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:529
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:591
+msgid "Invalid Form ID."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:443
+msgid "Form must be configured with a spreadsheet and sheet first."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:502
+msgid "Field mapping configured successfully and sheet headers updated!"
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:509
+msgid "Google API Error: %s"
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:577
+msgid "Settings saved successfully!"
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:601
+msgid "Google Spreadsheet connection details missing."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:606
+msgid "Sheet headers have not been configured yet."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:646
+msgid "Test row appended successfully! Google Sheets sync is functional."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:647
+msgid "Contact Form 7 Test Entry Row"
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:654
+msgid "Failed to write test row to Google Sheet: %s"
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard-ajax.php:669
+msgid "Setup Wizard completed!"
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard.php:273
+msgid "OAuth state verification failed. Please try connecting again."
+msgstr ""
+
+#: setup-wizard/class-wpsslc-setup-wizard.php:294
+msgid "Could not connect to Google API. Please verify Client ID and Secret."
+msgstr ""
+
+#: setup-wizard/views/step-api.php:58
+#: setup-wizard/views/step-api.php:103
+msgid "Google Sheets Connected ✓"
+msgstr ""
+
+#: setup-wizard/views/step-api.php:77
+#: setup-wizard/views/step-api.php:204
+msgid "Continue"
+msgstr ""
+
+#: setup-wizard/views/step-api.php:133
+msgid "Skip / Continue"
+msgstr ""
+
+#: setup-wizard/views/step-api.php:161
+msgid "Authorized Domain :"
+msgstr ""
+
+#: setup-wizard/views/step-api.php:173
+msgid "Authorised redirect URIs :"
+msgstr ""
+
+#: setup-wizard/views/step-api.php:197
+#: setup-wizard/views/step-form.php:71
+#: setup-wizard/views/step-form.php:255
+#: setup-wizard/views/step-mapping.php:160
+#: setup-wizard/views/step-settings.php:75
+#: setup-wizard/views/step-testing.php:71
+msgid "Are you sure you want to exit the setup wizard? Your progress will be saved."
+msgstr ""
+
+#: setup-wizard/views/step-api.php:198
+#: setup-wizard/views/step-form.php:71
+#: setup-wizard/views/step-form.php:255
+#: setup-wizard/views/step-mapping.php:160
+#: setup-wizard/views/step-settings.php:75
+#: setup-wizard/views/step-testing.php:71
+msgid "Exit Setup Wizard"
+msgstr ""
+
+#: setup-wizard/views/step-complete.php:19
+msgid "Setup Complete!"
+msgstr ""
+
+#: setup-wizard/views/step-complete.php:21
+msgid "Contact Form 7 synchronization with Google Sheets is now completely set up and ready to go in real-time."
+msgstr ""
+
+#: setup-wizard/views/step-complete.php:25
+msgid "Configuration Checklist"
+msgstr ""
+
+#: setup-wizard/views/step-complete.php:27
+#: setup-wizard/views/wizard.php:22
+msgid "API Integration"
+msgstr ""
+
+#: setup-wizard/views/step-complete.php:28
+msgid "Database Setup"
+msgstr ""
+
+#: setup-wizard/views/step-complete.php:29
+#: setup-wizard/views/wizard.php:23
+msgid "Form Configuration"
+msgstr ""
+
+#: setup-wizard/views/step-complete.php:30
+#: setup-wizard/views/wizard.php:24
+msgid "Field Mapping"
+msgstr ""
+
+#: setup-wizard/views/step-complete.php:31
+#: setup-wizard/views/wizard.php:25
+#: wpsyncsheets-lite-contact-form-7.php:133
 msgid "Settings"
+msgstr ""
+
+#: setup-wizard/views/step-complete.php:32
+msgid "Testing & Verification"
+msgstr ""
+
+#: setup-wizard/views/step-complete.php:38
+msgid "Go to Dashboard"
+msgstr ""
+
+#: setup-wizard/views/step-complete.php:41
+msgid "View Settings"
+msgstr ""
+
+#: setup-wizard/views/step-complete.php:49
+msgid "Need help or want to configure more settings? Visit our <a href=\"%s\" target=\"_blank\">Documentation</a>."
+msgstr ""
+
+#: setup-wizard/views/step-database.php:23
+msgid "Redirecting to Form Configuration..."
+msgstr ""
+
+#: setup-wizard/views/step-database.php:26
+msgid "Click here if you are not redirected automatically"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:48
+msgid "Form & Google Sheet Configuration"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:49
+msgid "Select the form you wish to connect, and choose or create the target Google Spreadsheet."
+msgstr ""
+
+#: setup-wizard/views/step-form.php:58
+msgid "No Contact Form 7 Forms Found"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:59
+msgid "Please create a form in Contact Form 7 first before connecting it with Google Sheets."
+msgstr ""
+
+#: setup-wizard/views/step-form.php:62
+msgid "+ Create Form in CF7"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:65
+msgid "↻ Refresh Forms"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:74
+#: setup-wizard/views/step-form.php:258
+#: setup-wizard/views/step-mapping.php:163
+#: setup-wizard/views/step-settings.php:78
+#: setup-wizard/views/step-testing.php:74
+msgid "Back"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:80
+#: setup-wizard/views/step-form.php:92
+msgid "Select Contact Form"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:106
+msgid "Choose Spreadsheet Option"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:127
+msgid "Auto-create a fresh sheet in your Google Drive"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:149
+msgid "Select Existing Spreadsheet"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:150
+msgid "Sync entries into an existing spreadsheet"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:159
+msgid "New Spreadsheet Name"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:174
+msgid "A new Google Spreadsheet will be created in your Google Drive automatically."
+msgstr ""
+
+#: setup-wizard/views/step-form.php:179
+msgid "Sheet Tab Name"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:186
+msgid "e.g. Sheet1"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:194
+msgid "Select Google Spreadsheet"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:207
+msgid "Select Google Spreadsheet List"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:224
+msgid "Select Sheet Tab"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:241
+msgid "New Sheet Tab Name"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:248
+msgid "e.g. Sheet2"
+msgstr ""
+
+#: setup-wizard/views/step-form.php:260
+#: setup-wizard/views/step-mapping.php:165
+#: setup-wizard/views/step-settings.php:80
+msgid "Save & Continue"
+msgstr ""
+
+#: setup-wizard/views/step-mapping.php:17
+#: setup-wizard/views/step-settings.php:16
+#: setup-wizard/views/step-testing.php:17
+msgid "Please go back and select a form first."
+msgstr ""
+
+#: setup-wizard/views/step-mapping.php:20
+#: setup-wizard/views/step-settings.php:19
+#: setup-wizard/views/step-testing.php:20
+msgid "Back to Form Selection"
+msgstr ""
+
+#: setup-wizard/views/step-mapping.php:38
+msgid "IP Address"
+msgstr ""
+
+#: setup-wizard/views/step-mapping.php:39
+msgid "Page URL"
+msgstr ""
+
+#: setup-wizard/views/step-mapping.php:40
+msgid "Submission Date"
+msgstr ""
+
+#: setup-wizard/views/step-mapping.php:41
+msgid "Submission Time"
+msgstr ""
+
+#: setup-wizard/views/step-settings.php:39
+msgid "Additional Settings"
+msgstr ""
+
+#: setup-wizard/views/step-settings.php:40
+msgid "Configure options to optimize form entry storage and readability."
+msgstr ""
+
+#: setup-wizard/views/step-settings.php:48
+msgid "Save Submissions to WordPress Database"
+msgstr ""
+
+#: setup-wizard/views/step-settings.php:49
+msgid "Enable this option to store contact form submissions directly inside your website database. This acts as a reliable backup and allows you to view entries within your admin panel."
+msgstr ""
+
+#: setup-wizard/views/step-settings.php:61
+msgid "Freeze Google Sheet Header Row"
+msgstr ""
+
+#: setup-wizard/views/step-settings.php:62
+msgid "Freezes the first row (column headers) of your spreadsheet so it stays visible while scrolling through submission records."
+msgstr ""
+
+#: setup-wizard/views/step-testing.php:43
+msgid "Test Integration & Live Sync"
+msgstr ""
+
+#: setup-wizard/views/step-testing.php:44
+msgid "Verify that your Google Sheets connection and column mappings are working perfectly by running an automated test synchronization."
+msgstr ""
+
+#: setup-wizard/views/step-testing.php:49
+msgid "Target Configuration"
+msgstr ""
+
+#. translators: 1: Form title, 2: Sheet tab name
+#: setup-wizard/views/step-testing.php:54
+msgid "Form: %1$s | Sheet Tab: %2$s"
+msgstr ""
+
+#: setup-wizard/views/step-testing.php:62
+msgid "Run Test Sync"
+msgstr ""
+
+#: setup-wizard/views/step-testing.php:75
+msgid "Skip / Finish Setup"
+msgstr ""
+
+#: setup-wizard/views/wizard.php:26
+msgid "Testing"
+msgstr ""
+
+#: setup-wizard/views/wizard.php:27
+msgid "Complete"
+msgstr ""
+
+#: setup-wizard/views/wizard.php:91
+#: setup-wizard/views/wizard.php:95
+msgid "Documentation"
+msgstr ""
+
+#: setup-wizard/views/wizard.php:99
+#: setup-wizard/views/wizard.php:103
+msgid "Support"
+msgstr ""
+
+#: setup-wizard/views/wizard.php:107
+#: setup-wizard/views/wizard.php:111
+#: setup-wizard/views/wizard.php:119
+msgid "Change Log"
+msgstr ""
+
+#: setup-wizard/views/wizard.php:120
+msgid "Close"
+msgstr ""
+
+#: setup-wizard/views/wizard.php:141
+msgid "Error:"
+msgstr ""
+
+#: setup-wizard/views/wizard.php:168
+msgid "Invalid step view."
+msgstr ""
+
+#: wpsyncsheets-lite-contact-form-7.php:134
+msgid "Setup Wizard"
 msgstr ""

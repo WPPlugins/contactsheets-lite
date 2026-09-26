@@ -180,7 +180,7 @@ class WPSSLC_Forms_List_Table extends WP_List_Table
 
         foreach ($form_ids as $form_id) {
 
-            $value = ('activate' === $action) ? 'yes' : '';
+            $value = ('activate' === $action) ? 'yes' : 'no';
 
             update_post_meta($form_id, 'wpssc_enable_db_save', $value);
         }
@@ -190,12 +190,12 @@ class WPSSLC_Forms_List_Table extends WP_List_Table
 
         wp_safe_redirect(
             add_query_arg(
-        [
-            'page' => $page,
-            'view' => 'forms',
-        ],
-            admin_url('admin.php')
-        )
+                [
+                    'page' => $page,
+                    'tab'  => 'forms',
+                ],
+                admin_url('admin.php')
+            )
         );
         exit;
     }
@@ -209,15 +209,10 @@ class WPSSLC_Forms_List_Table extends WP_List_Table
         $form_id = (int)$item->ID;
 
         $db_enabled = get_post_meta($form_id, 'wpssc_enable_db_save', true);
-        $checked = '';
-        $text = 'Inactive';
-        $checked_class = 'wpssc-toggle-db-status-inactive';
-
-        if ('yes' === $db_enabled) {
-            $checked = 'checked';
-            $text = 'Active';
-            $checked_class = 'wpssc-toggle-db-status-active';
-        }
+        $is_active  = ('no' !== (string)$db_enabled);
+        $checked    = $is_active ? 'checked' : '';
+        $text       = $is_active ? 'Active' : 'Inactive';
+        $checked_class = $is_active ? 'wpssc-toggle-db-status-active' : 'wpssc-toggle-db-status-inactive';
 
         return sprintf(
             '<label class="wpssc-switch %s">

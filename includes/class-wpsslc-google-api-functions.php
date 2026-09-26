@@ -8,12 +8,112 @@
 
 namespace ContactsheetsLite;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+if ( ! defined( 'WPSSLC_CENTRAL_OAUTH_CALLBACK' ) ) {
+	define( 'WPSSLC_CENTRAL_OAUTH_CALLBACK', 'https://api.wpsyncsheets.com/server-relay/callback.php' );
+}
+if ( ! defined( 'WPSSLC_DIRECT_REDIRECT_URI' ) ) {
+	define( 'WPSSLC_DIRECT_REDIRECT_URI', WPSSLC_CENTRAL_OAUTH_CALLBACK );
+}
+if ( ! defined( 'WPSSLC_CENTRAL_OAUTH_URL' ) ) {
+	define( 'WPSSLC_CENTRAL_OAUTH_URL', 'https://api.wpsyncsheets.com/server-relay/oauth.php' );
+}
+if ( ! defined( 'WPSSLC_PLUGIN_ID' ) ) {
+	define( 'WPSSLC_PLUGIN_ID', 'contactsheets-lite' );
+}
+
 /**
  * WPSSLC Google API Method Class
  *
  * @since 1.0.0
  */
 class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
+
+	/**
+	 * Generate secure random string safely without pluggable dependency.
+	 *
+	 * @param int  $length
+	 * @param bool $special_chars
+	 * @param bool $extra_special_chars
+	 * @return string
+	 */
+	public static function generate_random_password( $length = 12, $special_chars = false, $extra_special_chars = false ) {
+		if ( ! function_exists( 'wp_generate_password' ) && defined( 'ABSPATH' ) && defined( 'WPINC' ) && file_exists( ABSPATH . WPINC . '/pluggable.php' ) ) {
+			require_once ABSPATH . WPINC . '/pluggable.php';
+		}
+		if ( function_exists( 'wp_generate_password' ) ) {
+			return wp_generate_password( $length, $special_chars, $extra_special_chars );
+		}
+		$chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+		if ( $special_chars ) {
+			$chars .= '!@#$%^&*()';
+		}
+		$str = '';
+		$max = strlen( $chars ) - 1;
+		for ( $i = 0; $i < $length; $i++ ) {
+			$rand = wp_rand( 0, $max );
+			$str .= $chars[ $rand ];
+		}
+		return $str;
+	}
+
+	/**
+	 * Get or securely generate a unique installation ID.
+	 *
+	 * @return string
+	 */
+	public static function wpsslc_get_installation_id() {
+		$inst_id = get_option( 'wpssc_installation_id' );
+		if ( empty( $inst_id ) ) {
+			$inst_id = 'CSL-' . strtoupper( self::generate_random_password( 12, false, false ) );
+			update_option( 'wpssc_installation_id', $inst_id );
+		}
+		return $inst_id;
+	}
+
+	/**
+	 * Get current OAuth connection mode.
+	 *
+	 * @return string 'direct'|'legacy'
+	 */
+	public static function wpsslc_get_oauth_mode() {
+		$mode = get_option( 'wpssc_oauth_mode' );
+		if ( ! $mode ) {
+			$settings = self::wpsslc_option( 'wpssc_google_settings' );
+			$clientid = isset( $settings[0] ) ? $settings[0] : '';
+			$clientsecert = isset( $settings[1] ) ? $settings[1] : '';
+			if ( ! empty( $clientid ) && ! empty( $clientsecert ) ) {
+				$mode = 'legacy';
+				update_option( 'wpssc_oauth_mode', 'legacy' );
+			} else {
+				$mode = 'direct';
+			}
+		}
+		return $mode;
+	}
+
+	/**
+	 * Fetch connected Google account email.
+	 */
+	public function fetch_google_account_email( $access_token ) {
+		$response = wp_remote_get( 'https://www.googleapis.com/oauth2/v2/userinfo', array(
+			'timeout' => 15,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $access_token,
+			),
+		) );
+
+		if ( is_wp_error( $response ) ) {
+			return '';
+		}
+
+		$body = wp_remote_retrieve_body( $response );
+		$data = json_decode( $body, true );
+
+		return isset( $data['email'] ) ? $data['email'] : '';
+	}
 	/**
 	 * Google Sheet Object
 	 *
@@ -96,12 +196,23 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 	public static function get_object_drive_object() {
 		self::$instance_drive = null;
 	}
-	/**
-	 * Check Google Credenatials.
-	 *
-	 * @since 1.0.0
-	 */
 	public function checkcredenatials() {
+		if ( 'direct' === self::wpsslc_get_oauth_mode() ) {
+			$auth_token = self::wpsslc_option( 'wpssc_google_accessToken' );
+			if ( empty( $auth_token ) ) {
+				return false;
+			}
+			try {
+				$client = self::getClient();
+				if ( $client instanceof \Google_Client ) {
+					return true;
+				} else {
+					return false;
+				}
+			} catch ( Exception $e ) {
+				return false;
+			}
+		}
 
 		$wpsslc_google_settings_value = self::wpsslc_option( 'wpssc_google_settings' );
 		$clientid                     = isset( $wpsslc_google_settings_value[0] ) ? $wpsslc_google_settings_value[0] : '';
@@ -111,7 +222,8 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 			return false;
 		} else {
 			try {
-				if ( self::getClient() ) {
+				$client = self::getClient();
+				if ( $client instanceof \Google_Client ) {
 					return true;
 				} else {
 					return false;
@@ -219,6 +331,7 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 	 */
 	public function getClient( $flag = 0 ) {
 		$this->wpsslc_load_library();
+		$mode                         = self::wpsslc_get_oauth_mode();
 		$wpsslc_google_settings_value = self::wpsslc_option( 'wpssc_google_settings' );
 		$clientid                     = isset( $wpsslc_google_settings_value[0] ) ? $wpsslc_google_settings_value[0] : '';
 		$clientsecert                 = isset( $wpsslc_google_settings_value[1] ) ? $wpsslc_google_settings_value[1] : '';
@@ -228,11 +341,47 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 		$client->setScopes( \Google_Service_Sheets::SPREADSHEETS_READONLY );
 		$client->setScopes( \Google_Service_Drive::DRIVE_METADATA_READONLY );
 		$client->addScope( \Google_Service_Sheets::SPREADSHEETS );
-		$client->setClientId( $clientid );
-		$client->setClientSecret( $clientsecert );
-		$client->setRedirectUri( esc_html( admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7' ) ) );
+
+		if ( 'direct' === $mode ) {
+			$cached_token_str = parent::wpsslc_option( 'wpssc_google_accessToken' );
+			$cached_token     = ! empty( $cached_token_str ) ? json_decode( $cached_token_str, true ) : null;
+
+			if ( empty( $cached_token ) || ! isset( $cached_token['access_token'] ) || $this->is_token_expired( $cached_token ) ) {
+				$refresh_token = ( is_array( $cached_token ) && isset( $cached_token['refresh_token'] ) ) ? $cached_token['refresh_token'] : '';
+				$cached_token  = $this->fetch_token_from_central_server( $refresh_token );
+				if ( ! is_array( $cached_token ) || isset( $cached_token['error'] ) ) {
+					if ( $flag ) {
+						return isset( $cached_token['error'] ) ? $cached_token['error'] : 'Failed to retrieve access token from central server.';
+					}
+					return false;
+				}
+				parent::wpsslc_update_option( 'wpssc_google_accessToken', wp_json_encode( $cached_token ) );
+			}
+
+			// Initialize Google_Client using retrieved access token
+			try {
+				$client = new \Google_Client();
+				$client->setAccessToken( $cached_token );
+				return $client;
+			} catch ( \Exception $e ) {
+				if ( $flag ) {
+					return $e->getMessage();
+				}
+				return false;
+			}
+		} else {
+			$client->setClientId( $clientid );
+			$client->setClientSecret( $clientsecert );
+			$redirect_uri = admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7' );
+			if ( is_ssl() ) {
+				$redirect_uri = str_replace( 'http://', 'https://', $redirect_uri );
+			}
+			$client->setRedirectUri( $redirect_uri );
+		}
+
 		$client->setAccessType( 'offline' );
 		$client->setPrompt('consent');
+		$client->setApprovalPrompt('force');
 		// Load previously authorized credentials from a database.
 		try {
 			if ( empty( $auth_token ) ) {
@@ -242,7 +391,13 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 			$wpsslc_accesstoken = self::wpsslc_option( 'wpssc_google_accessToken' );
 			if ( ! empty( $wpsslc_accesstoken ) ) {
 				$accesstoken = json_decode( $wpsslc_accesstoken, true );
-			} else {
+				if ( is_array( $accesstoken ) && isset( $accesstoken['error'] ) ) {
+					parent::wpsslc_update_option( 'wpssc_google_accessToken', '' );
+					$accesstoken = null;
+				}
+			}
+			
+			if ( empty( $accesstoken ) ) {
 				if ( empty( $auth_token ) ) {
 					$auth_url = $client->createAuthUrl();
 					return $auth_url;
@@ -250,7 +405,13 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 					$authcode = trim( $auth_token );
 					// Exchange authorization code for an access token.
 					$accesstoken = $client->fetchAccessTokenWithAuthCode( $authcode );
-					if(! isset( $accesstoken['refresh_token'] ) || empty( $accesstoken['refresh_token'] ) ){
+					if ( is_array( $accesstoken ) && isset( $accesstoken['error'] ) && ! empty( $accesstoken['error'] ) ) {
+						if ( $flag ) {
+							return $accesstoken['error'];
+						}
+						return false;
+					}
+					if ( ! isset( $accesstoken['refresh_token'] ) || empty( $accesstoken['refresh_token'] ) ) {
 						$accesstoken['refresh_token'] = $client->getRefreshToken();
 					}
 					// Store the credentials to disk.
@@ -269,7 +430,7 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 			if ( $client->isAccessTokenExpired() ) {
 				// save refresh token to some variable.				
 				$refreshtokensaved = ( isset( $accesstoken['refresh_token'] ) && !empty( $accesstoken['refresh_token'] ) ) ? $accesstoken['refresh_token'] : $client->getRefreshToken();
-				if( Null === $refreshtokensaved || empty( $refreshtokensaved ) ){
+				if( null === $refreshtokensaved || empty( $refreshtokensaved ) ){
 					if ( $flag ) {
 						$m = 'Please revoke the token and generate it again.';
 						return $m;
@@ -277,6 +438,7 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 						return false;
 					}
 				}
+
 				$newaccesstoken = $client->fetchAccessTokenWithRefreshToken( $refreshtokensaved );
 
 				if ( is_array( $newaccesstoken ) && isset( $newaccesstoken['error'] ) && ! empty( $newaccesstoken['error'] ) ) {
@@ -288,6 +450,7 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 				
 				// pass access token to some variable.
 				$accesstokenupdated = $client->getAccessToken();
+
 				if(! isset( $accesstokenupdated['refresh_token'] ) ){
 					// append refresh token.
 					$accesstokenupdated['refresh_token'] = $refreshtokensaved;
@@ -306,6 +469,61 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 		}
 
 		return $client;
+	}
+
+	/**
+	 * Check if a cached access token is expired.
+	 */
+	private function is_token_expired( $token ) {
+		if ( ! is_array( $token ) || ! isset( $token['created'] ) || ! isset( $token['expires_in'] ) ) {
+			return true;
+		}
+		// Consider token expired 5 minutes early for safety margin
+		return ( $token['created'] + $token['expires_in'] - 300 ) < time();
+	}
+
+	/**
+	 * Retrieve a fresh temporary access token from central server.
+	 */
+	private function fetch_token_from_central_server( $refresh_token = '' ) {
+		$installation_id = self::wpsslc_get_installation_id();
+
+		$response = wp_remote_post( add_query_arg( 'action', 'token', WPSSLC_CENTRAL_OAUTH_URL ), array(
+			'timeout' => 30,
+			'body'    => array(
+				'plugin_id'       => WPSSLC_PLUGIN_ID,
+				'installation_id' => $installation_id,
+				'refresh_token'   => $refresh_token,
+			),
+		) );
+
+		if ( is_wp_error( $response ) ) {
+			return array( 'error' => $response->get_error_message() );
+		}
+
+		$body = wp_remote_retrieve_body( $response );
+		
+		// Clean and decode JSON safely (bypassing any whitespace/PHP warnings)
+		$data = null;
+		$start = strpos( $body, '{' );
+		$end   = strrpos( $body, '}' );
+		if ( false !== $start && false !== $end ) {
+			$data = json_decode( substr( $body, $start, $end - $start + 1 ), true );
+		}
+
+		if ( ! is_array( $data ) || ! isset( $data['success'] ) || ! $data['success'] ) {
+			$msg = ( is_array( $data ) && isset( $data['data']['message'] ) ) ? $data['data']['message'] : 'Invalid response from central token server.';
+			return array( 'error' => $msg );
+		}
+
+		$returned_refresh = ( isset( $data['data']['refresh_token'] ) && ! empty( $data['data']['refresh_token'] ) ) ? $data['data']['refresh_token'] : $refresh_token;
+
+		return array(
+			'access_token'  => $data['data']['access_token'],
+			'refresh_token' => $returned_refresh,
+			'expires_in'    => isset( $data['data']['expires_in'] ) ? intval( $data['data']['expires_in'] ) : 3600,
+			'created'       => time(),
+		);
 	}
 	/**
 	 * Fetch Spreadsheet list from Google Drive.
@@ -364,6 +582,7 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 		self::refreshobject();
 		$param                  = array();
 		$param['spreadsheetid'] = trim( $spreadsheetid );
+		// $sheetname is a full A1 range; callers quote the sheet name themselves.
 		$param['sheetname']     = trim( $sheetname );
 		return parent::get_values( self::$instance_service, $param );
 	}
@@ -419,7 +638,9 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 
 	    } catch (Throwable $e) {
 	        // Prevent WordPress fatal error
-	        error_log('WPSyncSheets get_sheet_list error: '.$e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+	        if (defined('WP_DEBUG') && WP_DEBUG) {
+	        	error_log('WPSyncSheets get_sheet_list error: '.$e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+	        }
 	        return array();
 	    }
 
@@ -618,6 +839,29 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 		return parent::batchupdate( self::$instance_service, $param );
 	}
 	/**
+	 * Quote a sheet/tab name for use in an A1 notation range.
+	 *
+	 * An unquoted name is parsed as a cell reference when it looks like one, so a
+	 * tab called "CF7" resolves to column CF row 7 instead of the sheet. Wrapping
+	 * the name in single quotes removes that ambiguity, and also covers names
+	 * containing spaces. Embedded apostrophes are escaped by doubling them, as
+	 * the A1 grammar requires.
+	 *
+	 * @param string $sheetname Sheet/tab name.
+	 * @since 1.8.1
+	 *
+	 * @return string Quoted name, or an empty string when no name was given.
+	 */
+	public static function wpsslc_quote_sheet_name( $sheetname ) {
+		$sheetname = trim( (string) $sheetname );
+
+		if ( '' === $sheetname ) {
+			return '';
+		}
+
+		return "'" . str_replace( "'", "''", $sheetname ) . "'";
+	}
+	/**
 	 * Prepare parameter array.
 	 *
 	 * @param string $spreadsheetid Spreadsheet Name.
@@ -713,5 +957,195 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 	 */
 	public function clear( $param = array() ) {
 		return parent::clearsheet( self::$instance_service, $param );
+	}
+
+	/**
+	 * Verify if Google Sheets API is enabled in the Google Cloud Console.
+	 * 
+	 * @return bool
+	 * @throws \Google_Service_Exception
+	 */
+	public function test_sheets_api() {
+		try {
+			self::refreshobject();
+			if ( empty( self::$instance_service ) ) {
+				return false;
+			}
+			// Attempt to fetch metadata for a dummy spreadsheet ID '1'
+			self::$instance_service->spreadsheets->get('1');
+		} catch ( \Google_Service_Exception $e ) {
+			$errors = $e->getErrors();
+			if ( ! empty( $errors ) ) {
+				foreach ( $errors as $err ) {
+					$reason = isset( $err['reason'] ) ? $err['reason'] : '';
+					if ( 'accessNotConfigured' === $reason || 'serviceDisabled' === $reason ) {
+						// Sheets API is disabled, throw the exception to trigger the settings page error banner
+						throw $e;
+					}
+				}
+			}
+		} catch ( \Exception $e ) {
+			// Other exceptions
+		}
+		return true;
+	}
+
+	public function get_direct_auth_client() {
+		$this->wpsslc_load_library();
+		$client = new \Google_Client();
+		$client->setApplicationName( 'WPSyncSheets Lite For Contact Form 7 - Contact Form 7 Google Spreadsheet Addon' );
+		$client->setScopes( \Google_Service_Sheets::SPREADSHEETS_READONLY );
+		$client->setScopes( \Google_Service_Drive::DRIVE_METADATA_READONLY );
+		$client->addScope( \Google_Service_Sheets::SPREADSHEETS );
+		$client->setClientId( WPSSLC_DIRECT_CLIENT_ID );
+		$client->setRedirectUri( WPSSLC_DIRECT_REDIRECT_URI );
+		$client->setAccessType( 'offline' );
+		$client->setPrompt( 'consent' );
+		return $client;
+	}
+
+	public function start_direct_connection( $is_wizard = false ) {
+		$installation_id = self::wpsslc_get_installation_id();
+
+		// 1. Backend registration request
+		$register_response = wp_remote_post( add_query_arg( 'action', 'register', WPSSLC_CENTRAL_OAUTH_URL ), array(
+			'timeout' => 15,
+			'body'    => array(
+				'plugin_id'       => WPSSLC_PLUGIN_ID,
+				'installation_id' => $installation_id,
+				'site_url'        => site_url(),
+				'home_url'        => home_url(),
+				'plugin_version'  => WPSSLC_VERSION,
+			),
+		) );
+
+		if ( is_wp_error( $register_response ) ) {
+			return new \WP_Error( 'register_failed', 'cURL Error: ' . $register_response->get_error_message() );
+		}
+
+		$register_body = wp_remote_retrieve_body( $register_response );
+		
+		// Clean and decode JSON safely
+		$register_data = null;
+		$start = strpos( $register_body, '{' );
+		$end   = strrpos( $register_body, '}' );
+		if ( false !== $start && false !== $end ) {
+			$register_data = json_decode( substr( $register_body, $start, $end - $start + 1 ), true );
+		}
+
+		if ( ! is_array( $register_data ) || ! isset( $register_data['success'] ) || ! $register_data['success'] ) {
+			$error_msg = ( is_array( $register_data ) && isset( $register_data['data']['message'] ) ) ? $register_data['data']['message'] : 'Registration rejected. Response: ' . substr( wp_strip_all_tags( $register_body ), 0, 300 );
+			return new \WP_Error( 'register_failed', $error_msg );
+		}
+
+		// 2. Build secure base64 state parameters
+		if ( $is_wizard ) {
+			$return_url = admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7&step=api&wizard=1' );
+		} else {
+			$return_url = admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7&tab=wpsslc-nav-googleapi' );
+		}
+		if ( is_ssl() ) {
+			$return_url = str_replace( 'http://', 'https://', $return_url );
+		}
+		$state_secret = self::generate_random_password( 24, false );
+		set_transient( 'wpssc_oauth_state', $state_secret, 600 ); // Save local state check
+
+		$state_payload = array(
+			'plugin_id'       => WPSSLC_PLUGIN_ID,
+			'installation_id' => $installation_id,
+			'return_url'      => $return_url,
+			'state'           => $state_secret,
+			'site_url'        => site_url(),
+		);
+		$state = str_replace( array( '+', '/', '=' ), array( '-', '_', '' ), base64_encode( wp_json_encode( $state_payload ) ) );
+
+		// 3. Generate redirect start URL
+		$auth_url = add_query_arg( array(
+			'action'          => 'start',
+			'plugin_id'       => WPSSLC_PLUGIN_ID,
+			'installation_id' => $installation_id,
+			'state'           => $state,
+			'return_url'      => $return_url,
+		), WPSSLC_CENTRAL_OAUTH_URL );
+
+		return $auth_url;
+	}
+
+	public function disconnect_site() {
+		$mode = get_option( 'wpssc_oauth_mode' );
+		if ( 'direct' === $mode ) {
+			wp_remote_post( add_query_arg( 'action', 'disconnect', WPSSLC_CENTRAL_OAUTH_URL ), array(
+				'timeout' => 15,
+				'body'    => array(
+					'plugin_id'       => WPSSLC_PLUGIN_ID,
+					'installation_id' => self::wpsslc_get_installation_id(),
+				),
+			) );
+		}
+
+		// Clean local database settings
+		delete_option( 'wpssc_google_account_email' );
+		parent::wpsslc_update_option( 'wpssc_google_accessToken', '' );
+	}
+
+	/**
+	 * Get connected Google account email, resolving and caching if not yet saved.
+	 *
+	 * @return string
+	 */
+	public function get_google_account_email() {
+		$email = get_option( 'wpssc_google_account_email', '' );
+		if ( ! empty( $email ) ) {
+			return $email;
+		}
+
+		if ( ! $this->checkcredenatials() ) {
+			return '';
+		}
+
+		// Try to extract from cached token payload or fetch from Google API
+		$token_str = parent::wpsslc_option( 'wpssc_google_accessToken' );
+		$token     = ! empty( $token_str ) ? json_decode( $token_str, true ) : null;
+
+		if ( is_array( $token ) && ! empty( $token['id_token'] ) ) {
+			$jwt_parts = explode( '.', $token['id_token'] );
+			if ( isset( $jwt_parts[1] ) ) {
+				$payload = json_decode( base64_decode( strtr( $jwt_parts[1], '-_', '+/' ) ), true );
+				if ( is_array( $payload ) && ! empty( $payload['email'] ) ) {
+					$email = sanitize_email( $payload['email'] );
+					update_option( 'wpssc_google_account_email', $email );
+					return $email;
+				}
+			}
+		}
+
+		$client = $this->getClient();
+		if ( $client instanceof \Google_Client ) {
+			$access_token_data = $client->getAccessToken();
+			$access_token      = is_array( $access_token_data ) && isset( $access_token_data['access_token'] ) ? $access_token_data['access_token'] : '';
+			if ( ! empty( $access_token ) ) {
+				$email = $this->fetch_google_account_email( $access_token );
+			}
+
+			if ( empty( $email ) ) {
+				try {
+					$drive = new \Google_Service_Drive( $client );
+					$about = $drive->about->get( array( 'fields' => 'user(emailAddress)' ) );
+					if ( $about && $about->getUser() && $about->getUser()->getEmailAddress() ) {
+						$email = $about->getUser()->getEmailAddress();
+					}
+				} catch ( \Exception $e ) {
+					// Fall through.
+				}
+			}
+
+			if ( ! empty( $email ) ) {
+				$email = sanitize_email( $email );
+				update_option( 'wpssc_google_account_email', $email );
+				return $email;
+			}
+		}
+
+		return '';
 	}
 }

@@ -946,6 +946,9 @@ p.inputoption_note
 	width: fit-content;
 	margin: 20px auto;
 }
+#informationdivwpsslc.wpsslc-upgrade-pro-informationdiv .button-primary .dashicons-admin-links:before {
+	color: #fff !important;
+}
 #informationdivwpsslc.wpsslc-upgrade-pro-informationdiv .button:before{
 	content: unset;
 }

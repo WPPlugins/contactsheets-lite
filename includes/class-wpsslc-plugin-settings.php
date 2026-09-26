@@ -155,29 +155,42 @@ class WPSSLC_Plugin_Settings
 			wp_enqueue_script('jquery');
 			wp_enqueue_script('jquery-ui-sortable');
 
-			wp_enqueue_script(
-			    'wpsslc-admin-setting',
-			    WPSSLC_URL . 'assets/js/wpsslc-admin-setting.js',
-			    array('jquery', 'jquery-ui-sortable'), // ✅ REQUIRED
-			    WPSSLC_VERSION,
-			    true // footer
-			);
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Checking page and wizard query parameters for script loading.
+			$is_wizard = ( isset( $_GET['page'] ) && 'wpsyncsheets-for-contact-form-7' === sanitize_key( wp_unslash( $_GET['page'] ) ) && ( class_exists( 'WPSSLC_Setup_Wizard_State' ) && ( WPSSLC_Setup_Wizard_State::is_wizard_request() || ! WPSSLC_Setup_Wizard_State::is_completed() ) ) );
 
-			wp_localize_script(
-				'wpsslc-admin-setting',
-				'ajax_login_object',
-				array(
-				'ajaxurl' => admin_url('admin-ajax.php'),
-				'adminSettingsPageUrl' => admin_url('admin.php?page=wpsyncsheets-for-contact-form-7'),
-				'nonce' => wp_create_nonce('wpssc_toggle_nonce'),
-			),
-			);
+			if ( ! $is_wizard ) {
+				wp_enqueue_script(
+				    'wpsslc-admin-setting',
+				    WPSSLC_URL . 'assets/js/wpsslc-admin-setting.js',
+				    array('jquery', 'jquery-ui-sortable'), // ✅ REQUIRED
+				    WPSSLC_VERSION . '-' . filemtime( WPSSLC_PATH . 'assets/js/wpsslc-admin-setting.js' ),
+				    true // footer
+				);
+
+				wp_localize_script(
+					'wpsslc-admin-setting',
+					'ajax_login_object',
+					array(
+					'ajaxurl' => admin_url('admin-ajax.php'),
+					'adminSettingsPageUrl' => admin_url('admin.php?page=wpsyncsheets-for-contact-form-7'),
+					'nonce' => wp_create_nonce('wpssc_toggle_nonce'),
+					'wizard_nonce' => wp_create_nonce('wpsslc_setup_wizard_nonce'),
+				),
+				);
+			}
+
+			// Enqueue the bundled Outfit/Inter faces. Served locally rather than from
+			// fonts.googleapis.com so no admin request reaches a third-party host.
+			wp_enqueue_style( 'wpsslc-fonts', WPSSLC_URL . 'assets/css/wpsslc-fonts.css', array(), WPSSLC_VERSION );
 
 			if ('wpsyncsheets-for-contact-form-7' !== $page) {
 				wp_enqueue_style('wpsslc-admin-setting', WPSSLC_URL . 'assets/css/wpsslc-admin-setting.css', WPSSLC_VERSION, true);
 			}
-			// phpcs:ignore
-			wp_register_style('wpsslc-wp-admin-plugin-setting', WPSSLC_URL . 'assets/css/wpsslc-admin-plugin-setting-style.css', false, WPSSLC_VERSION);
+			$css_version = defined( 'WPSSLC_VERSION' ) ? WPSSLC_VERSION : '1.0';
+			if ( defined( 'WPSSLC_DIR' ) && file_exists( WPSSLC_DIR . 'assets/css/wpsslc-admin-plugin-setting-style.css' ) ) {
+				$css_version .= '.' . filemtime( WPSSLC_DIR . 'assets/css/wpsslc-admin-plugin-setting-style.css' );
+			}
+			wp_register_style('wpsslc-wp-admin-plugin-setting', WPSSLC_URL . 'assets/css/wpsslc-admin-plugin-setting-style.css', false, $css_version);
 			wp_enqueue_style('wpsslc-wp-admin-plugin-setting');
 
 			wp_register_script(
@@ -264,26 +277,26 @@ class WPSSLC_Plugin_Settings
 	{
 
 		if (!current_user_can('manage_options')) {
-			wp_send_json_error();
+			wp_send_json_error(['message' => 'Permission denied']);
 		}
 
 		check_ajax_referer('wpssc_toggle_nonce', 'nonce');
 
 		$form_id = isset($_POST['form_id']) ? intval($_POST['form_id']) : 0;
 		if (!$form_id) {
-			wp_send_json_error();
+			wp_send_json_error(['message' => 'Invalid form ID']);
 		}
 
-		$current = get_post_meta($form_id, 'wpssc_enable_db_save', true);
+		$status = isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : '';
+		if ('yes' === $status || 'no' === $status) {
+			$new_status = $status;
+		} else {
+			$current = get_post_meta($form_id, 'wpssc_enable_db_save', true);
+			$new_status = ('no' === (string)$current) ? 'yes' : 'no';
+		}
 
-		if ('yes' === $current) {
-			update_post_meta($form_id, 'wpssc_enable_db_save', 'no');
-			wp_send_json_success(['status' => 'no']);
-		}
-		else {
-			update_post_meta($form_id, 'wpssc_enable_db_save', 'yes');
-			wp_send_json_success(['status' => 'yes']);
-		}
+		update_post_meta($form_id, 'wpssc_enable_db_save', $new_status);
+		wp_send_json_success(['status' => $new_status]);
 	}
 
 	public function wpssc_handle_export()
@@ -330,7 +343,14 @@ class WPSSLC_Plugin_Settings
 		$mode = isset($_REQUEST['wpssc_export_mode']) ? sanitize_text_field(wp_unslash($_REQUEST['wpssc_export_mode'])) : '';
 		$search = isset($_GET['s']) ? sanitize_text_field(wp_unslash($_GET['s'])) : '';
 
-		$orderby = isset($_GET['orderby']) ? sanitize_text_field(wp_unslash($_GET['orderby'])) : 'data_id';
+		// Whitelist the sort column against the real table columns. esc_sql() escapes
+		// quotes but does not make an identifier safe, so an allow-list is the only
+		// correct protection for an interpolated ORDER BY.
+		$allowed_orderby = array('id', 'cf7_id', 'data_id', 'name', 'value');
+		$orderby = isset($_GET['orderby']) ? sanitize_key(wp_unslash($_GET['orderby'])) : 'data_id';
+		if (!in_array($orderby, $allowed_orderby, true)) {
+			$orderby = 'data_id';
+		}
 		$order = isset($_GET['order']) ? strtoupper(sanitize_text_field(wp_unslash($_GET['order']))) : 'DESC';
 		$order = 'ASC' === $order ? 'ASC' : 'DESC';
 
@@ -475,7 +495,7 @@ class WPSSLC_Plugin_Settings
 		$safe_table = esc_sql($table);
 		$safe_orderby = esc_sql($orderby);
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $safe_table/$safe_orderby are esc_sql()-escaped; $order is whitelisted to ASC/DESC; $where is built entirely from $wpdb->prepare() calls.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $safe_table is built from $wpdb->prefix; $safe_orderby is whitelisted to known column names and $order to ASC/DESC; $where is built entirely from $wpdb->prepare() calls.
 		$data_ids = $wpdb->get_col("
 	        SELECT DISTINCT t1.data_id
 	        FROM $safe_table t1
@@ -691,6 +711,23 @@ class WPSSLC_Plugin_Settings
 	public function wpsslc_plugin_page()
 	{
 
+		if ( class_exists( 'WPSSLC_Setup_Wizard_State' ) && ( WPSSLC_Setup_Wizard_State::is_wizard_request() || ! WPSSLC_Setup_Wizard_State::is_completed() ) ) {
+			WPSSLC_Setup_Wizard_State::initialize();
+			// Sync step from query parameter if present
+			if ( isset( $_GET['step'] ) ) {
+				$step = sanitize_key( $_GET['step'] );
+				$allowed_steps = array( 'api', 'database', 'form', 'mapping', 'settings', 'testing', 'complete' );
+				if ( in_array( $step, $allowed_steps, true ) ) {
+					WPSSLC_Setup_Wizard_State::update_state( array(
+						'current_step' => $step,
+					) );
+				}
+			}
+			$state = WPSSLC_Setup_Wizard_State::get_state();
+			include WPSSLC_PATH . 'setup-wizard/views/wizard.php';
+			return;
+		}
+
 		$wpsslc_error = '';
 		$wpsslc_token_error = false;
 		$wpsslc_error_general = '';
@@ -698,11 +735,11 @@ class WPSSLC_Plugin_Settings
 		$wpsslc_generalsettings = '';
 		$wpsslc_emsettings = '';
 		$wpsslc_supportsettings = '';
-		if (!isset($_GET['tab'])) {
+		if (!isset($_GET['tab']) || 'wpsslc-nav-googleapi' === $_GET['tab']) {
 			// Google API Settings Tab.
 			if (isset($_POST['submit']) || isset($_POST['revoke'])) {
 				if (!isset($_POST['wpsslc_api_settings']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['wpsslc_api_settings'])), 'save_api_settings')) {
-					$wpsslc_error = '<div class="error token_error"><p><strong class="err-msg">Error: Sorry, your nonce did not verify.</strong></p></div>';
+					$wpsslc_error = '<strong class="err-msg">Error: Sorry, your nonce did not verify.</strong>';
 				}
 				else {
 					if (isset($_POST['client_token'])) {
@@ -712,28 +749,86 @@ class WPSSLC_Plugin_Settings
 						$wpsslc_clienttoken = '';
 					}
 					if (isset($_POST['client_id']) && isset($_POST['client_secret'])) {
-						$wpsslc_google_settings = array(sanitize_text_field(wp_unslash($_POST['client_id'])), sanitize_text_field(wp_unslash($_POST['client_secret'])), $wpsslc_clienttoken);
+						$wpsslc_google_settings = array(sanitize_text_field(wp_unslash($_POST['client_id'])), sanitize_text_field(wp_unslash($_POST['client_secret'])), '');
 					}
 					else {
 						$wpsslc_google_settings_value = self::$instance_api->wpsslc_option('wpssc_google_settings');
-						$wpsslc_google_settings = array($wpsslc_google_settings_value[0], $wpsslc_google_settings_value[1], $wpsslc_clienttoken);
+						$wpsslc_google_settings = array($wpsslc_google_settings_value[0], $wpsslc_google_settings_value[1], '');
 					}
 					self::$instance_api->wpsslc_update_option('wpssc_google_settings', $wpsslc_google_settings);
+					
+					update_option( 'wpssc_oauth_mode', 'legacy' );
+
 					if (isset($_POST['revoke'])) {
 						$wpsslc_google_settings = self::$instance_api->wpsslc_option('wpssc_google_settings');
 						$wpsslc_google_settings[2] = '';
 						self::$instance_api->wpsslc_update_option('wpssc_google_settings', $wpsslc_google_settings);
 						self::$instance_api->wpsslc_update_option('wpssc_google_accessToken', '');
+						delete_option( 'wpssc_google_account_email' );
+					} elseif (isset($_POST['submit']) && !empty($_POST['client_id']) && !empty($_POST['client_secret'])) {
+						// Auto redirect manual credentials save directly to consent screen
+						$wpsslc_auth_url = self::$instance_api->getClient();
+						if ( filter_var( $wpsslc_auth_url, FILTER_VALIDATE_URL ) ) {
+							add_filter(
+								'allowed_redirect_hosts',
+								function( $wpsslc_hosts ) {
+									$wpsslc_hosts[] = 'accounts.google.com';
+									return $wpsslc_hosts;
+								}
+							);
+							wp_safe_redirect( $wpsslc_auth_url );
+							exit;
+						}
 					}
 				}
 			}
 		}
 		if (isset($_GET['code']) && !empty(sanitize_text_field(wp_unslash($_GET['code'])))) {
 			$wpsslc_code = sanitize_text_field(wp_unslash($_GET['code']));
+			
+			// Direct Mode Callback Verification
+			$state_param = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
+			$saved_state = get_transient( 'wpssc_oauth_state' );
+			$url_safe_state = str_replace( array( '-', '_' ), array( '+', '/' ), $state_param );
+			$mod4 = strlen( $url_safe_state ) % 4;
+			if ( $mod4 ) {
+				$url_safe_state .= substr( '====', $mod4 );
+			}
+			$decoded_state   = json_decode( base64_decode( $url_safe_state ), true );
+			$incoming_secret = ( is_array( $decoded_state ) && isset( $decoded_state['state'] ) ) ? $decoded_state['state'] : $state_param;
+
+			if ( 'direct' === ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_get_oauth_mode() ) {
+				if ( empty( $saved_state ) || ( $incoming_secret !== $saved_state && $state_param !== $saved_state ) ) {
+					wp_safe_redirect(admin_url('admin.php?page=wpsyncsheets-for-contact-form-7&tab=wpsslc-nav-googleapi&error=' . urlencode('Invalid OAuth state security check.')));
+					exit;
+				}
+				delete_transient( 'wpssc_oauth_state' );
+			}
+
 			$wpsslc_token_value = $wpsslc_code;
 			$wpsslc_google_settings = self::$instance_api->wpsslc_option('wpssc_google_settings');
+			if ( ! is_array( $wpsslc_google_settings ) ) {
+				$wpsslc_google_settings = array( '', '', '' );
+			}
 			$wpsslc_google_settings[2] = $wpsslc_code;
 			self::$instance_api->wpsslc_update_option('wpssc_google_settings', $wpsslc_google_settings);
+			self::$instance_api->wpsslc_update_option('wpssc_google_accessToken', '');
+
+			// Exchange authorization code for access tokens
+			self::$instance_api->getClient( 1 );
+
+			// Fetch connected Google account email
+			$tokens_json = self::$instance_api->wpsslc_option( 'wpssc_google_accessToken' );
+			if ( ! empty( $tokens_json ) ) {
+				$tokens = json_decode( $tokens_json, true );
+				$access_token = isset( $tokens['access_token'] ) ? $tokens['access_token'] : '';
+				if ( ! empty( $access_token ) ) {
+					$email = self::$instance_api->fetch_google_account_email( $access_token );
+					if ( ! empty( $email ) ) {
+						update_option( 'wpssc_google_account_email', $email );
+					}
+				}
+			}
 
 			wp_safe_redirect(admin_url('admin.php?page=wpsyncsheets-for-contact-form-7&tab=wpsslc-nav-googleapi'));
 			exit;
@@ -741,22 +836,31 @@ class WPSSLC_Plugin_Settings
 
 		$wpsslc_google_settings_value = self::$instance_api->wpsslc_option('wpssc_google_settings');
 
-		if (!empty($wpsslc_google_settings_value[2])) {
+		$wpsslc_oauth_mode = ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_get_oauth_mode();
+		$wpsslc_has_token  = false;
+		if ( 'direct' === $wpsslc_oauth_mode ) {
+			$wpsslc_has_token = ! empty( self::$instance_api->wpsslc_option( 'wpssc_google_accessToken' ) );
+		} else {
+			$wpsslc_has_token = isset( $wpsslc_google_settings_value[2] ) && ! empty( $wpsslc_google_settings_value[2] );
+		}
+
+		if ($wpsslc_has_token) {
 			if (!self::$instance_api->checkcredenatials()) {
 				$wpsslc_error = self::$instance_api->getClient(1);
 				if ('Invalid token format' === (string)$wpsslc_error) {
-					$wpsslc_error = '<div class="error token_error"><p><strong class="err-msg">Error: Invalid Token - Revoke Token with below settings and try again.</strong></p></div>';
+					$wpsslc_error = '<strong class="err-msg">Error: Invalid Token - Revoke Token with below settings and try again.</strong>';
 				}
 				else {
-					$wpsslc_error = '<div class="error token_error"><p><strong class="err-msg">Error: ' . $wpsslc_error . '</strong></p></div>';
+					$wpsslc_error = '<strong class="err-msg">Error: ' . $wpsslc_error . '</strong>';
 				}
 				$wpsslc_token_error = true;
 			}
 		}
 
-		if (empty($wpsslc_error) && !empty($wpsslc_google_settings_value[2])) {
+		if (empty($wpsslc_error) && $wpsslc_has_token) {
 			try {
 				$spreadsheets_list = self::$instance_api->get_spreadsheet_listing();
+				self::$instance_api->test_sheets_api();
 			}
 			catch (Exception $e) {
 
@@ -773,38 +877,51 @@ class WPSSLC_Plugin_Settings
 					$reason = $error['error'];
 				}
 				if ('insufficientPermissions' === (string)$reason) {
-					$wpsslc_error = '<div class="error token_error"><p><strong class="err-msg">Error: Insufficient Permissions - Revoke Token with below settings and when generating access token select all the permissions.</strong></p></div>';
+					$wpsslc_error = '<strong class="err-msg">Error: Insufficient Permissions - Revoke Token with below settings and when generating access token select all the permissions.</strong>';
 				}
-				if ('accessNotConfigured' === (string)$reason) {
-					$wpsslc_error = '<div class="error token_error"><p><strong class="err-msg">Error: Access not Configured - Please enable Google Sheets API and Google Drive API. Follow the <a target="_blank" href="https://docs.wpsyncsheets.com/wpssc-google-sheets-api-settings/" style="color:#000;">Google Sheets API Settings documentation</a> to enable APIs.</strong></p></div>';
+				if ('accessNotConfigured' === (string)$reason || 'serviceDisabled' === (string)$reason || 'SERVICE_DISABLED' === (string)$reason) {
+					$wpsslc_error = '<strong class="err-msg">Error: Access not Configured - Please enable Google Sheets API and Google Drive API. Follow the <a target="_blank" rel="noopener noreferrer" href="https://docs.wpsyncsheets.com/wpssc-google-sheets-api-settings/">Google Sheets API Settings documentation</a> to enable APIs.</strong>';
 				}
 				if (empty($wpsslc_error) && '' !== (string)$reason) {
-					$wpsslc_error = '<div class="error token_error"><p><strong class="err-msg">Error: Invalid Credentials - Reset settings and try again.</strong></p></div>';
+					$wpsslc_error = '<strong class="err-msg">Error: Invalid Credentials - Reset settings and try again.</strong>';
 				}
 				$wpsslc_token_error = true;
 			}
 		}
 		$show_tab = 'dashboard';
 		$get_tab = isset($_GET['tab']) ? sanitize_text_field(wp_unslash($_GET['tab'])) : '';
+		$get_view = isset($_GET['view']) ? sanitize_text_field(wp_unslash($_GET['view'])) : '';
 
-		if (!isset($wpsslc_google_settings_value[0]) || empty($wpsslc_google_settings_value[0]) || 'wpsslc-nav-dashboard' === $get_tab) {
+		$wpsslc_oauth_mode = ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_get_oauth_mode();
+		$wpsslc_has_client_id = ( 'direct' === $wpsslc_oauth_mode ) ? true : ( isset( $wpsslc_google_settings_value[0] ) && ! empty( $wpsslc_google_settings_value[0] ) );
+		$wpsslc_has_token = ( 'direct' === $wpsslc_oauth_mode ) ? ! empty( self::$instance_api->wpsslc_option( 'wpssc_google_accessToken' ) ) : ( isset( $wpsslc_google_settings_value[2] ) && ! empty( $wpsslc_google_settings_value[2] ) );
+
+		if ( 'wpsslc-nav-dashboard' === $get_tab || 'dashboard' === $get_tab ) {
 			$show_tab = 'dashboard';
 		}
-		elseif ($wpsslc_token_error || !isset($wpsslc_google_settings_value[2]) || empty($wpsslc_google_settings_value[2]) || 'wpsslc-nav-googleapi' === $get_tab) {
+		elseif ( 'wpsslc-nav-googleapi' === $get_tab || 'googleapi' === $get_tab || 'api' === $get_tab ) {
 			$show_tab = 'api';
 		}
-
-		if (isset($_GET['page']) && 'wpsyncsheets-for-contact-form-7' === $_GET['page']) {
-
-			// If viewing entries
-			if (isset($_GET['view']) && in_array($_GET['view'], array('entry', 'entries', 'forms'), true)) {
-				$show_tab = 'forms';
-
-			// If inside forms listing (example: search, pagination)
-			}
-			elseif (isset($_GET['tab']) && 'forms' === $_GET['tab']) {
-				$show_tab = 'forms';
-			}
+		elseif ( 'wpssc-nav-forms' === $get_tab || 'forms' === $get_tab ) {
+			$show_tab = 'forms';
+		}
+		elseif ( 'wpsslc-nav-freevspro' === $get_tab || 'freevspro' === $get_tab ) {
+			$show_tab = 'freevspro';
+		}
+		elseif ( in_array( $get_view, array( 'entry', 'entries' ), true ) ) {
+			$show_tab = 'forms';
+		}
+		elseif ( isset( $_GET['error'] ) || $wpsslc_token_error || ! $wpsslc_has_token ) {
+			$show_tab = 'api';
+		}
+		elseif ( ! $wpsslc_has_client_id ) {
+			$show_tab = 'dashboard';
+		}
+		elseif ( 'forms' === $get_view ) {
+			$show_tab = 'forms';
+		}
+		else {
+			$show_tab = 'dashboard';
 		}
 
 ?>
@@ -980,7 +1097,7 @@ class WPSSLC_Plugin_Settings
 										</p>
 									</div>
 									<div class="unlock-pro-button-section">
-										<a class="underline" href="javascript:void(0)" onclick="wpsslcNavTabLetsBegin(event, 'wpsslc-nav-googleapi')">
+										<a class="underline" href="<?php echo esc_url( admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7&reset_wizard=1' ) ); ?>">
 											Let's Connect
 										</a>
 									</div>
@@ -1285,137 +1402,174 @@ class WPSSLC_Plugin_Settings
 		}
 		else {
 ?>
-						<div class="wpsslc-top-subtext generalSetting-section">
-							<div class="generalSetting-left">
-								<h4><?php echo esc_html__('Google API Settings', 'contactsheets-lite'); ?></h4>
-								<p><?php echo esc_html__('Google APIs allow you to embed Google Services in your online site. To connect Google Drive and Google Sheets with your WordPress website, you need to generate dedicated API keys. To begin the process, kindly log in to your Gmail Account and follow the link to initiate the setup ', 'contactsheets-lite'); ?><a href="<?php echo esc_url(self::$doc_sheet_setting); ?>" target="_blank"><?php echo esc_html__('click here', 'contactsheets-lite'); ?>.</a></p>
-							</div>
-						</div>
-						<form method="post" action="<?php echo esc_html(admin_url('admin.php?page=wpsyncsheets-for-contact-form-7')); ?>">
-							<?php wp_nonce_field('save_api_settings', 'wpsslc_api_settings'); ?>
-							<div id="universal-message-container">
-								<div class="generalSetting-section">
-									<div class="integrationtabform">
-										<div class="options">
-											<ul class="form-table">
-												<li>
-													<label> <?php echo esc_html__('Client ID', 'contactsheets-lite'); ?> </label>
-													<div class="forminp forminp-text">
-														<input type="text" id="client_id" name="client_id" value="<?php echo isset($wpsslc_google_settings_value[0]) ? esc_attr($wpsslc_google_settings_value[0]) : ''; ?>" size="80" class = "googlesettinginput" placeholder="Enter Client Id" 
-															<?php
-			if (!empty($wpsslc_google_settings_value[0])) {
-				echo 'readonly';
-			}
-?>
-														/>
-													</div>
-												</li>
-												<li>
-													<label> <?php echo esc_html__('Client Secret Key', 'contactsheets-lite'); ?> </label>
-													<div class="forminp forminp-text">
-														<input type="text" id="client_secret" name="client_secret" value="<?php echo isset($wpsslc_google_settings_value[1]) ? esc_attr($wpsslc_google_settings_value[1]) : ''; ?>" size="80" class = "googlesettinginput" placeholder="Enter Client Secret" 
-															<?php
-			if (!empty($wpsslc_google_settings_value[1])) {
-				echo 'readonly';
-			}
-?>
-														/>
-													</div>
-												</li>
-												<?php
-			if (!empty($wpsslc_google_settings_value[0]) && !empty($wpsslc_google_settings_value[1])) {
-				$wpsslc_token_value = $wpsslc_google_settings_value[2];
-?>
-												<li>
-													<label><?php echo esc_html__('Client Token', 'contactsheets-lite'); ?></label>
-													<?php
-				if (empty($wpsslc_token_value) && !isset($_GET['code'])) {
-					$wpsslc_auth_url = self::$instance_api->getClient();
-					self::$instance_api->wpsslc_update_option('wpssc_share_enable', true);
-?>
-														<div id="authbtn">
-															<a href="<?php echo esc_url($wpsslc_auth_url); ?>" id="authlink" target="_blank" ><div class="wpsslc-button wpsslc-button-secondary"><?php echo esc_html__('Click here to generate an Authentication Token', 'contactsheets-lite'); ?></div></a>
-														</div>
-														<?php
-				}
-				$wpsslc_code = '';
-				$wpsslc_google_settings_value = self::$instance_api->wpsslc_option('wpssc_google_settings');
-?>
-													<div  id="authtext" 
-													<?php
-				if (!empty($wpsslc_token_value) || $wpsslc_code) {
-					echo 'class = "forminp forminp-text wpsslc-authtext" ';
-				}
-				else {
-					echo 'class="forminp forminp-text"';
-				}
-?>
-														><input type="text" name="client_token" value="<?php echo $wpsslc_token_value ? esc_attr($wpsslc_token_value) : esc_attr($wpsslc_code); ?>" size="80" placeholder="Please enter authentication code" id="client_token" class="googlesettinginput" 
-															<?php
-				if (!empty($wpsslc_google_settings_value[2])) {
-					echo 'readonly';
-				}
-?>
-														/>
-													</div>
-												</li>
-												<?php
-			}
-			if (!empty($wpsslc_token_value)) { ?>
-												<li>
-													<label></label>
-													<div><input type="submit" name="revoke" id="revoke" value = "Revoke Token" class="wpsslc-button wpsslc-button-secondary"/></div>
-												</li>
-												<?php
-			}?>
-											</ul>
-										</div>
-										<?php
-			$site_url = isset($_SERVER['SERVER_NAME']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_NAME'])) : '';
-			$site_url = str_replace('www.', '', $site_url);
-?>
-										<div class="submit-section">
-											<p class="submit">
-												<input type="submit" name="submit" id="submit" class="wpsslc-button wpsslc-button-primary" value="Save">
-												<?php
-			if (!empty($wpsslc_token_value) || !empty($wpsslc_google_settings_value[0]) || !empty($wpsslc_google_settings_value[1])) {
-?>
-														<input type="submit" name="reset_settings" id="reset_settings" value = "Reset" class="wpsslc-button wpsslc-button-primary reset_settings"/>
-													<?php
-			}?>
-											</p>
-										</div>
+						<?php
+						$is_connected = self::$instance_api->checkcredenatials();
+						$oauth_mode   = ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_get_oauth_mode();
+						$google_email = self::$instance_api->get_google_account_email();
+						if ( empty( $google_email ) ) {
+							$google_email = get_option( 'wpssc_google_account_email', '' );
+						}
+						$error_message = isset( $_GET['error'] ) ? sanitize_text_field( wp_unslash( $_GET['error'] ) ) : '';
+						$error_title   = esc_html__( 'Connection Error:', 'contactsheets-lite' );
+						if ( 'access_denied' === $error_message ) {
+							$error_title   = esc_html__( 'Connection Cancelled:', 'contactsheets-lite' );
+							$error_message = esc_html__( 'The Google Sheets connection was cancelled. Click "Connect with Google" to try again.', 'contactsheets-lite' );
+						} elseif ( 'invalid_grant' === $error_message ) {
+							$error_title   = esc_html__( 'Connection Error:', 'contactsheets-lite' );
+							$error_message = esc_html__( 'The authorization code is invalid or has expired. Please try connecting again.', 'contactsheets-lite' );
+						} elseif ( ! empty( $error_message ) ) {
+							$error_title   = esc_html__( 'Connection Error:', 'contactsheets-lite' );
+							$error_message = str_replace( '_', ' ', $error_message );
+						}
+						
+						$wpsslc_google_settings_value = self::$instance_api->wpsslc_option( 'wpssc_google_settings' );
+						$client_id     = isset( $wpsslc_google_settings_value[0] ) ? $wpsslc_google_settings_value[0] : '';
+						$client_secret = isset( $wpsslc_google_settings_value[1] ) ? $wpsslc_google_settings_value[1] : '';
+						$site_url      = isset( $_SERVER['SERVER_NAME'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_NAME'] ) ) : '';
+						$site_url      = str_replace( 'www.', '', $site_url );
+						?>
+
+						<div class="wpsslwp-settings-connection-container wpsslc-settings-connection-container wpsslwp-wizard-step-content" data-oauth-mode="<?php echo esc_attr( $oauth_mode ); ?>">
+							<h2><?php echo esc_html__( 'Connect Google Sheets API', 'contactsheets-lite' ); ?></h2>
+							<p><?php echo esc_html__( 'Connect your WordPress site to Google Sheets to enable automated form submission synchronization.', 'contactsheets-lite' ); ?></p>
+
+							<?php if ( ! empty( $error_message ) ) : ?>
+								<div class="wpsslc-wizard-alert wpsslwp-wizard-alert error">
+									<span class="wpsslc-alert-icon">
+										<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+									</span>
+									<span class="wpsslc-wizard-alert-text">
+										<strong><?php echo esc_html( $error_title ); ?></strong> <?php echo esc_html( $error_message ); ?>
+									</span>
+									<button type="button" class="wpsslc-wizard-alert-close" aria-label="<?php esc_attr_e( 'Dismiss alert', 'contactsheets-lite' ); ?>">&times;</button>
+								</div>
+							<?php endif; ?>
+
+							<?php if ( $is_connected ) : ?>
+								<!-- Connected State View (Clean card matching WPForms) -->
+								<div class="wpsslwp-connection-status connected">
+									<span class="status-indicator"></span>
+									<span class="status-text">
+										<strong><?php echo esc_html__( 'Google Sheets Connected', 'contactsheets-lite' ); ?></strong>
+									</span>
+								</div>
+
+								<?php if ( ! empty( $google_email ) ) : ?>
+									<div class="wpsslwp-connected-account-info" style="display: flex !important; align-items: center !important; gap: 6px !important; margin-bottom: 16px !important;">
+										<span class="wpsslwp-account-email-label" style="color: #64748b !important; font-weight: 500 !important;"><?php echo esc_html__( 'Connected Account:', 'contactsheets-lite' ); ?></span>
+										<span class="wpsslwp-account-email" style="color: #0f172a !important; font-weight: 500 !important;"><?php echo esc_html( $google_email ); ?></span>
+										<span class="wpsslwp-account-verified-icon" style="display: inline-flex !important; align-items: center !important; color: #10b981 !important;">
+											<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 11 15 16 9"></polyline></svg>
+										</span>
+									</div>
+								<?php endif; ?>
+
+								<div class="wpsslwp-api-actions" style="margin-bottom: 24px !important;">
+									<button type="button" id="wpsslwp-api-reset" class="wpsslwp-button wpsslwp-button-danger"><?php echo esc_html__( 'Disconnect', 'contactsheets-lite' ); ?></button>
+								</div>
+							<?php else : ?>
+								<!-- Disconnected State: Direct Connection & Manual Toggle switcher -->
+								<div id="wpsslwp-direct-setup-section" class="wpsslwp-api-section" style="<?php echo ( 'direct' === $oauth_mode ) ? '' : 'display: none;'; ?>">
+									<div class="wpsslwp-connection-status ready">
+										<span class="status-indicator"></span>
+										<span class="status-text">
+											<strong><?php echo esc_html__( 'Ready to connect', 'contactsheets-lite' ); ?></strong>
+										</span>
+									</div>
+
+									<div class="wpsslwp-api-actions">
+										<button type="button" id="wpsslwp-api-connect-direct" class="wpsslwp-button wpsslwp-button-primary wpsslwp-button-large">
+											<?php echo esc_html__( 'Connect with Google', 'contactsheets-lite' ); ?>
+										</button>
+									</div>
+
+									<div class="wpsslwp-advanced-toggle-container">
+										<h4><?php echo esc_html__( 'Advanced Setup', 'contactsheets-lite' ); ?></h4>
+										<p><?php echo esc_html__( 'For users who already have their own Google OAuth credentials.', 'contactsheets-lite' ); ?></p>
+										<button type="button" id="wpsslwp-toggle-to-manual" class="wpsslwp-button wpsslwp-button-secondary" onclick="document.getElementById('wpsslwp-direct-setup-section').style.display='none'; document.getElementById('wpsslwp-manual-setup-section').style.display='block';">
+											<?php echo esc_html__( 'Use Manual Setup', 'contactsheets-lite' ); ?>
+										</button>
 									</div>
 								</div>
-								<div class="generalSetting-section copy-url-table">
-									<ul>
-										<li>
-											<label><?php echo esc_html__('Authorized Domain : ', 'contactsheets-lite'); ?></label>
-											<div class="copy-url-text"><span id="authorized_domain"><?php echo esc_html($site_url); ?></span>
-												<span class="copy-icon wpsslc-button" id="a_domain" onclick="wpsslcCopy('authorized_domain','a_domain');">
-													<svg width="15" height="18" viewBox="0 0 15 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-														<path d="M2.16667 17.3334C1.70833 17.3334 1.31597 17.1702 0.989583 16.8438C0.663194 16.5174 0.5 16.1251 0.5 15.6667V4.00008H2.16667V15.6667H11.3333V17.3334H2.16667ZM5.5 14.0001C5.04167 14.0001 4.64931 13.8369 4.32292 13.5105C3.99653 13.1841 3.83333 12.7917 3.83333 12.3334V2.33341C3.83333 1.87508 3.99653 1.48272 4.32292 1.15633C4.64931 0.829942 5.04167 0.666748 5.5 0.666748H13C13.4583 0.666748 13.8507 0.829942 14.1771 1.15633C14.5035 1.48272 14.6667 1.87508 14.6667 2.33341V12.3334C14.6667 12.7917 14.5035 13.1841 14.1771 13.5105C13.8507 13.8369 13.4583 14.0001 13 14.0001H5.5ZM5.5 12.3334H13V2.33341H5.5V12.3334Z" fill="#383E46"/>
-													</svg>
-													<span class="tooltip-text">Copied</span>
-												</span>
-											</div>
-										</li>
-										<li>
-											<label><?php echo esc_html__('Authorised redirect URIs : ', 'contactsheets-lite'); ?></label>
-											<div class="copy-url-text">
-												<span id="authorized_uri"><?php echo esc_html(admin_url('admin.php?page=wpsyncsheets-for-contact-form-7')); ?></span>
-												<span class="copy-icon wpsslc-button tooltip-click1" onclick="wpsslcCopy('authorized_uri','a_uri');" id="a_uri">
-													<svg width="15" height="18" viewBox="0 0 15 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-													<path d="M2.16667 17.3334C1.70833 17.3334 1.31597 17.1702 0.989583 16.8438C0.663194 16.5174 0.5 16.1251 0.5 15.6667V4.00008H2.16667V15.6667H11.3333V17.3334H2.16667ZM5.5 14.0001C5.04167 14.0001 4.64931 13.8369 4.32292 13.5105C3.99653 13.1841 3.83333 12.7917 3.83333 12.3334V2.33341C3.83333 1.87508 3.99653 1.48272 4.32292 1.15633C4.64931 0.829942 5.04167 0.666748 5.5 0.666748H13C13.4583 0.666748 13.8507 0.829942 14.1771 1.15633C14.5035 1.48272 14.6667 1.87508 14.6667 2.33341V12.3334C14.6667 12.7917 14.5035 13.1841 14.1771 13.5105C13.8507 13.8369 13.4583 14.0001 13 14.0001H5.5ZM5.5 12.3334H13V2.33341H5.5V12.3334Z" fill="#383E46"/>
-													</svg>
-													<span class="tooltip-text">Copied</span>
-												</span>
-											</div>
-										</li>
-									</ul>
+
+								<div id="wpsslwp-manual-setup-section" class="wpsslwp-api-section" style="<?php echo ( 'direct' === $oauth_mode ) ? 'display: none;' : ''; ?>">
+									<div class="wpsslwp-connection-status disconnected">
+										<span class="status-indicator"></span>
+										<span class="status-text">
+											<strong><?php echo esc_html__( 'Not Connected', 'contactsheets-lite' ); ?></strong>
+										</span>
+									</div>
+
+									<form id="wpsslwp-api-form" method="post" action="">
+										<div class="wpsslwp-form-group">
+											<label for="client_id"><?php echo esc_html__( 'Google Client ID', 'contactsheets-lite' ); ?></label>
+											<input type="text" id="client_id" name="client_id" value="<?php echo esc_attr( $client_id ); ?>" placeholder="<?php echo esc_attr__( 'Enter your Google Client ID', 'contactsheets-lite' ); ?>" required autocomplete="new-password" />
+										</div>
+
+										<div class="wpsslwp-form-group">
+											<label for="client_secret"><?php echo esc_html__( 'Google Client Secret', 'contactsheets-lite' ); ?></label>
+											<input type="password" id="client_secret" name="client_secret" value="<?php echo esc_attr( $client_secret ); ?>" placeholder="<?php echo esc_attr__( 'Enter your Google Client Secret', 'contactsheets-lite' ); ?>" required autocomplete="new-password" />
+										</div>
+
+										<div class="wpsslwp-api-actions">
+											<button type="button" id="wpsslwp-toggle-to-direct" class="wpsslwp-button wpsslwp-button-secondary" onclick="document.getElementById('wpsslwp-manual-setup-section').style.display='none'; document.getElementById('wpsslwp-direct-setup-section').style.display='block';">
+												<?php echo esc_html__( '← Use One-Click Setup', 'contactsheets-lite' ); ?>
+											</button>
+											<button type="submit" class="wpsslwp-button wpsslwp-button-primary">
+												<?php echo esc_html__( 'Authorize & Connect', 'contactsheets-lite' ); ?>
+											</button>
+										</div>
+									</form>
+								</div>
+							<?php endif; ?>
+
+							<div class="wpsslwp-step-help">
+								<h4><?php echo esc_html__( 'Need help obtaining Google API credentials?', 'contactsheets-lite' ); ?></h4>
+								<p><?php
+									/* translators: %s: Documentation link */
+									printf( wp_kses( __( 'Please follow our step-by-step <a href="%s" target="_blank">Google Sheets API Setup Documentation</a> to create your OAuth 2.0 Client Credentials in Google Cloud Console.', 'contactsheets-lite' ), array( 'a' => array( 'href' => array(), 'target' => array() ) ) ), esc_url( self::$doc_sheet_setting ) );
+								?></p>
+							</div>
+
+							<div class="wpsslwp-api-settings-panel">
+								<div id="universal-message-container">
+									<div class="generalSetting-section copy-url-table">
+										<ul>
+											<li>
+												<label><?php echo esc_html__( 'Authorized Domain : ', 'contactsheets-lite' ); ?></label>
+												<div class="copy-url-text">
+													<span id="authorized_domain"><?php echo esc_html( $site_url ); ?></span>
+													<span class="copy-icon wpsslc-button" id="a_domain" onclick="wpsslcCopy('authorized_domain','a_domain');">
+														<svg width="15" height="18" viewBox="0 0 15 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+															<path d="M2.16667 17.3334C1.70833 17.3334 1.31597 17.1702 0.989583 16.8438C0.663194 16.5174 0.5 16.1251 0.5 15.6667V4.00008H2.16667V15.6667H11.3333V17.3334H2.16667ZM5.5 14.0001C5.04167 14.0001 4.64931 13.8369 4.32292 13.5105C3.99653 13.1841 3.83333 12.7917 3.83333 12.3334V2.33341C3.83333 1.87508 3.99653 1.48272 4.32292 1.15633C4.64931 0.829942 5.04167 0.666748 5.5 0.666748H13C13.4583 0.666748 13.8507 0.829942 14.1771 1.15633C14.5035 1.48272 14.6667 1.87508 14.6667 2.33341V12.3334C14.6667 12.7917 14.5035 13.1841 14.1771 13.5105C13.8507 13.8369 13.4583 14.0001 13 14.0001H5.5ZM5.5 12.3334H13V2.33341H5.5V12.3334Z" fill="#383E46"/>
+														</svg>
+														<span class="tooltip-text"><?php esc_html_e( 'Copied', 'contactsheets-lite' ); ?></span>
+													</span>
+												</div>
+											</li>
+											<li>
+												<label><?php echo esc_html__( 'Authorised redirect URIs : ', 'contactsheets-lite' ); ?></label>
+												<div class="copy-url-text">
+													<span id="authorized_uri"><?php 
+														$wpsslc_redirect_uri = admin_url('admin.php?page=wpsyncsheets-for-contact-form-7');
+														if ( is_ssl() ) {
+															$wpsslc_redirect_uri = str_replace( 'http://', 'https://', $wpsslc_redirect_uri );
+														}
+														echo esc_html( $wpsslc_redirect_uri );
+														?></span>
+													<span class="copy-icon wpsslc-button tooltip-click1" onclick="wpsslcCopy('authorized_uri','a_uri');" id="a_uri">
+														<svg width="15" height="18" viewBox="0 0 15 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+															<path d="M2.16667 17.3334C1.70833 17.3334 1.31597 17.1702 0.989583 16.8438C0.663194 16.5174 0.5 16.1251 0.5 15.6667V4.00008H2.16667V15.6667H11.3333V17.3334H2.16667ZM5.5 14.0001C5.04167 14.0001 4.64931 13.8369 4.32292 13.5105C3.99653 13.1841 3.83333 12.7917 3.83333 12.3334V2.33341C3.83333 1.87508 3.99653 1.48272 4.32292 1.15633C4.64931 0.829942 5.04167 0.666748 5.5 0.666748H13C13.4583 0.666748 13.8507 0.829942 14.1771 1.15633C14.5035 1.48272 14.6667 1.87508 14.6667 2.33341V12.3334C14.6667 12.7917 14.5035 13.1841 14.1771 13.5105C13.8507 13.8369 13.4583 14.0001 13 14.0001H5.5ZM5.5 12.3334H13V2.33341H5.5V12.3334Z" fill="#383E46"/>
+														</svg>
+														<span class="tooltip-text"><?php esc_html_e( 'Copied', 'contactsheets-lite' ); ?></span>
+													</span>
+												</div>
+											</li>
+										</ul>
+									</div>
 								</div>
 							</div>
-						</form>
+						</div>
 						<?php
 		}?>
 					</div>
@@ -1654,11 +1808,11 @@ class WPSSLC_Plugin_Settings
 						<?php
 			}
 			else {
-				if (!empty($wpsslc_error_general)) {
-					$error_msg = wp_strip_all_tags($wpsslc_error_general);
+				if (!empty($wpsslc_error)) {
+					$error_msg = $wpsslc_error;
 				}
 				else {
-					$error_msg = wp_strip_all_tags($wpsslc_error);
+					$error_msg = $wpsslc_error_general;
 				}
 				if ($error_msg) {
 ?>
