@@ -29,7 +29,20 @@ class WPSSLC_Forms_List_Table extends WP_List_Table
             'title' => 'Title',
             'entries' => 'Entries',
             'wpsscsheet' => 'Save to Googlesheet',
+            // Pro: check that Google can open each form's spreadsheet, right in the list (locked here).
+            'wpsslc_sheet_status' => esc_html__( 'Sheet status', 'contactsheets-lite' ) . ' <span class="wpsslc-pro-tag wpsslc-pro-tag--compact" data-wpsslc-pro="sheet_status" title="' . esc_attr__( 'Available in Pro', 'contactsheets-lite' ) . '">' . esc_html__( 'Pro', 'contactsheets-lite' ) . '</span>',
         ];
+    }
+
+    /**
+     * "Sheet status" (Pro): a dimmed "Check spreadsheet" that opens the Pro popup.
+     *
+     * @param object $item Form post.
+     * @return string
+     */
+    public function column_wpsslc_sheet_status($item)
+    {
+        return '<button type="button" class="wpsslc-pro-cell wpsslc-pro-disabled" data-wpsslc-pro="sheet_status">' . esc_html__( 'Check spreadsheet', 'contactsheets-lite' ) . '</button>';
     }
 
     public function column_wpsscsheet($item)

@@ -218,6 +218,12 @@ if ( ! empty( $wpsslc_spreadsheet_id ) && ( empty( $wpsslc_sheets ) || ! isset( 
 							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
 						</span>
 					</div>
+					<?php if ( class_exists( 'WPSSLC_Sheet_Picker' ) && WPSSLC_Sheet_Picker::available() ) : ?>
+						<div class="wpsslc-picker-row" data-wpsslc-picker-row>
+							<?php echo wp_kses_post( WPSSLC_Sheet_Picker::button_html( '#spreadsheet_id', '', 'wpsslc-sheet-picker--wizard' ) ); ?>
+							<div class="wpsslc-sheet-notices" data-wpsslc-sheet-notices></div>
+						</div>
+					<?php endif; ?>
 				</div>
 
 				<div class="wpsslc-form-group" style="margin-bottom: 20px;">

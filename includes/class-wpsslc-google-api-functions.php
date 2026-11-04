@@ -158,6 +158,33 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 		}
 	}
 	/**
+	 * In a Live Preview (WordPress Playground), send Google requests through PHP streams.
+	 *
+	 * Playground's curl cannot reuse a connection for a POST after a GET: the request never completes, and the
+	 * preview's PHP dies with it (the wizard reads the sheet list, then posts the header row on the same client).
+	 * PHP streams have no such problem there. Real sites keep the Google client's default.
+	 *
+	 * @param \Google_Client $client Google client.
+	 */
+	private static function wpsslc_live_preview_http( \Google_Client $client ) {
+		if ( ! class_exists( 'WPSSLC_Live_Preview' ) || ! \WPSSLC_Live_Preview::active() ) {
+			return;
+		}
+		if ( ! class_exists( 'GuzzleHttp\Client' ) || ! class_exists( 'GuzzleHttp\Handler\StreamHandler' ) ) {
+			return;
+		}
+		$client->setHttpClient(
+			new \GuzzleHttp\Client(
+				array(
+					'base_uri'    => $client->getConfig( 'base_path' ),
+					'http_errors' => false,
+					'handler'     => \GuzzleHttp\HandlerStack::create( new \GuzzleHttp\Handler\StreamHandler() ),
+					'timeout'     => 30,
+				)
+			)
+		);
+	}
+	/**
 	 * Generate Google Sheet Object.
 	 *
 	 * @since 1.0.0
@@ -195,6 +222,41 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 	 */
 	public static function get_object_drive_object() {
 		self::$instance_drive = null;
+	}
+	/**
+	 * Whether the connected Google account may edit a spreadsheet.
+	 *
+	 * Google Drive lists, and Google Picker lets the user choose, spreadsheets shared with the account as Viewer or
+	 * Commenter too; the plugin can read those but every write is refused with 403 "The caller does not have
+	 * permission". Asked before saving a form's settings, so the user gets a clear message instead.
+	 *
+	 * @param string $spreadsheet_id Spreadsheet ID.
+	 * @return bool|null True or false from Google, null when it could not be checked (the save goes on as before).
+	 */
+	public function wpsslc_can_edit_spreadsheet( $spreadsheet_id ) {
+		$spreadsheet_id = (string) $spreadsheet_id;
+		if ( '' === $spreadsheet_id || 'new' === $spreadsheet_id ) {
+			return null;
+		}
+		try {
+			self::get_object_drive_object();
+			$file         = self::get_drive_object()->files->get(
+				$spreadsheet_id,
+				array(
+					'fields'            => 'capabilities(canEdit)',
+					'supportsAllDrives' => true,
+				)
+			);
+			$capabilities = is_object( $file ) ? $file->getCapabilities() : null;
+			if ( is_object( $capabilities ) && null !== $capabilities->getCanEdit() ) {
+				return (bool) $capabilities->getCanEdit();
+			}
+		} catch ( \Throwable $e ) {
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'WPSyncSheets Lite: spreadsheet permission check failed: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			}
+		}
+		return null;
 	}
 	public function checkcredenatials() {
 		if ( 'direct' === self::wpsslc_get_oauth_mode() ) {
@@ -337,6 +399,7 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 		$clientsecert                 = isset( $wpsslc_google_settings_value[1] ) ? $wpsslc_google_settings_value[1] : '';
 		$auth_token                   = isset( $wpsslc_google_settings_value[2] ) ? $wpsslc_google_settings_value[2] : '';
 		$client                       = new \Google_Client();
+		self::wpsslc_live_preview_http( $client );
 		$client->setApplicationName( 'WPSyncSheets Lite For Contact Form 7 - Contact Form 7 Google Spreadsheet Addon' );
 		$client->setScopes( \Google_Service_Sheets::SPREADSHEETS_READONLY );
 		$client->setScopes( \Google_Service_Drive::DRIVE_METADATA_READONLY );
@@ -361,6 +424,7 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 			// Initialize Google_Client using retrieved access token
 			try {
 				$client = new \Google_Client();
+				self::wpsslc_live_preview_http( $client );
 				$client->setAccessToken( $cached_token );
 				return $client;
 			} catch ( \Exception $e ) {
@@ -546,16 +610,25 @@ class WPSSLC_Google_API_Functions extends \WPSSLC_Google_API {
 			'fields' => 'nextPageToken, files(id, name, mimeType)',
 			'q'      => "mimeType='application/vnd.google-apps.spreadsheet' and trashed = false",
 		);
-		$results    = self::$instance_drive->files->listFiles( $opt_params );
-		if ( count( $results->getFiles() ) === 0 ) {
-			$sheetarray['new'] = __( 'Create New', 'contactsheets-lite' );
-		} else {
+		$files = array();
+		try {
+			$results = self::$instance_drive->files->listFiles( $opt_params );
 			foreach ( $results->getFiles() as $file ) {
-				$sheetarray[ $file->getId() ] = $file->getName();
+				$files[ $file->getId() ] = $file->getName();
 			}
-			$sheetarray['new'] = __( 'Create New Spreadsheet', 'contactsheets-lite' );
+		} catch ( \Throwable $e ) {
+			// A rejected or expired connection: an empty list, not a fatal error that takes the
+			// whole Contact Form 7 editor down with it.
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'WPSyncSheets Lite: Google Drive listing failed: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			}
 		}
-		return $sheetarray;
+		$files['new'] = empty( $files ) ? __( 'Create New', 'contactsheets-lite' ) : __( 'Create New Spreadsheet', 'contactsheets-lite' );
+		// One-Click: the spreadsheets picked in Google Drive, even before Google's listing shows them.
+		if ( class_exists( 'WPSSLC_Sheet_Picker' ) ) {
+			$files = \WPSSLC_Sheet_Picker::with_authorized_spreadsheets( $files );
+		}
+		return $sheetarray + $files;
 	}
 	/**
 	 * Retrieve the list of sheets from the Google Spreadsheet.

@@ -90,4 +90,21 @@ class WPSSLC_Utility {
 			}
 		endforeach;
 	}
+
+	/**
+	 * A value from the saved-entries table (wpssc_form_entry), for display.
+	 *
+	 * The values are what visitors typed into a form (and their browser's User-Agent and Referer). The plugin stores
+	 * them as text (several choices joined with ", "), so they are returned as text and never unserialized.
+	 * Unserializing them would turn a submitted serialized object into a live object when an administrator opens
+	 * the entries (PHP Object Injection).
+	 *
+	 * @since 1.8.1
+	 *
+	 * @param mixed $value Raw value from the database.
+	 * @return string
+	 */
+	public static function wpsslc_entry_value( $value ) {
+		return is_scalar( $value ) ? (string) $value : '';
+	}
 }

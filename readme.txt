@@ -5,7 +5,7 @@ Tags: cf7, contact form 7, google sheets, cf7 database, cfdb7
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Contact Form 7 tested up to: 6.1.5
@@ -190,6 +190,10 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 
 == Changelog ==
 
+= 1.8.1 - Wednesday, 4th November 2026 =
+* New: Google Drive file picker for selecting existing spreadsheets with One-Click Connection.
+* Security: Enhanced form entry handling to prevent unsafe deserialization of saved submission values when viewing entries.
+
 = 1.8.0 – Wednesday, 16th September 2026 =
 * Added: Interactive Setup Wizard for guided onboarding and initial setup.
 * Added: One-Click direct connection to Google Sheets.
@@ -341,5 +345,5 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 
 == Upgrade Notice ==
 
-= 1.8.0 =
-Adds a guided Setup Wizard and One-Click Google Sheets connection, so no Google Cloud project or API keys are required. Existing connections and form mappings are preserved.
+= 1.8.1 =
+Easily select your existing Google Spreadsheets directly from Google Drive with the new file picker, available with One-Click Connection.

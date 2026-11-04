@@ -128,7 +128,7 @@ $wpsslc_is_status                  = '';
 
 foreach ( $wpsslc_rows as $wpsslc_row ) {
 
-    $wpsslc_value = maybe_unserialize( $wpsslc_row['value'] );
+    $wpsslc_value = WPSSLC_Utility::wpsslc_entry_value( $wpsslc_row['value'] );
 
     if ( is_array( $wpsslc_value ) ) {
         $wpsslc_value = implode( ', ', $wpsslc_value );
@@ -251,7 +251,7 @@ if ( ! empty( $wpsslc_rows ) ) :
             continue;
         }
 
-        $wpsslc_value = maybe_unserialize( $wpsslc_row['value'] );
+        $wpsslc_value = WPSSLC_Utility::wpsslc_entry_value( $wpsslc_row['value'] );
 
         if ( is_array( $wpsslc_value ) ) {
             $wpsslc_value = implode( ', ', $wpsslc_value );

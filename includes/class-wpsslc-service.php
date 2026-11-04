@@ -283,13 +283,70 @@ class WPSSLC_Service
 	}
 
 	/**
-	 * Set Google sheet settings with contact form
+	 * Set Google sheet settings with contact form (wpcf7_after_save).
+	 *
+	 * A Google error (for example a spreadsheet the account can only view) is shown under the spreadsheet list on
+	 * the WPSyncSheets Lite Settings tab instead of stopping the Contact Form 7 editor with a fatal error.
 	 *
 	 * @since 1.0
 	 *
 	 * @param object $post The post object to be processed.
 	 */
 	public function wpsslc_save_settings($post)
+	{
+		try {
+			$this->wpsslc_save_google_settings($post);
+		}
+		catch (Throwable $e) {
+			if (defined('WP_DEBUG') && WP_DEBUG) {
+				error_log('WPSyncSheets Lite: saving the Google Sheets settings failed: ' . $e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			}
+			if (is_object($post) && method_exists($post, 'id')) {
+				update_post_meta($post->id(), 'wpssc_error_settings', self::wpsslc_google_error_message($e));
+			}
+		}
+	}
+
+	/**
+	 * Message shown when the connected Google account can only view the chosen spreadsheet.
+	 *
+	 * @return string
+	 */
+	private static function wpsslc_read_only_message()
+	{
+		return __('Your Google account can only view this spreadsheet, so WPSyncSheets cannot write to it. Ask the spreadsheet owner for Editor access, or make a copy in Google Sheets (File > Make a copy) and choose the copy.', 'contactsheets-lite');
+	}
+
+	/**
+	 * Plain-text message for a Google error raised while saving the settings.
+	 *
+	 * @param Throwable $e Error.
+	 * @return string
+	 */
+	private static function wpsslc_google_error_message($e)
+	{
+		$code = (int)$e->getCode();
+		if (403 === $code) {
+			return self::wpsslc_read_only_message();
+		}
+		if (404 === $code) {
+			return __('This spreadsheet cannot be opened with your Google connection. Choose it again with "Choose from Google Drive", or choose another spreadsheet.', 'contactsheets-lite');
+		}
+		$detail = (string)$e->getMessage();
+		$json = json_decode($detail, true);
+		if (is_array($json) && isset($json['error']['message']) && is_string($json['error']['message'])) {
+			$detail = $json['error']['message'];
+		}
+		/* translators: %s: error message from Google. */
+		return sprintf(__('The settings could not be saved to Google Sheets: %s', 'contactsheets-lite'), wp_strip_all_tags($detail));
+	}
+
+	/**
+	 * Save the form's Google Sheets settings and write the sheet headers (wpsslc_save_settings()).
+	 *
+	 * @param object $post The post object to be processed.
+	 */
+	private function wpsslc_save_google_settings($post)
 	{
 
 		if (!isset($_POST['wpsslc_sheet_settings']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['wpsslc_sheet_settings'])), 'save_sheet_settings')) {
@@ -360,6 +417,12 @@ class WPSSLC_Service
 
 		$mapping = array();
 		$spreadsheetname = isset($_POST['wpsslc']['spreadsheetname']) ? sanitize_text_field(wp_unslash($_POST['wpsslc']['spreadsheetname'])) : '';
+
+		// An existing spreadsheet the account can only view: say so, and keep the previous settings.
+		if ('new' !== $newsheet && false === self::$wpsslc_instance_api->wpsslc_can_edit_spreadsheet($spreadsheetname)) {
+			update_post_meta($post->id(), 'wpssc_error_settings', self::wpsslc_read_only_message());
+			return;
+		}
 
 
 		if (isset($_POST['new_sheetname']) && !empty($_POST['new_sheetname'])) {
@@ -1091,12 +1154,35 @@ class WPSSLC_Service
 				if (isset($form_data[0]) && isset($form_data[0]['sheetname'])) {
 					$wpsslc_sheetname = $form_data[0]['sheetname'];
 				}
+				// The saved spreadsheet's name, for when it can no longer be opened.
+				if (!empty($wpsslc_spreadsheetname) && 'new' !== (string)$wpsslc_spreadsheetname && isset($sheetarray[$wpsslc_spreadsheetname])) {
+					WPSSLC_Sheet_Picker::remember_title($wpsslc_spreadsheetname, $sheetarray[$wpsslc_spreadsheetname]);
+				}
+				$wpsslc_unopenable_id = '';
+				$wpsslc_missing_lines = array();
 				if (!empty($wpsslc_spreadsheetname) && !array_key_exists($wpsslc_spreadsheetname, $sheetarray)) {
-					$wpsslc_spreadsheetname = '';
-					$wpsslc_sheetname = '';
+					if (WPSSLC_Sheet_Picker::available()) {
+						// One-Click sees only the spreadsheets it created or that were picked for it: keep the
+						// saved one selected, say so, and offer "Choose from Google Drive".
+						$wpsslc_unopenable_id = (string)$wpsslc_spreadsheetname;
+						$wpsslc_saved_title = WPSSLC_Sheet_Picker::title($wpsslc_unopenable_id);
+						$wpsslc_new_label = isset($sheetarray['new']) ? $sheetarray['new'] : '';
+						unset($sheetarray['new']);
+						/* translators: %s: spreadsheet name or ID. */
+						$sheetarray[$wpsslc_unopenable_id] = sprintf(__('Saved spreadsheet (cannot be opened) — %s', 'contactsheets-lite'), '' !== $wpsslc_saved_title ? $wpsslc_saved_title : $wpsslc_unopenable_id);
+						if ('' !== $wpsslc_new_label) {
+							$sheetarray['new'] = $wpsslc_new_label;
+						}
+						$wpsslc_missing_lines = WPSSLC_Sheet_Picker::missing_message($wpsslc_unopenable_id);
+						$wpsslc_sheetname = '';
+					}
+					else {
+						$wpsslc_spreadsheetname = '';
+						$wpsslc_sheetname = '';
+					}
 				}
 				$sheetname_array = array();
-				if ('new' !== (string)$wpsslc_spreadsheetname && '' !== (string)$wpsslc_spreadsheetname) {
+				if ('new' !== (string)$wpsslc_spreadsheetname && '' !== (string)$wpsslc_spreadsheetname && '' === $wpsslc_unopenable_id) {
 					$sheetname_array = self::sheet_for_form_setting($form_data);
 				}
 				if (isset($sheetname_array)) {
@@ -1188,7 +1274,7 @@ class WPSSLC_Service
 ?>
 												</select>
 
-												<?php if (!empty($wpsslc_spreadsheetname) && 'new' !== $wpsslc_spreadsheetname) { ?>
+												<?php if (!empty($wpsslc_spreadsheetname) && 'new' !== $wpsslc_spreadsheetname && '' === $wpsslc_unopenable_id) { ?>
 													<span class="sheet-btns"> 
 														<a id="view_spreadsheet" target="_blank" href="<?php echo esc_url('https://docs.google.com/spreadsheets/d/' . $wpsslc_spreadsheetname); ?>" class="wpss-button wpss-tooltio-link view_spreadsheet">
 															<span class="view-icon"></span>
@@ -1207,6 +1293,12 @@ class WPSSLC_Service
 													</span>
 												<?php
 				}?>
+												<?php if (WPSSLC_Sheet_Picker::available()) { ?>
+													<div class="wpsslc-picker-row" data-wpsslc-picker-row data-wpsslc-unopenable="<?php echo esc_attr($wpsslc_unopenable_id); ?>">
+														<?php echo wp_kses_post(WPSSLC_Sheet_Picker::button_html('#spreadsheetid', 'wpsslc-feed-sheet-picker')); ?>
+														<div class="wpsslc-sheet-notices" data-wpsslc-sheet-notices><?php echo wp_kses_post(WPSSLC_Sheet_Picker::missing_notice_html($wpsslc_missing_lines)); ?></div>
+													</div>
+												<?php } ?>
 											</div>
 											<p class="custom-sheet">
 												<input type="hidden" id="prev_selected_sheet" value="<?php echo esc_html($wpsslc_spreadsheetname); ?>" />
@@ -1359,7 +1451,7 @@ class WPSSLC_Service
 																	<?php echo esc_html($header_title); ?>
 																</span>
 																<?php if ('entry-id' !== $shorcode) { ?>						
-																<span class="ui-icon ui-icon-pencil wpss-tooltio-link disabled-pro-version">
+																<span class="ui-icon ui-icon-pencil wpss-tooltio-link disabled-pro-version"<?php echo WPSSLC_Pro_Features::attrs('edit_headers'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in attrs(). ?>>
 																	<span class="pencil-icon">
 																		<span class="edit-pencil-icon"></span>
 																	</span>
@@ -1375,7 +1467,7 @@ class WPSSLC_Service
 																<?php if ('entry-id' !== $shorcode) { ?>
 																<span class="checkbox-switch-new"></span>
 																
-																<span class="ui-icon ui-icon-caret-2-n-s wpss-tooltio-link disabled-pro-version">
+																<span class="ui-icon ui-icon-caret-2-n-s wpss-tooltio-link disabled-pro-version"<?php echo WPSSLC_Pro_Features::attrs('sort_headers'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in attrs(). ?>>
 																	<span class="drag-drop-icon"></span>
 																	<span class="tooltip-text">Upgrade To Pro</span>
 																</span>
@@ -1393,6 +1485,7 @@ class WPSSLC_Service
 													</li>
 												<?php $j++;
 					}?> 
+												<?php echo WPSSLC_Pro_Features::user_agent_header_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in user_agent_header_html(). ?>
 												</ul>
 												<?php
 				}
@@ -1409,15 +1502,15 @@ class WPSSLC_Service
 														<label for="c_<?php echo esc_attr($i); ?>">
 															<span class="orderSheet-left">
 																<span class="contacttextfield"><?php echo esc_html($field); ?></span>
-															
-																<span class="pencil-icon">
+
+																<span class="pencil-icon"<?php echo WPSSLC_Pro_Features::attrs('edit_headers'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in attrs(). ?>>
 																	<span class="edit-pencil-icon"></span>
 																</span>
 															</span>
 															<span class="orderSheet-right">
 																<input type="checkbox" class="wpsslc_active" id="c_<?php echo esc_attr($i); ?>" name="active_header_value_<?php echo esc_attr($i); ?>" value="1" <?php echo esc_attr($is_active); ?> >
 																<span class="checkbox-switch-new"></span>
-																<span class="ui-icon ui-icon-caret-2-n-s wpss-tooltio-link disabled-pro-version">
+																<span class="ui-icon ui-icon-caret-2-n-s wpss-tooltio-link disabled-pro-version"<?php echo WPSSLC_Pro_Features::attrs('sort_headers'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in attrs(). ?>>
 																	<span class="drag-drop-icon"></span>
 																	<span class="tooltip-text">Upgrade To Pro</span>
 																</span>
@@ -1434,6 +1527,7 @@ class WPSSLC_Service
 													</li>
 													<?php
 					}?>
+												<?php echo WPSSLC_Pro_Features::user_agent_header_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in user_agent_header_html(). ?>
 												</ul>
 													<?php
 				}
@@ -1479,14 +1573,34 @@ class WPSSLC_Service
 									</div>
 								</div>
 
+								<div class="generalSetting-section generalSetting-section-row-input-option wpsslc-pro-locked">
+									<div class="generalSetting-left">
+										<div class="contactforms-panel-field">
+											<label><?php echo esc_html__('Shorten IP addresses', 'contactsheets-lite'); ?><?php echo WPSSLC_Pro_Features::tag('shorten_ip'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in tag(). ?></label>
+										</div>
+										<p><?php echo esc_html__('Stores only part of each visitor IP address (for example 192.168.1.0), in the sheet and in saved entries. Useful for privacy rules such as GDPR. Has no effect unless the IP Address column is on.', 'contactsheets-lite'); ?></p>
+									</div>
+									<div class="generalSetting-right wpsslc-pro-disabled" data-wpsslc-pro="shorten_ip">
+										<label>
+											<input type="checkbox" value="yes" disabled tabindex="-1"><span class="checkbox-switch"></span>
+										</label>
+									</div>
+								</div>
+
 								<div class="generalSetting-section generalSetting-section-row-input-option row-input-option">
 									<div class="generalSetting-left">
 										<div class="contactforms-panel-field">
 											<label><?php echo esc_html__('Row Input Format Option', 'contactsheets-lite'); ?><span class="wpss-tooltio-link tooltip-right">
-													<span class="tooltip-text"><a target="_blank" href="<?php echo esc_url(WPSSLC_PRO_VERSION_URL); ?>" class="upgrade-class-link">Upgrade To Pro</a></span>
+													<span class="tooltip-text"><a target="_blank" href="<?php echo esc_url(WPSSLC_PRO_VERSION_URL); ?>" class="upgrade-class-link"<?php echo WPSSLC_Pro_Features::attrs('row_input_format'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in attrs(). ?>><?php echo esc_html__('Pro', 'contactsheets-lite'); ?></a></span>
 												</span></label>
 										</div>
 										<p><?php echo esc_html__('This option allows you to specify how the input data should be interpreted. For further information, refer to the provided Link for more details, ', 'contactsheets-lite'); ?><a href="https://developers.google.com/sheets/api/reference/rest/v4/ValueInputOption" target="_blank">click here.</a></p>
+									</div>
+									<div class="generalSetting-right wpsslc-pro-disabled" data-wpsslc-pro="row_input_format">
+										<select disabled tabindex="-1" aria-label="<?php echo esc_attr__('Row Input Format Option', 'contactsheets-lite'); ?>">
+											<option selected><?php echo esc_html__('USER ENTERED', 'contactsheets-lite'); ?></option>
+											<option><?php echo esc_html__('RAW', 'contactsheets-lite'); ?></option>
+										</select>
 									</div>
 								</div>
 						</div>

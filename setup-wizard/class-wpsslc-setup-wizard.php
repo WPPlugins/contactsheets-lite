@@ -189,84 +189,17 @@ class WPSSLC_Setup_Wizard {
 				if ( ! empty( $saved_state ) && ( $incoming_secret === $saved_state || $state_param === $saved_state ) ) {
 					delete_transient( 'wpssc_oauth_state' );
 
-					update_option( 'wpssc_oauth_mode', 'direct' );
+					// Exchange the one-time exchange code on the central server and save the connection
+					$error = self::complete_direct_exchange( $code );
 
-					// Exchange the one-time exchange code on the central server
-					$installation_id = ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_get_installation_id();
-
-					$response = wp_remote_post( add_query_arg( 'action', 'exchange', WPSSLC_CENTRAL_OAUTH_URL ), array(
-						'timeout' => 15,
-						'body'    => array(
-							'plugin_id'       => WPSSLC_PLUGIN_ID,
-							'installation_id' => $installation_id,
-							'code'            => $code,
-						),
-					) );
-
-					if ( is_wp_error( $response ) ) {
+					if ( '' !== $error ) {
 						$redirect_tab = $is_wizard ? '&step=api&wizard=1' : ( WPSSLC_Setup_Wizard_State::is_completed() ? '&tab=wpsslc-nav-googleapi' : '&step=api&wizard=1' );
-						wp_safe_redirect( admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7' . $redirect_tab . '&error=' . urlencode( $response->get_error_message() ) ) );
-						exit;
-					}
-
-					$body = wp_remote_retrieve_body( $response );
-					
-					// Clean and decode JSON safely (bypassing any whitespace/PHP warnings)
-					$data = null;
-					$start = strpos( $body, '{' );
-					$end   = strrpos( $body, '}' );
-					if ( false !== $start && false !== $end ) {
-						$data = json_decode( substr( $body, $start, $end - $start + 1 ), true );
-					}
-
-					if ( ! is_array( $data ) || ! isset( $data['success'] ) || ! $data['success'] ) {
-						$msg = ( is_array( $data ) && isset( $data['data']['message'] ) ) ? $data['data']['message'] : 'Exchange failed.';
-						$redirect_tab = $is_wizard ? '&step=api&wizard=1' : ( WPSSLC_Setup_Wizard_State::is_completed() ? '&tab=wpsslc-nav-googleapi' : '&step=api&wizard=1' );
-						wp_safe_redirect( admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7' . $redirect_tab . '&error=' . urlencode( $msg ) ) );
+						wp_safe_redirect( admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7' . $redirect_tab . '&error=' . urlencode( $error ) ) );
 						exit;
 					}
 
 					// Successfully connected
-					$google_email = isset( $data['data']['google_email'] ) ? $data['data']['google_email'] : '';
-					if ( ! empty( $google_email ) ) {
-						update_option( 'wpssc_google_account_email', $google_email );
-					}
-
-					// Reset local configurations so they start using central tokens
-					$google_api->wpsslc_update_option( 'wpssc_google_settings', array( '', '', '' ) );
-					
-					// Save stateless tokens received from the exchange response, preserving existing refresh token if not returned
-					$existing_token_str = $google_api->wpsslc_option( 'wpssc_google_accessToken' );
-					$existing_token     = ! empty( $existing_token_str ) ? json_decode( $existing_token_str, true ) : array();
-					$existing_refresh   = ( is_array( $existing_token ) && ! empty( $existing_token['refresh_token'] ) ) ? $existing_token['refresh_token'] : '';
-					$new_refresh        = ( isset( $data['data']['refresh_token'] ) && ! empty( $data['data']['refresh_token'] ) ) ? $data['data']['refresh_token'] : $existing_refresh;
-
-					$token_array = array(
-						'access_token'  => isset( $data['data']['access_token'] ) ? $data['data']['access_token'] : '',
-						'refresh_token' => $new_refresh,
-						'expires_in'    => isset( $data['data']['expires_in'] ) ? intval( $data['data']['expires_in'] ) : 3600,
-						'created'       => time(),
-					);
-					$google_api->wpsslc_update_option( 'wpssc_google_accessToken', wp_json_encode( $token_array ) );
-
-					// Pre-fetch initial access token and verify
-					$result = $google_api->getClient( 1 );
-
-					if ( is_string( $result ) && ! empty( $result ) ) {
-						$redirect_tab = $is_wizard ? '&step=api&wizard=1' : ( WPSSLC_Setup_Wizard_State::is_completed() ? '&tab=wpsslc-nav-googleapi' : '&step=api&wizard=1' );
-						wp_safe_redirect( admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7' . $redirect_tab . '&error=' . urlencode( $result ) ) );
-						exit;
-					}
-
-					if ( $is_wizard ) {
-						// Save step state and transition
-						WPSSLC_Setup_Wizard_State::update_state( array(
-							'current_step' => 'form',
-						) );
-						wp_safe_redirect( admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7&step=form&wizard=1' ) );
-					} else {
-						wp_safe_redirect( admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7&tab=wpsslc-nav-googleapi' ) );
-					}
+					wp_safe_redirect( self::after_connection_url( $is_wizard ) );
 					exit;
 				} else {
 					$redirect_tab = $is_wizard ? '&step=api&wizard=1' : ( WPSSLC_Setup_Wizard_State::is_completed() ? '&tab=wpsslc-nav-googleapi' : '&step=api&wizard=1' );
@@ -324,6 +257,98 @@ class WPSSLC_Setup_Wizard {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Swap a One-Click exchange code for the connection and save it (the relay's action=exchange). Used by the
+	 * return from Google and by the Live Preview, whose code arrives by polling (WPSSLC_Live_Preview).
+	 *
+	 * @param string $code One-time exchange code from the relay.
+	 * @return string '' when connected, otherwise the error message.
+	 */
+	public static function complete_direct_exchange( $code ) {
+		$google_api = WPSSLC_Plugin_Settings::wpsslc_google_api();
+
+		update_option( 'wpssc_oauth_mode', 'direct' );
+
+		// Exchange the one-time exchange code on the central server
+		$installation_id = ContactsheetsLite\WPSSLC_Google_API_Functions::wpsslc_get_installation_id();
+
+		$response = wp_remote_post( add_query_arg( 'action', 'exchange', WPSSLC_CENTRAL_OAUTH_URL ), array(
+			'timeout' => 15,
+			'body'    => array(
+				'plugin_id'       => WPSSLC_PLUGIN_ID,
+				'installation_id' => $installation_id,
+				'code'            => $code,
+			),
+		) );
+
+		if ( is_wp_error( $response ) ) {
+			return $response->get_error_message();
+		}
+
+		$body = wp_remote_retrieve_body( $response );
+
+		// Clean and decode JSON safely (bypassing any whitespace/PHP warnings)
+		$data = null;
+		$start = strpos( $body, '{' );
+		$end   = strrpos( $body, '}' );
+		if ( false !== $start && false !== $end ) {
+			$data = json_decode( substr( $body, $start, $end - $start + 1 ), true );
+		}
+
+		if ( ! is_array( $data ) || ! isset( $data['success'] ) || ! $data['success'] ) {
+			return ( is_array( $data ) && isset( $data['data']['message'] ) ) ? $data['data']['message'] : 'Exchange failed.';
+		}
+
+		// Successfully connected
+		$google_email = isset( $data['data']['google_email'] ) ? $data['data']['google_email'] : '';
+		if ( ! empty( $google_email ) ) {
+			update_option( 'wpssc_google_account_email', $google_email );
+		}
+
+		// Reset local configurations so they start using central tokens
+		$google_api->wpsslc_update_option( 'wpssc_google_settings', array( '', '', '' ) );
+
+		// Save stateless tokens received from the exchange response, preserving existing refresh token if not returned
+		$existing_token_str = $google_api->wpsslc_option( 'wpssc_google_accessToken' );
+		$existing_token     = ! empty( $existing_token_str ) ? json_decode( $existing_token_str, true ) : array();
+		$existing_refresh   = ( is_array( $existing_token ) && ! empty( $existing_token['refresh_token'] ) ) ? $existing_token['refresh_token'] : '';
+		$new_refresh        = ( isset( $data['data']['refresh_token'] ) && ! empty( $data['data']['refresh_token'] ) ) ? $data['data']['refresh_token'] : $existing_refresh;
+
+		$token_array = array(
+			'access_token'  => isset( $data['data']['access_token'] ) ? $data['data']['access_token'] : '',
+			'refresh_token' => $new_refresh,
+			'expires_in'    => isset( $data['data']['expires_in'] ) ? intval( $data['data']['expires_in'] ) : 3600,
+			'created'       => time(),
+		);
+		$google_api->wpsslc_update_option( 'wpssc_google_accessToken', wp_json_encode( $token_array ) );
+
+		// Pre-fetch initial access token and verify
+		$result = $google_api->getClient( 1 );
+
+		if ( is_string( $result ) && ! empty( $result ) ) {
+			return $result;
+		}
+
+		return '';
+	}
+
+	/**
+	 * Where to go once Google is connected: the wizard's next step (the wizard state moves on), or API Integration.
+	 *
+	 * @param bool $is_wizard Whether the connection was started in the setup wizard.
+	 * @return string
+	 */
+	public static function after_connection_url( $is_wizard ) {
+		if ( $is_wizard ) {
+			// Save step state and transition
+			WPSSLC_Setup_Wizard_State::update_state( array(
+				'current_step' => 'form',
+			) );
+			return admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7&step=form&wizard=1' );
+		}
+		return admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7&tab=wpsslc-nav-googleapi' );
 	}
 
 	/**

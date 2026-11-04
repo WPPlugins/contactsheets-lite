@@ -88,6 +88,9 @@ else if ('entry' === $wpsslc_view && $wpsslc_form_id && $wpsslc_entry_id) {
     require_once plugin_dir_path(__FILE__) . '/class-wpsslc-single-entry.php';
 }
 else {
+    if (class_exists('WPSSLC_Pro_Features')) {
+        WPSSLC_Pro_Features::sync_card();
+    }
 ?>
                 <form method="post">
                     <input type="hidden" name="page" value="wpsyncsheets-for-contact-form-7" />

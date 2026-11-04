@@ -456,7 +456,7 @@ class WPSSLC_CF7_Entries_Table extends WP_List_Table
                 $grouped[$row->data_id] = ['data_id' => $row->data_id];
             }
 
-            $value = maybe_unserialize($row->value);
+            $value = WPSSLC_Utility::wpsslc_entry_value($row->value);
 
             if (is_array($value)) {
                 $value = implode(', ', $value);

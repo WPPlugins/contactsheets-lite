@@ -76,6 +76,10 @@ namespace ContactsheetsLite {
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-google-api.php';
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-utility.php';
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-google-api-functions.php';
+			require_once WPSSLC_PATH . '/includes/class-wpsslc-sheet-picker.php';
+			\WPSSLC_Sheet_Picker::hooks();
+			require_once WPSSLC_PATH . '/includes/class-wpsslc-pro-features.php';
+			\WPSSLC_Pro_Features::hooks();
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-service.php';
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-plugin-settings.php';
 			require_once WPSSLC_PATH . '/includes/class-wpsslc-notification.php';
@@ -83,6 +87,9 @@ namespace ContactsheetsLite {
 
 			// Setup Wizard.
 			require_once WPSSLC_PATH . '/setup-wizard/class-wpsslc-setup-wizard.php';
+
+			// Live Preview on wordpress.org (does nothing on a real site).
+			require_once WPSSLC_PATH . '/includes/class-wpsslc-live-preview.php';
 		}
 	}
 }

@@ -83,7 +83,7 @@ if ( 'access_denied' === $wpsslc_error_message ) {
 			<?php endif; ?>
 		</div>
 
-		<?php if ( ! $wpsslc_is_connected ) : ?>
+		<?php if ( ! $wpsslc_is_connected && ! ( class_exists( 'WPSSLC_Live_Preview' ) && WPSSLC_Live_Preview::active() ) ) : // Not in a Live Preview: own credentials cannot return to a preview site. ?>
 			<div class="wpsslc-advanced-toggle-container">
 				<h4><?php esc_html_e( 'Advanced Setup', 'contactsheets-lite' ); ?></h4>
 				<p><?php esc_html_e( 'For users who already have their own Google OAuth credentials.', 'contactsheets-lite' ); ?></p>

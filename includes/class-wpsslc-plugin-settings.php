@@ -549,7 +549,7 @@ class WPSSLC_Plugin_Settings
 				$grouped[$data_id] = ['data_id' => $data_id];
 			}
 
-			$value = maybe_unserialize($row['value']);
+			$value = WPSSLC_Utility::wpsslc_entry_value($row['value']);
 
 			if (is_array($value)) {
 				$value = implode(', ', $value);
@@ -1097,7 +1097,7 @@ class WPSSLC_Plugin_Settings
 										</p>
 									</div>
 									<div class="unlock-pro-button-section">
-										<a class="underline" href="<?php echo esc_url( admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7&reset_wizard=1' ) ); ?>">
+										<a class="underline" href="<?php echo esc_url( admin_url( 'admin.php?page=wpsyncsheets-for-contact-form-7&tab=wpsslc-nav-googleapi' ) ); ?>">
 											Let's Connect
 										</a>
 									</div>
@@ -1464,6 +1464,19 @@ class WPSSLC_Plugin_Settings
 									</div>
 								<?php endif; ?>
 
+								<?php if ( 'direct' !== $oauth_mode && '' !== (string) $client_id ) : ?>
+									<!-- Connected with the Manual setup: the credentials it uses, read only (as WooCommerce Lite). The
+									     secret is never written into the page: the field shows a mask only. -->
+									<div class="wpsslwp-form-group wpsslc-manual-credentials">
+										<label for="wpsslc_connected_client_id"><?php echo esc_html__( 'Google Client ID', 'contactsheets-lite' ); ?></label>
+										<input type="text" id="wpsslc_connected_client_id" value="<?php echo esc_attr( $client_id ); ?>" disabled />
+									</div>
+									<div class="wpsslwp-form-group wpsslc-manual-credentials">
+										<label for="wpsslc_connected_client_secret"><?php echo esc_html__( 'Google Client Secret', 'contactsheets-lite' ); ?></label>
+										<input type="password" id="wpsslc_connected_client_secret" value="<?php echo esc_attr( str_repeat( '*', max( 12, min( 35, strlen( (string) $client_secret ) ) ) ) ); ?>" disabled />
+									</div>
+								<?php endif; ?>
+
 								<div class="wpsslwp-api-actions" style="margin-bottom: 24px !important;">
 									<button type="button" id="wpsslwp-api-reset" class="wpsslwp-button wpsslwp-button-danger"><?php echo esc_html__( 'Disconnect', 'contactsheets-lite' ); ?></button>
 								</div>
@@ -1483,6 +1496,7 @@ class WPSSLC_Plugin_Settings
 										</button>
 									</div>
 
+									<?php if ( ! ( class_exists( 'WPSSLC_Live_Preview' ) && WPSSLC_Live_Preview::active() ) ) : // Not in a Live Preview: own credentials cannot return to a preview site. ?>
 									<div class="wpsslwp-advanced-toggle-container">
 										<h4><?php echo esc_html__( 'Advanced Setup', 'contactsheets-lite' ); ?></h4>
 										<p><?php echo esc_html__( 'For users who already have their own Google OAuth credentials.', 'contactsheets-lite' ); ?></p>
@@ -1490,6 +1504,7 @@ class WPSSLC_Plugin_Settings
 											<?php echo esc_html__( 'Use Manual Setup', 'contactsheets-lite' ); ?>
 										</button>
 									</div>
+									<?php endif; ?>
 								</div>
 
 								<div id="wpsslwp-manual-setup-section" class="wpsslwp-api-section" style="<?php echo ( 'direct' === $oauth_mode ) ? 'display: none;' : ''; ?>">
@@ -1569,6 +1584,12 @@ class WPSSLC_Plugin_Settings
 									</div>
 								</div>
 							</div>
+							<?php
+							if ( class_exists( 'WPSSLC_Pro_Features' ) ) {
+								WPSSLC_Pro_Features::connection_card();
+								WPSSLC_Pro_Features::uninstall_card();
+							}
+							?>
 						</div>
 						<?php
 		}?>
