@@ -1,11 +1,11 @@
 === WPSyncSheets For Contact Form 7 - CF7 Google Sheets Connector & Save to Database ===
 
 Contributors: creativewerkdesigns, arpitgshah
-Tags: cf7, contact form 7, google sheets, cf7 database, cfdb7
+Tags: cf7, contact form 7, google sheets, cf7 database, form entries
 Requires at least: 5.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.8.1
+Stable tag: 1.8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Contact Form 7 tested up to: 6.1.5
@@ -183,12 +183,15 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 2. Contact Form 7(CF7) Google Sheets API settings configuration
 3. WPSyncSheets For Contact Form 7 Settings - Contact Form 7 and Google Sheets integration
 4. Map Contact Form 7 fields to Google Sheets columns
-5. GSheetConnector for CF7 entries
+5. Contact Form 7 entries synced to Google Sheets
 6. Save Contact Form 7 entries to WordPress Database
 7. Export Contact Form 7 entries to CSV & Excel
 8. Contact Form 7 entry detail view
 
 == Changelog ==
+
+= 1.8.2 - Wednesday, 9th December 2026 =
+* Security: Form values synced to Google Sheets that begin with =, +, - or @ are now stored as plain text, so submitted data can no longer run as a spreadsheet formula.
 
 = 1.8.1 - Wednesday, 4th November 2026 =
 * New: Google Drive file picker for selecting existing spreadsheets with One-Click Connection.
@@ -344,6 +347,9 @@ For basic usage, have a look at the [plugin's Documentation](https://docs.wpsync
 * Initial Version
 
 == Upgrade Notice ==
+
+= 1.8.2 =
+Security release: prevents submitted form values from being evaluated as formulas in your Google Sheet. Updating is recommended.
 
 = 1.8.1 =
 Easily select your existing Google Spreadsheets directly from Google Drive with the new file picker, available with One-Click Connection.
